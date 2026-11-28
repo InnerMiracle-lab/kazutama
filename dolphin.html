@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>イルカの声｜Dolphin Voices</title>
+<title>イルカとクジラの声｜Dolphin &amp; Whale Voices</title>
 <style>
   :root{
     --bg:#070d1f; --bg2:#0b1633; --card:#101c3d; --line:#22335f;
@@ -24,6 +24,7 @@
     background:rgba(127,212,255,.07); border:1px solid var(--line); border-radius:12px;
     padding:12px 14px; font-size:13px; line-height:1.8; color:#cfe0ff; margin:18px 0;
   }
+  .group{font-size:15px; letter-spacing:.12em; color:var(--accent2); margin:22px 0 10px;}
   .tracks{display:flex; flex-direction:column; gap:10px;}
   .track{
     display:flex; align-items:center; gap:12px; background:var(--card);
@@ -61,29 +62,33 @@
 <body>
 <div class="wrap">
   <header>
-    <div class="dolphin">🐬</div>
-    <h1>イルカの声</h1>
-    <p class="sub">Dolphin Voices ― 海の響きに身をゆだねる</p>
+    <div class="dolphin">🐬🐋</div>
+    <h1>イルカとクジラの声</h1>
+    <p class="sub">Dolphin &amp; Whale Voices ― 海の響きに身をゆだねる</p>
   </header>
 
   <div class="note">
     イルカの声には、口笛のような「ホイッスル」と、超音波の「クリック音」があります。
     ホイッスルは人間の耳にそのまま届きますが、クリック音は高すぎて聞こえません。
-    再生速度を落とすと音程も下がり、ふだん聞こえない響きの構造が現れてきます。
+    再生速度を落とすと音程も下がり、ふだん聞こえない響きの構造が現れてきます。<br>
+    クジラは反対で、ザトウクジラは「歌」を歌い、シロナガスクジラの声は低すぎて耳に届きにくいほどです。
+    速度を上げると、その低い響きが聞こえてきます。
     眠る前や瞑想のときに、ゆっくり聞いてみてください。
   </div>
 
-  <div class="tracks" id="tracks"></div>
+  <div id="groups"></div>
   <p class="nowplaying" id="nowplaying"></p>
   <div class="progress"><div class="bar" id="bar"></div></div>
 
   <div class="panel">
-    <h2>再生速度（落とすと音程も下がります）</h2>
+    <h2>再生速度（変えると音程も変わります）</h2>
     <div class="row" id="speeds">
       <button class="chip" data-speed="0.25">0.25倍</button>
       <button class="chip" data-speed="0.5">0.5倍</button>
       <button class="chip" data-speed="0.75">0.75倍</button>
       <button class="chip on" data-speed="1">1倍（原音）</button>
+      <button class="chip" data-speed="1.5">1.5倍</button>
+      <button class="chip" data-speed="2">2倍</button>
     </div>
   </div>
 
@@ -111,7 +116,9 @@
     ・カリブ海のイルカ：Felix Blume 録音（CC0）／Wikimedia Commons<br>
     ・タイセイヨウカマイルカのホイッスル：NOAA（アメリカ海洋大気庁）Stellwagen Bank National Marine Sanctuary<br>
     ・イルカの鳴き声：Oceancetaceen 録音（CC BY-SA 3.0）／Wikimedia Commons<br>
-    ・ヒレナガゴンドウの声：L. Ginzkey 録音（CC BY-SA 2.5）／Wikimedia Commons</p>
+    ・ヒレナガゴンドウの声：L. Ginzkey 録音（CC BY-SA 2.5）／Wikimedia Commons<br>
+    ・ザトウクジラの歌（2本）：PLOS ONE 掲載論文の付録音源（CC BY 2.5）／Wikimedia Commons<br>
+    ・シロナガスクジラの声（2本）：（CC0）／Wikimedia Commons</p>
     <p>※ 松果体への働きかけは考案者の仮説にもとづくもので、医療的な効果を保証するものではありません。</p>
     <p>インナーミラクル</p>
   </footer>
@@ -119,30 +126,51 @@
 
 <audio id="audio" preload="auto" loop></audio>
 <script>
-  var TRACKS = [
-    {file:"dolphin_caribbean.mp3", name:"カリブ海のイルカ", desc:"水中のイルカの群れの声（メキシコ・カリブ海）", dur:"0:44"},
-    {file:"dolphin_noaa.mp3", name:"タイセイヨウカマイルカのホイッスル", desc:"口笛のような鳴き声。NOAAの録音", dur:"0:10"},
-    {file:"dolphin_voices.mp3", name:"イルカの鳴き声", desc:"ホイッスルとクリックが重なる声", dur:"0:16"},
-    {file:"dolphin_pilot.mp3", name:"ヒレナガゴンドウの声", desc:"ゴンドウクジラ（イルカの仲間）の群れの声", dur:"0:37"}
+  var GROUPS = [
+    {title:"イルカの声", tracks:[
+      {file:"dolphin_caribbean.mp3", name:"カリブ海のイルカ", desc:"水中のイルカの群れの声（メキシコ・カリブ海）", dur:"0:44"},
+      {file:"dolphin_noaa.mp3", name:"タイセイヨウカマイルカのホイッスル", desc:"口笛のような鳴き声。NOAAの録音", dur:"0:10"},
+      {file:"dolphin_voices.mp3", name:"イルカの鳴き声", desc:"ホイッスルとクリックが重なる声", dur:"0:16"},
+      {file:"dolphin_pilot.mp3", name:"ヒレナガゴンドウの声", desc:"ゴンドウクジラ（イルカの仲間）の群れの声", dur:"0:37"}
+    ]},
+    {title:"クジラの声", tracks:[
+      {file:"whale_humpback_antarctic.mp3", name:"ザトウクジラの歌（南極）", desc:"南極の餌場で録られた歌", dur:"0:53"},
+      {file:"whale_humpback_southern.mp3", name:"ザトウクジラの歌（南大洋）", desc:"南の海に広がる歌。群れごとに歌が伝わる", dur:"1:25"},
+      {file:"whale_blue_pacific.mp3", name:"シロナガスクジラの声（西太平洋）", desc:"地球最大の動物の、低い低い声。速度を上げると聞こえやすい", dur:"4:24"},
+      {file:"whale_blue_atlantic.mp3", name:"シロナガスクジラの声（大西洋）", desc:"大西洋のシロナガスクジラの声", dur:"2:34"}
+    ]}
   ];
+  var TRACKS = [];
+  GROUPS.forEach(function(g){ g.tracks.forEach(function(t){ TRACKS.push(t); }); });
+
   var audio = document.getElementById('audio');
   try{ audio.preservesPitch = false; audio.mozPreservesPitch = false; audio.webkitPreservesPitch = false; }catch(e){}
   var current = -1;
-  var tracksEl = document.getElementById('tracks');
+  var groupsEl = document.getElementById('groups');
   var nowEl = document.getElementById('nowplaying');
   var barEl = document.getElementById('bar');
 
-  TRACKS.forEach(function(t, i){
-    var div = document.createElement('div');
-    div.className = 'track'; div.id = 'track'+i;
-    div.innerHTML = '<button class="play" aria-label="再生">▶</button>' +
-      '<div class="tmeta"><div class="tname"></div><div class="tdesc"></div></div>' +
-      '<div class="tdur"></div>';
-    div.querySelector('.tname').textContent = t.name;
-    div.querySelector('.tdesc').textContent = t.desc;
-    div.querySelector('.tdur').textContent = t.dur;
-    div.addEventListener('click', function(){ toggle(i); });
-    tracksEl.appendChild(div);
+  var idx = 0;
+  GROUPS.forEach(function(g){
+    var h = document.createElement('div');
+    h.className = 'group'; h.textContent = g.title;
+    groupsEl.appendChild(h);
+    var list = document.createElement('div');
+    list.className = 'tracks';
+    g.tracks.forEach(function(t){
+      var i = idx++;
+      var div = document.createElement('div');
+      div.className = 'track'; div.id = 'track'+i;
+      div.innerHTML = '<button class="play" aria-label="再生">▶</button>' +
+        '<div class="tmeta"><div class="tname"></div><div class="tdesc"></div></div>' +
+        '<div class="tdur"></div>';
+      div.querySelector('.tname').textContent = t.name;
+      div.querySelector('.tdesc').textContent = t.desc;
+      div.querySelector('.tdur').textContent = t.dur;
+      div.addEventListener('click', function(){ toggle(i); });
+      list.appendChild(div);
+    });
+    groupsEl.appendChild(list);
   });
 
   function setIcons(){
