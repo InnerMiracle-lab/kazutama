@@ -72,8 +72,8 @@
   <div class="note">
     イルカのホイッスルは耳にそのまま届きますが、クリック音は超音波で聞こえません。速度を落とすと音程も下がり、響きの構造が現れます。
     クジラは反対で、シロナガスクジラの声は低すぎて届きにくいほど。速度を上げると聞こえてきます。<br>
-    再生速度とループはイルカとクジラで別々に覚えます。おやすみタイマーは共通で、曲を切り替えても数え続けます。
-    「自動で開始」をオンにしておくと、再生を始めるだけでタイマーがかかります。
+    曲は選んだところから順番に流れ、イルカからクジラへ続いていきます。最後まで行くと最初に戻ります（全曲ループ）。
+    再生速度はイルカとクジラで別々に覚え、曲が替わるとその部の速度になります。おやすみタイマーは共通で、曲が替わっても数え続けます。
   </div>
 
   <div id="groups"></div>
@@ -81,6 +81,8 @@
   <div class="progress"><div class="bar" id="bar"></div></div>
 
   <div class="panel" id="commonPanel">
+    <h3>全曲ループ</h3>
+    <div class="row"><button class="chip" id="allLoopBtn">全曲ループ：オン</button></div>
     <h3>おやすみタイマー（イルカ・クジラ共通）</h3>
     <div class="row" id="timerRow"></div>
     <p class="tstate" id="timerState"></p>
@@ -120,27 +122,28 @@
 
   var SPEEDS = [0.25, 0.5, 0.75, 1, 1.5, 2];
   var TIMERS = [0, 10, 20, 30, 60];
-  var groupSettings = {}, common = {timerMin:30, autoTimer:true};
+  var groupSettings = {}, common = {timerMin:30, autoTimer:true, allLoop:true};
   try{
-    var saved = JSON.parse(localStorage.getItem('dw_settings2') || '{}');
-    GROUPS.forEach(function(g){ groupSettings[g.key] = Object.assign({speed:1, loop:true}, (saved.groups || {})[g.key] || {}); });
+    var saved = JSON.parse(localStorage.getItem('dw_settings3') || '{}');
+    GROUPS.forEach(function(g){ groupSettings[g.key] = Object.assign({speed:1}, (saved.groups || {})[g.key] || {}); });
     common = Object.assign(common, saved.common || {});
   }catch(e){
-    GROUPS.forEach(function(g){ groupSettings[g.key] = {speed:1, loop:true}; });
+    GROUPS.forEach(function(g){ groupSettings[g.key] = {speed:1}; });
   }
   function saveSettings(){
-    try{ localStorage.setItem('dw_settings2', JSON.stringify({groups:groupSettings, common:common})); }catch(e){}
+    try{ localStorage.setItem('dw_settings3', JSON.stringify({groups:groupSettings, common:common})); }catch(e){}
   }
 
   var audio = document.getElementById('audio');
   try{ audio.preservesPitch = false; audio.mozPreservesPitch = false; audio.webkitPreservesPitch = false; }catch(e){}
+  audio.loop = false;
   var current = -1;
   var groupsEl = document.getElementById('groups');
   var nowEl = document.getElementById('nowplaying');
   var barEl = document.getElementById('bar');
   var timerStateEl = document.getElementById('timerState');
 
-  /* 共通おやすみタイマー：曲や部を切り替えても数え続ける */
+  /* 共通おやすみタイマー：曲や部が替わっても数え続ける */
   var timerId = null, fadeId = null, timerRunning = false;
   function clearTimer(){
     if(timerId){ clearTimeout(timerId); timerId = null; }
@@ -171,10 +174,13 @@
     if(common.autoTimer && common.timerMin > 0 && !timerRunning){ startTimer(); }
   }
 
-  function applyGroupSettings(gi){
-    var s = groupSettings[GROUPS[gi].key];
-    audio.playbackRate = s.speed;
-    audio.loop = s.loop;
+  function playTrack(i){
+    current = i;
+    audio.src = TRACKS[i].file;
+    audio.playbackRate = groupSettings[GROUPS[TRACK_GROUP[i]].key].speed;
+    audio.play();
+    ensureTimer();
+    setIcons();
   }
 
   var idx = 0;
@@ -205,25 +211,28 @@
     var speedChips = SPEEDS.map(function(v){
       return '<button class="chip' + (s.speed === v ? ' on' : '') + '" data-kind="speed" data-v="' + v + '">' + (v === 1 ? '1倍（原音）' : v + '倍') + '</button>';
     }).join('');
-    panel.innerHTML =
-      '<h3>再生速度</h3><div class="row">' + speedChips + '</div>' +
-      '<h3>くり返し</h3><div class="row"><button class="chip' + (s.loop ? ' on' : '') + '" data-kind="loop">ループ再生：' + (s.loop ? 'オン' : 'オフ') + '</button></div>';
+    panel.innerHTML = '<h3>再生速度</h3><div class="row">' + speedChips + '</div>';
     panel.addEventListener('click', function(e){
       var b = e.target.closest('.chip'); if(!b) return;
-      var kind = b.dataset.kind;
-      if(kind === 'speed'){
-        s.speed = parseFloat(b.dataset.v);
-        panel.querySelectorAll('[data-kind="speed"]').forEach(function(c){ c.classList.toggle('on', c === b); });
-        if(current >= 0 && TRACK_GROUP[current] === gi){ audio.playbackRate = s.speed; }
-      }else if(kind === 'loop'){
-        s.loop = !s.loop;
-        b.classList.toggle('on', s.loop);
-        b.textContent = 'ループ再生：' + (s.loop ? 'オン' : 'オフ');
-        if(current >= 0 && TRACK_GROUP[current] === gi){ audio.loop = s.loop; }
-      }
+      s.speed = parseFloat(b.dataset.v);
+      panel.querySelectorAll('[data-kind="speed"]').forEach(function(c){ c.classList.toggle('on', c === b); });
+      if(current >= 0 && TRACK_GROUP[current] === gi){ audio.playbackRate = s.speed; }
       saveSettings();
     });
     groupsEl.appendChild(panel);
+  });
+
+  /* 全曲ループ */
+  var allLoopBtn = document.getElementById('allLoopBtn');
+  function paintLoop(){
+    allLoopBtn.classList.toggle('on', common.allLoop);
+    allLoopBtn.textContent = '全曲ループ：' + (common.allLoop ? 'オン' : 'オフ');
+  }
+  paintLoop();
+  allLoopBtn.addEventListener('click', function(){
+    common.allLoop = !common.allLoop;
+    paintLoop();
+    saveSettings();
   });
 
   /* 共通タイマーの操作 */
@@ -257,7 +266,7 @@
   function toggle(i){
     if(i === current){
       if(audio.paused){
-        applyGroupSettings(TRACK_GROUP[i]);
+        audio.playbackRate = groupSettings[GROUPS[TRACK_GROUP[i]].key].speed;
         audio.play();
         ensureTimer();
       }else{
@@ -265,17 +274,21 @@
         clearTimer();
         timerStateEl.textContent = '';
       }
+      setIcons();
     }else{
-      current = i;
-      audio.src = TRACKS[i].file;
-      applyGroupSettings(TRACK_GROUP[i]);
-      audio.play();
-      ensureTimer();
+      playTrack(i);
     }
-    setIcons();
   }
   audio.addEventListener('play', setIcons);
   audio.addEventListener('pause', setIcons);
+  audio.addEventListener('ended', function(){
+    var next = current + 1;
+    if(next >= TRACKS.length){
+      if(common.allLoop){ next = 0; }
+      else{ setIcons(); return; }
+    }
+    playTrack(next);
+  });
   audio.addEventListener('timeupdate', function(){
     if(audio.duration){ barEl.style.width = (audio.currentTime / audio.duration * 100) + '%'; }
   });
