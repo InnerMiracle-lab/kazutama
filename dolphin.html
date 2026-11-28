@@ -72,12 +72,19 @@
   <div class="note">
     イルカのホイッスルは耳にそのまま届きますが、クリック音は超音波で聞こえません。速度を落とすと音程も下がり、響きの構造が現れます。
     クジラは反対で、シロナガスクジラの声は低すぎて届きにくいほど。速度を上げると聞こえてきます。<br>
-    設定はイルカとクジラで別々に覚えます。「自動タイマー」をオンにしておくと、再生を始めるだけで、おやすみタイマーが自動でかかります。
+    再生速度とループはイルカとクジラで別々に覚えます。おやすみタイマーは共通で、曲を切り替えても数え続けます。
+    「自動で開始」をオンにしておくと、再生を始めるだけでタイマーがかかります。
   </div>
 
   <div id="groups"></div>
   <p class="nowplaying" id="nowplaying"></p>
   <div class="progress"><div class="bar" id="bar"></div></div>
+
+  <div class="panel" id="commonPanel">
+    <h3>おやすみタイマー（イルカ・クジラ共通）</h3>
+    <div class="row" id="timerRow"></div>
+    <p class="tstate" id="timerState"></p>
+  </div>
 
   <footer>
     <p>音源について（すべて自由利用ライセンスの録音です）<br>
@@ -113,16 +120,16 @@
 
   var SPEEDS = [0.25, 0.5, 0.75, 1, 1.5, 2];
   var TIMERS = [0, 10, 20, 30, 60];
-  var DEFAULTS = {speed:1, timerMin:30, autoTimer:true, loop:true};
-  var settings = {};
+  var groupSettings = {}, common = {timerMin:30, autoTimer:true};
   try{
-    var saved = JSON.parse(localStorage.getItem('dw_settings') || '{}');
-    GROUPS.forEach(function(g){ settings[g.key] = Object.assign({}, DEFAULTS, saved[g.key] || {}); });
+    var saved = JSON.parse(localStorage.getItem('dw_settings2') || '{}');
+    GROUPS.forEach(function(g){ groupSettings[g.key] = Object.assign({speed:1, loop:true}, (saved.groups || {})[g.key] || {}); });
+    common = Object.assign(common, saved.common || {});
   }catch(e){
-    GROUPS.forEach(function(g){ settings[g.key] = Object.assign({}, DEFAULTS); });
+    GROUPS.forEach(function(g){ groupSettings[g.key] = {speed:1, loop:true}; });
   }
   function saveSettings(){
-    try{ localStorage.setItem('dw_settings', JSON.stringify(settings)); }catch(e){}
+    try{ localStorage.setItem('dw_settings2', JSON.stringify({groups:groupSettings, common:common})); }catch(e){}
   }
 
   var audio = document.getElementById('audio');
@@ -131,35 +138,41 @@
   var groupsEl = document.getElementById('groups');
   var nowEl = document.getElementById('nowplaying');
   var barEl = document.getElementById('bar');
+  var timerStateEl = document.getElementById('timerState');
 
-  var timerId = null, fadeId = null;
+  /* 共通おやすみタイマー：曲や部を切り替えても数え続ける */
+  var timerId = null, fadeId = null, timerRunning = false;
   function clearTimer(){
     if(timerId){ clearTimeout(timerId); timerId = null; }
     if(fadeId){ clearInterval(fadeId); fadeId = null; }
+    timerRunning = false;
     audio.volume = 1;
   }
-  function startTimer(gi){
+  function startTimer(){
     clearTimer();
-    var s = settings[GROUPS[gi].key];
-    var stateEl = document.getElementById('tstate'+gi);
-    if(!s.autoTimer || s.timerMin === 0){ if(stateEl) stateEl.textContent = ''; return; }
-    var stopAt = new Date(Date.now() + s.timerMin * 60000);
-    if(stateEl) stateEl.textContent = 'おやすみタイマー：' + stopAt.getHours() + '時' + ('0'+stopAt.getMinutes()).slice(-2) + '分ごろに、ゆっくり音が小さくなって止まります。';
+    if(!common.autoTimer || common.timerMin === 0){ timerStateEl.textContent = ''; return; }
+    timerRunning = true;
+    var stopAt = new Date(Date.now() + common.timerMin * 60000);
+    timerStateEl.textContent = 'おやすみタイマー：' + stopAt.getHours() + '時' + ('0'+stopAt.getMinutes()).slice(-2) + '分ごろに、ゆっくり音が小さくなって止まります。';
     timerId = setTimeout(function(){
       fadeId = setInterval(function(){
         if(audio.volume > 0.05){ audio.volume = Math.max(0, audio.volume - 0.05); }
         else{
           clearInterval(fadeId); fadeId = null;
+          timerRunning = false;
           audio.pause(); audio.volume = 1;
-          if(stateEl) stateEl.textContent = 'タイマーで停止しました。おやすみなさい。';
+          timerStateEl.textContent = 'タイマーで停止しました。おやすみなさい。';
           setIcons();
         }
       }, 600);
-    }, Math.max(0, s.timerMin * 60000 - 12000));
+    }, Math.max(0, common.timerMin * 60000 - 12000));
+  }
+  function ensureTimer(){
+    if(common.autoTimer && common.timerMin > 0 && !timerRunning){ startTimer(); }
   }
 
   function applyGroupSettings(gi){
-    var s = settings[GROUPS[gi].key];
+    var s = groupSettings[GROUPS[gi].key];
     audio.playbackRate = s.speed;
     audio.loop = s.loop;
   }
@@ -186,21 +199,15 @@
     });
     groupsEl.appendChild(list);
 
-    var s = settings[g.key];
+    var s = groupSettings[g.key];
     var panel = document.createElement('div');
     panel.className = 'panel';
     var speedChips = SPEEDS.map(function(v){
       return '<button class="chip' + (s.speed === v ? ' on' : '') + '" data-kind="speed" data-v="' + v + '">' + (v === 1 ? '1倍（原音）' : v + '倍') + '</button>';
     }).join('');
-    var timerChips = TIMERS.map(function(v){
-      return '<button class="chip' + (s.timerMin === v ? ' on' : '') + '" data-kind="timer" data-v="' + v + '">' + (v === 0 ? 'なし' : v + '分') + '</button>';
-    }).join('');
     panel.innerHTML =
       '<h3>再生速度</h3><div class="row">' + speedChips + '</div>' +
-      '<h3>おやすみタイマー</h3><div class="row">' + timerChips +
-      '<button class="chip auto' + (s.autoTimer ? ' on' : '') + '" data-kind="auto">自動で開始：' + (s.autoTimer ? 'オン' : 'オフ') + '</button></div>' +
-      '<h3>くり返し</h3><div class="row"><button class="chip' + (s.loop ? ' on' : '') + '" data-kind="loop">ループ再生：' + (s.loop ? 'オン' : 'オフ') + '</button></div>' +
-      '<p class="tstate" id="tstate' + gi + '"></p>';
+      '<h3>くり返し</h3><div class="row"><button class="chip' + (s.loop ? ' on' : '') + '" data-kind="loop">ループ再生：' + (s.loop ? 'オン' : 'オフ') + '</button></div>';
     panel.addEventListener('click', function(e){
       var b = e.target.closest('.chip'); if(!b) return;
       var kind = b.dataset.kind;
@@ -208,15 +215,6 @@
         s.speed = parseFloat(b.dataset.v);
         panel.querySelectorAll('[data-kind="speed"]').forEach(function(c){ c.classList.toggle('on', c === b); });
         if(current >= 0 && TRACK_GROUP[current] === gi){ audio.playbackRate = s.speed; }
-      }else if(kind === 'timer'){
-        s.timerMin = parseInt(b.dataset.v, 10);
-        panel.querySelectorAll('[data-kind="timer"]').forEach(function(c){ c.classList.toggle('on', c === b); });
-        if(current >= 0 && TRACK_GROUP[current] === gi && !audio.paused){ startTimer(gi); }
-      }else if(kind === 'auto'){
-        s.autoTimer = !s.autoTimer;
-        b.classList.toggle('on', s.autoTimer);
-        b.textContent = '自動で開始：' + (s.autoTimer ? 'オン' : 'オフ');
-        if(current >= 0 && TRACK_GROUP[current] === gi && !audio.paused){ startTimer(gi); }
       }else if(kind === 'loop'){
         s.loop = !s.loop;
         b.classList.toggle('on', s.loop);
@@ -226,6 +224,26 @@
       saveSettings();
     });
     groupsEl.appendChild(panel);
+  });
+
+  /* 共通タイマーの操作 */
+  var timerRow = document.getElementById('timerRow');
+  timerRow.innerHTML = TIMERS.map(function(v){
+    return '<button class="chip' + (common.timerMin === v ? ' on' : '') + '" data-kind="timer" data-v="' + v + '">' + (v === 0 ? 'なし' : v + '分') + '</button>';
+  }).join('') + '<button class="chip auto' + (common.autoTimer ? ' on' : '') + '" data-kind="auto">自動で開始：' + (common.autoTimer ? 'オン' : 'オフ') + '</button>';
+  timerRow.addEventListener('click', function(e){
+    var b = e.target.closest('.chip'); if(!b) return;
+    if(b.dataset.kind === 'timer'){
+      common.timerMin = parseInt(b.dataset.v, 10);
+      timerRow.querySelectorAll('[data-kind="timer"]').forEach(function(c){ c.classList.toggle('on', c === b); });
+      if(!audio.paused){ startTimer(); }
+    }else if(b.dataset.kind === 'auto'){
+      common.autoTimer = !common.autoTimer;
+      b.classList.toggle('on', common.autoTimer);
+      b.textContent = '自動で開始：' + (common.autoTimer ? 'オン' : 'オフ');
+      if(!audio.paused){ if(common.autoTimer){ startTimer(); } else { clearTimer(); timerStateEl.textContent = ''; } }
+    }
+    saveSettings();
   });
 
   function setIcons(){
@@ -241,17 +259,18 @@
       if(audio.paused){
         applyGroupSettings(TRACK_GROUP[i]);
         audio.play();
-        startTimer(TRACK_GROUP[i]);
+        ensureTimer();
       }else{
         audio.pause();
         clearTimer();
+        timerStateEl.textContent = '';
       }
     }else{
       current = i;
       audio.src = TRACKS[i].file;
       applyGroupSettings(TRACK_GROUP[i]);
       audio.play();
-      startTimer(TRACK_GROUP[i]);
+      ensureTimer();
     }
     setIcons();
   }
