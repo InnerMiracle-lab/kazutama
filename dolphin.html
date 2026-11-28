@@ -24,7 +24,7 @@
     background:rgba(127,212,255,.07); border:1px solid var(--line); border-radius:12px;
     padding:12px 14px; font-size:13px; line-height:1.8; color:#cfe0ff; margin:18px 0;
   }
-  .group{font-size:15px; letter-spacing:.12em; color:var(--accent2); margin:22px 0 10px;}
+  .group{font-size:17px; letter-spacing:.12em; color:var(--accent2); margin:26px 0 10px;}
   .tracks{display:flex; flex-direction:column; gap:10px;}
   .track{
     display:flex; align-items:center; gap:12px; background:var(--card);
@@ -42,21 +42,23 @@
   .tdesc{font-size:12px; color:var(--muted); margin-top:2px; line-height:1.5;}
   .tdur{font-size:12px; color:var(--muted); flex:0 0 auto;}
   .panel{
-    background:var(--card); border:1px solid var(--line); border-radius:14px;
-    padding:14px; margin-top:16px;
+    background:rgba(16,28,61,.6); border:1px solid var(--line); border-radius:14px;
+    padding:12px 14px; margin-top:10px;
   }
-  .panel h2{font-size:13px; color:var(--muted); margin:0 0 10px; letter-spacing:.1em;}
+  .panel h3{font-size:12px; color:var(--muted); margin:10px 0 6px; letter-spacing:.08em;}
+  .panel h3:first-child{margin-top:0;}
   .row{display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
   .chip{
     background:#0a1430; color:var(--text); border:1px solid var(--line); border-radius:999px;
-    padding:7px 14px; font-size:13px; cursor:pointer;
+    padding:6px 12px; font-size:12.5px; cursor:pointer;
   }
   .chip.on{background:var(--accent); color:#06283f; border-color:var(--accent); font-weight:700;}
-  .nowplaying{font-size:14px; text-align:center; color:var(--accent); min-height:20px; margin:14px 0 0;}
+  .chip.auto.on{background:var(--accent2); border-color:var(--accent2); color:#3a2c00;}
+  .tstate{font-size:12px; color:var(--muted); margin-top:6px; min-height:16px;}
+  .nowplaying{font-size:14px; text-align:center; color:var(--accent); min-height:20px; margin:16px 0 0;}
   .progress{height:6px; background:#0a1430; border-radius:3px; margin-top:10px; overflow:hidden;}
   .bar{height:100%; width:0%; background:var(--accent);}
   footer{margin-top:26px; font-size:11px; color:var(--muted); line-height:1.9;}
-  footer a{color:var(--accent);}
 </style>
 </head>
 <body>
@@ -68,48 +70,14 @@
   </header>
 
   <div class="note">
-    イルカの声には、口笛のような「ホイッスル」と、超音波の「クリック音」があります。
-    ホイッスルは人間の耳にそのまま届きますが、クリック音は高すぎて聞こえません。
-    再生速度を落とすと音程も下がり、ふだん聞こえない響きの構造が現れてきます。<br>
-    クジラは反対で、ザトウクジラは「歌」を歌い、シロナガスクジラの声は低すぎて耳に届きにくいほどです。
-    速度を上げると、その低い響きが聞こえてきます。
-    眠る前や瞑想のときに、ゆっくり聞いてみてください。
+    イルカのホイッスルは耳にそのまま届きますが、クリック音は超音波で聞こえません。速度を落とすと音程も下がり、響きの構造が現れます。
+    クジラは反対で、シロナガスクジラの声は低すぎて届きにくいほど。速度を上げると聞こえてきます。<br>
+    設定はイルカとクジラで別々に覚えます。「自動タイマー」をオンにしておくと、再生を始めるだけで、おやすみタイマーが自動でかかります。
   </div>
 
   <div id="groups"></div>
   <p class="nowplaying" id="nowplaying"></p>
   <div class="progress"><div class="bar" id="bar"></div></div>
-
-  <div class="panel">
-    <h2>再生速度（変えると音程も変わります）</h2>
-    <div class="row" id="speeds">
-      <button class="chip" data-speed="0.25">0.25倍</button>
-      <button class="chip" data-speed="0.5">0.5倍</button>
-      <button class="chip" data-speed="0.75">0.75倍</button>
-      <button class="chip on" data-speed="1">1倍（原音）</button>
-      <button class="chip" data-speed="1.5">1.5倍</button>
-      <button class="chip" data-speed="2">2倍</button>
-    </div>
-  </div>
-
-  <div class="panel">
-    <h2>おやすみタイマー</h2>
-    <div class="row" id="timers">
-      <button class="chip on" data-min="0">なし</button>
-      <button class="chip" data-min="10">10分</button>
-      <button class="chip" data-min="20">20分</button>
-      <button class="chip" data-min="30">30分</button>
-      <button class="chip" data-min="60">60分</button>
-    </div>
-    <p class="tdesc" id="timerState" style="margin-top:8px;"></p>
-  </div>
-
-  <div class="panel">
-    <h2>くり返し</h2>
-    <div class="row">
-      <button class="chip on" id="loopBtn">ループ再生：オン</button>
-    </div>
-  </div>
 
   <footer>
     <p>音源について（すべて自由利用ライセンスの録音です）<br>
@@ -124,24 +92,38 @@
   </footer>
 </div>
 
-<audio id="audio" preload="auto" loop></audio>
+<audio id="audio" preload="auto"></audio>
 <script>
   var GROUPS = [
-    {title:"イルカの声", tracks:[
+    {key:"dolphin", title:"🐬 イルカの声", tracks:[
       {file:"dolphin_caribbean.mp3", name:"カリブ海のイルカ", desc:"水中のイルカの群れの声（メキシコ・カリブ海）", dur:"0:44"},
       {file:"dolphin_noaa.mp3", name:"タイセイヨウカマイルカのホイッスル", desc:"口笛のような鳴き声。NOAAの録音", dur:"0:10"},
       {file:"dolphin_voices.mp3", name:"イルカの鳴き声", desc:"ホイッスルとクリックが重なる声", dur:"0:16"},
       {file:"dolphin_pilot.mp3", name:"ヒレナガゴンドウの声", desc:"ゴンドウクジラ（イルカの仲間）の群れの声", dur:"0:37"}
     ]},
-    {title:"クジラの声", tracks:[
+    {key:"whale", title:"🐋 クジラの声", tracks:[
       {file:"whale_humpback_antarctic.mp3", name:"ザトウクジラの歌（南極）", desc:"南極の餌場で録られた歌", dur:"0:53"},
       {file:"whale_humpback_southern.mp3", name:"ザトウクジラの歌（南大洋）", desc:"南の海に広がる歌。群れごとに歌が伝わる", dur:"1:25"},
       {file:"whale_blue_pacific.mp3", name:"シロナガスクジラの声（西太平洋）", desc:"地球最大の動物の、低い低い声。速度を上げると聞こえやすい", dur:"4:24"},
       {file:"whale_blue_atlantic.mp3", name:"シロナガスクジラの声（大西洋）", desc:"大西洋のシロナガスクジラの声", dur:"2:34"}
     ]}
   ];
-  var TRACKS = [];
-  GROUPS.forEach(function(g){ g.tracks.forEach(function(t){ TRACKS.push(t); }); });
+  var TRACKS = [], TRACK_GROUP = [];
+  GROUPS.forEach(function(g, gi){ g.tracks.forEach(function(t){ TRACKS.push(t); TRACK_GROUP.push(gi); }); });
+
+  var SPEEDS = [0.25, 0.5, 0.75, 1, 1.5, 2];
+  var TIMERS = [0, 10, 20, 30, 60];
+  var DEFAULTS = {speed:1, timerMin:30, autoTimer:true, loop:true};
+  var settings = {};
+  try{
+    var saved = JSON.parse(localStorage.getItem('dw_settings') || '{}');
+    GROUPS.forEach(function(g){ settings[g.key] = Object.assign({}, DEFAULTS, saved[g.key] || {}); });
+  }catch(e){
+    GROUPS.forEach(function(g){ settings[g.key] = Object.assign({}, DEFAULTS); });
+  }
+  function saveSettings(){
+    try{ localStorage.setItem('dw_settings', JSON.stringify(settings)); }catch(e){}
+  }
 
   var audio = document.getElementById('audio');
   try{ audio.preservesPitch = false; audio.mozPreservesPitch = false; audio.webkitPreservesPitch = false; }catch(e){}
@@ -150,8 +132,40 @@
   var nowEl = document.getElementById('nowplaying');
   var barEl = document.getElementById('bar');
 
+  var timerId = null, fadeId = null;
+  function clearTimer(){
+    if(timerId){ clearTimeout(timerId); timerId = null; }
+    if(fadeId){ clearInterval(fadeId); fadeId = null; }
+    audio.volume = 1;
+  }
+  function startTimer(gi){
+    clearTimer();
+    var s = settings[GROUPS[gi].key];
+    var stateEl = document.getElementById('tstate'+gi);
+    if(!s.autoTimer || s.timerMin === 0){ if(stateEl) stateEl.textContent = ''; return; }
+    var stopAt = new Date(Date.now() + s.timerMin * 60000);
+    if(stateEl) stateEl.textContent = 'おやすみタイマー：' + stopAt.getHours() + '時' + ('0'+stopAt.getMinutes()).slice(-2) + '分ごろに、ゆっくり音が小さくなって止まります。';
+    timerId = setTimeout(function(){
+      fadeId = setInterval(function(){
+        if(audio.volume > 0.05){ audio.volume = Math.max(0, audio.volume - 0.05); }
+        else{
+          clearInterval(fadeId); fadeId = null;
+          audio.pause(); audio.volume = 1;
+          if(stateEl) stateEl.textContent = 'タイマーで停止しました。おやすみなさい。';
+          setIcons();
+        }
+      }, 600);
+    }, Math.max(0, s.timerMin * 60000 - 12000));
+  }
+
+  function applyGroupSettings(gi){
+    var s = settings[GROUPS[gi].key];
+    audio.playbackRate = s.speed;
+    audio.loop = s.loop;
+  }
+
   var idx = 0;
-  GROUPS.forEach(function(g){
+  GROUPS.forEach(function(g, gi){
     var h = document.createElement('div');
     h.className = 'group'; h.textContent = g.title;
     groupsEl.appendChild(h);
@@ -171,6 +185,47 @@
       list.appendChild(div);
     });
     groupsEl.appendChild(list);
+
+    var s = settings[g.key];
+    var panel = document.createElement('div');
+    panel.className = 'panel';
+    var speedChips = SPEEDS.map(function(v){
+      return '<button class="chip' + (s.speed === v ? ' on' : '') + '" data-kind="speed" data-v="' + v + '">' + (v === 1 ? '1倍（原音）' : v + '倍') + '</button>';
+    }).join('');
+    var timerChips = TIMERS.map(function(v){
+      return '<button class="chip' + (s.timerMin === v ? ' on' : '') + '" data-kind="timer" data-v="' + v + '">' + (v === 0 ? 'なし' : v + '分') + '</button>';
+    }).join('');
+    panel.innerHTML =
+      '<h3>再生速度</h3><div class="row">' + speedChips + '</div>' +
+      '<h3>おやすみタイマー</h3><div class="row">' + timerChips +
+      '<button class="chip auto' + (s.autoTimer ? ' on' : '') + '" data-kind="auto">自動で開始：' + (s.autoTimer ? 'オン' : 'オフ') + '</button></div>' +
+      '<h3>くり返し</h3><div class="row"><button class="chip' + (s.loop ? ' on' : '') + '" data-kind="loop">ループ再生：' + (s.loop ? 'オン' : 'オフ') + '</button></div>' +
+      '<p class="tstate" id="tstate' + gi + '"></p>';
+    panel.addEventListener('click', function(e){
+      var b = e.target.closest('.chip'); if(!b) return;
+      var kind = b.dataset.kind;
+      if(kind === 'speed'){
+        s.speed = parseFloat(b.dataset.v);
+        panel.querySelectorAll('[data-kind="speed"]').forEach(function(c){ c.classList.toggle('on', c === b); });
+        if(current >= 0 && TRACK_GROUP[current] === gi){ audio.playbackRate = s.speed; }
+      }else if(kind === 'timer'){
+        s.timerMin = parseInt(b.dataset.v, 10);
+        panel.querySelectorAll('[data-kind="timer"]').forEach(function(c){ c.classList.toggle('on', c === b); });
+        if(current >= 0 && TRACK_GROUP[current] === gi && !audio.paused){ startTimer(gi); }
+      }else if(kind === 'auto'){
+        s.autoTimer = !s.autoTimer;
+        b.classList.toggle('on', s.autoTimer);
+        b.textContent = '自動で開始：' + (s.autoTimer ? 'オン' : 'オフ');
+        if(current >= 0 && TRACK_GROUP[current] === gi && !audio.paused){ startTimer(gi); }
+      }else if(kind === 'loop'){
+        s.loop = !s.loop;
+        b.classList.toggle('on', s.loop);
+        b.textContent = 'ループ再生：' + (s.loop ? 'オン' : 'オフ');
+        if(current >= 0 && TRACK_GROUP[current] === gi){ audio.loop = s.loop; }
+      }
+      saveSettings();
+    });
+    groupsEl.appendChild(panel);
   });
 
   function setIcons(){
@@ -183,12 +238,20 @@
   }
   function toggle(i){
     if(i === current){
-      if(audio.paused){ audio.play(); } else { audio.pause(); }
+      if(audio.paused){
+        applyGroupSettings(TRACK_GROUP[i]);
+        audio.play();
+        startTimer(TRACK_GROUP[i]);
+      }else{
+        audio.pause();
+        clearTimer();
+      }
     }else{
       current = i;
       audio.src = TRACKS[i].file;
-      audio.playbackRate = currentSpeed;
+      applyGroupSettings(TRACK_GROUP[i]);
       audio.play();
+      startTimer(TRACK_GROUP[i]);
     }
     setIcons();
   }
@@ -196,46 +259,6 @@
   audio.addEventListener('pause', setIcons);
   audio.addEventListener('timeupdate', function(){
     if(audio.duration){ barEl.style.width = (audio.currentTime / audio.duration * 100) + '%'; }
-  });
-
-  var currentSpeed = 1;
-  document.getElementById('speeds').addEventListener('click', function(e){
-    var b = e.target.closest('.chip'); if(!b) return;
-    currentSpeed = parseFloat(b.dataset.speed);
-    audio.playbackRate = currentSpeed;
-    this.querySelectorAll('.chip').forEach(function(c){ c.classList.toggle('on', c === b); });
-  });
-
-  var loopBtn = document.getElementById('loopBtn');
-  loopBtn.addEventListener('click', function(){
-    audio.loop = !audio.loop;
-    this.classList.toggle('on', audio.loop);
-    this.textContent = 'ループ再生：' + (audio.loop ? 'オン' : 'オフ');
-  });
-
-  var timerId = null, fadeId = null;
-  document.getElementById('timers').addEventListener('click', function(e){
-    var b = e.target.closest('.chip'); if(!b) return;
-    this.querySelectorAll('.chip').forEach(function(c){ c.classList.toggle('on', c === b); });
-    var min = parseInt(b.dataset.min, 10);
-    var state = document.getElementById('timerState');
-    if(timerId){ clearTimeout(timerId); timerId = null; }
-    if(fadeId){ clearInterval(fadeId); fadeId = null; }
-    audio.volume = 1;
-    if(min === 0){ state.textContent = ''; return; }
-    var stopAt = new Date(Date.now() + min * 60000);
-    state.textContent = 'タイマー設定：' + stopAt.getHours() + '時' + ('0'+stopAt.getMinutes()).slice(-2) + '分ごろに、ゆっくり音が小さくなって止まります。';
-    timerId = setTimeout(function(){
-      fadeId = setInterval(function(){
-        if(audio.volume > 0.05){ audio.volume = Math.max(0, audio.volume - 0.05); }
-        else{
-          clearInterval(fadeId); fadeId = null;
-          audio.pause(); audio.volume = 1;
-          state.textContent = 'タイマーで停止しました。';
-          setIcons();
-        }
-      }, 600);
-    }, Math.max(0, min * 60000 - 12000));
   });
 </script>
 </body>
