@@ -624,8 +624,12 @@ let g_hakai=new Set(), g_taio=new Set(), g_junHakai=new Set();
 // ════════════════════════════════
 const g_strokeOverride={}; // {漢字: 画数}
 
+const ALPHABET_TABLE={A:1,B:2,C:3,D:4,E:5,F:6,G:7,H:8,I:9,J:1,K:2,L:3,M:4,N:5,O:6,P:7,Q:8,R:9,S:1,T:2,U:3,V:4,W:5,X:6,Y:7,Z:8};
 function getStroke(ch){
   if(g_strokeOverride.hasOwnProperty(ch)) return g_strokeOverride[ch];
+  let c=ch;
+  if(/^[Ａ-Ｚａ-ｚ]$/.test(c)) c=String.fromCharCode(c.charCodeAt(0)-0xFEE0);
+  if(/^[A-Za-z]$/.test(c)) return ALPHABET_TABLE[c.toUpperCase()];
   const v=STROKE_TABLE[ch];
   return typeof v==='number'?v:null;
 }
