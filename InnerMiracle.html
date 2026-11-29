@@ -2625,16 +2625,52 @@ function loadOverrides(){
   }catch(e){console.warn('localStorage 読み込み失敗',e);}
 }
 
+// 入力した人名・生年月日・性別を保存し、次回開いたときに復元する
+const INPUT_LS_KEY='kazutama_last_input';
+function saveLastInput(){
+  try{
+    const g=id=>document.getElementById(id);
+    const data={
+      surname:g('surname')?g('surname').value:'',
+      givenName:g('givenName')?g('givenName').value:'',
+      bd:g('bd')?g('bd').value:'',
+      bt:g('bt')?g('bt').value:'',
+      sex:(g('sexF')&&g('sexF').checked)?'F':'M'
+    };
+    localStorage.setItem(INPUT_LS_KEY, JSON.stringify(data));
+  }catch(e){}
+}
+function loadLastInput(){
+  try{
+    const raw=localStorage.getItem(INPUT_LS_KEY);
+    if(!raw) return;
+    const d=JSON.parse(raw);
+    const g=id=>document.getElementById(id);
+    if(g('surname')&&d.surname!=null) g('surname').value=d.surname;
+    if(g('givenName')&&d.givenName!=null) g('givenName').value=d.givenName;
+    if(g('bd')&&d.bd) g('bd').value=d.bd;
+    if(g('bt')&&d.bt) g('bt').value=d.bt;
+    if(d.sex==='F'&&g('sexF')) g('sexF').checked=true;
+    if(d.sex==='M'&&g('sexM')) g('sexM').checked=true;
+  }catch(e){}
+}
+
 // 追加・調整・削除のたびに自動保存するよう既存関数をラップ
 const _origAnalyze=analyze;
 analyze=function(){
   saveOverrides();
+  saveLastInput();
   renderAddedKanjiList();
   _origAnalyze.apply(this,arguments);
 };
 
 window.addEventListener('DOMContentLoaded',()=>{
   loadOverrides();
+  loadLastInput();
+  ['surname','givenName','bd','bt','sexM','sexF'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.addEventListener('change',saveLastInput);
+  });
   renderAddedKanjiList();
   render();
 });
