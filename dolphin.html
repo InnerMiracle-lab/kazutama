@@ -123,12 +123,14 @@
   var SPEEDS = [0.25, 0.5, 0.75, 1, 1.5, 2];
   var TIMERS = [0, 10, 20, 30, 60];
   var groupSettings = {}, common = {timerMin:30, autoTimer:true, allLoop:true};
+  var DEFAULT_SPEEDS = {dolphin:0.25, whale:2};
+  function defaultSpeed(key){ return DEFAULT_SPEEDS[key] || 1; }
   try{
     var saved = JSON.parse(localStorage.getItem('dw_settings3') || '{}');
-    GROUPS.forEach(function(g){ groupSettings[g.key] = Object.assign({speed:1}, (saved.groups || {})[g.key] || {}); });
+    GROUPS.forEach(function(g){ groupSettings[g.key] = Object.assign({speed:defaultSpeed(g.key)}, (saved.groups || {})[g.key] || {}); });
     common = Object.assign(common, saved.common || {});
   }catch(e){
-    GROUPS.forEach(function(g){ groupSettings[g.key] = {speed:1}; });
+    GROUPS.forEach(function(g){ groupSettings[g.key] = {speed:defaultSpeed(g.key)}; });
   }
   function saveSettings(){
     try{ localStorage.setItem('dw_settings3', JSON.stringify({groups:groupSettings, common:common})); }catch(e){}
