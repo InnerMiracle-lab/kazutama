@@ -1818,6 +1818,86 @@ function renderWavePeriods(tbl, periods, currentSy, mainLabel) {
   });
 }
 
+// 年ごとの表（生年波動 #tainaiTable と同じ形式）で波動を計算する。
+// 毎年波動は「その年の数理そのもの」なので、生年の数理（生年数・生年支）を起点に
+// 表は毎年+1・裏は毎年-1で進み、三波動で共通になる。
+// 独自になるのは周期波動と補助波動だけで、基数・支・主周期・補助周期・向きを
+// パラメータで受ける。破壊数✕は年盤の破壊数（hakaiSet）で付ける
+// （生年波動の月盤由来の▲・対応破壊等の仕組みは持ち込まない）。
+function calcYearlyWave(baseN, baseZ, birthYN, birthYZ, originSy, cycle, auxCycle, mainDir, hakaiSet, rangeYears, currentSy) {
+  const subDir = -mainDir;
+  let main = { n: birthYN, z: birthYZ };   // 毎年波動（表）＝その年の数理
+  let sub  = { n: birthYN, z: birthYZ };   // 毎年波動（裏）
+  let blk = { n: baseN, z: baseZ }, blkSub = { n: baseN, z: baseZ }; // 周期波動
+  let aux = { n: baseN, z: baseZ }, auxSub = { n: baseN, z: baseZ }; // 補助波動
+  const rows = [];
+  for (let i = 0; i < rangeYears; i++) {
+    const calYear = originSy + i;
+    if (i > 0) main = tainaiStep(main, +1);
+    if (i > 0) sub  = tainaiStep(sub,  -1);
+    const blkStart = (i % cycle === 0);
+    if (i > 0 && blkStart) { blk = tainaiStep(blk, mainDir); blkSub = tainaiStep(blkSub, subDir); }
+    const auxStart = auxCycle > 0 && (i % auxCycle === 0);
+    if (i > 0 && auxStart) { aux = tainaiStep(aux, mainDir); auxSub = tainaiStep(auxSub, subDir); }
+    rows.push({
+      calYear, blkStart, auxStart,
+      main: { ...main }, sub: { ...sub },
+      blk: { ...blk }, blkSub: { ...blkSub },
+      aux: { ...aux }, auxSub: { ...auxSub },
+      mainHakai: hakaiSet.has(main.n),
+      blkHakai: hakaiSet.has(blk.n), blkSubHakai: hakaiSet.has(blkSub.n),
+      auxHakai: hakaiSet.has(aux.n), auxSubHakai: hakaiSet.has(auxSub.n),
+      isNow: calYear === currentSy
+    });
+  }
+  return rows;
+}
+
+// calcYearlyWave の行を #tainaiTable と同じ見た目（年度／表の波動－裏の波動／補助波動）で描く
+function renderYearlyWave(tbl, rows, mainLabel, auxCycle) {
+  tbl.innerHTML = '';
+  tbl.className = 'tc-table';
+  const ZCHU = {子:'午',丑:'未',寅:'申',卯:'酉',辰:'戌',巳:'亥',午:'子',未:'丑',申:'寅',酉:'卯',戌:'辰',亥:'巳'};
+  const thead = tbl.createTHead();
+  const hrow = thead.insertRow();
+  (auxCycle ? ['年度', mainLabel, `補助波動（${auxCycle}年）`] : ['年度', mainLabel]).forEach(t => {
+    const th = document.createElement('th'); th.textContent = t; hrow.appendChild(th);
+  });
+  const tbody = tbl.createTBody();
+  rows.forEach(r => {
+    // ブロック先頭：区切りヘッダー行（周期波動の表－裏）
+    if (r.blkStart) {
+      const trH = tbody.insertRow();
+      trH.className = 'tc-blk-head';
+      const tdHY = trH.insertCell();
+      tdHY.textContent = r.calYear + '〜';
+      const tdHM = trH.insertCell();
+      tdHM.innerHTML =
+        `<span style="color:${r.blkHakai ? 'var(--hakai)' : 'inherit'}">${waveMark(r.blk.n, r.blk.z, r.blkHakai)}</span>` +
+        `<span style="color:var(--muted)"> - </span>` +
+        `<span style="color:${r.blkSubHakai ? 'var(--hakai)' : 'inherit'}">${waveMark(r.blkSub.n, r.blkSub.z, r.blkSubHakai)}</span>`;
+      if (auxCycle) trH.insertCell();
+    }
+    // 通常行：年度と毎年波動（表）
+    const tr = tbody.insertRow();
+    if (r.isNow) tr.className = 'tc-now';
+    if (r.blkStart) tr.style.borderTop = '2px solid var(--blue)';
+    const tdY = tr.insertCell();
+    tdY.textContent = '　' + r.calYear + (r.isNow ? '★' : '');
+    const tdM = tr.insertCell();
+    tdM.textContent = waveMark(r.main.n, r.main.z, r.mainHakai);
+    if (r.mainHakai) tdM.className = 'tc-hakai';
+    if (auxCycle) {
+      const tdA = tr.insertCell();
+      if (r.auxStart) {
+        tdA.textContent = waveMark(r.aux.n, r.aux.z, r.auxHakai) + ' - ' + waveMark(r.auxSub.n, r.auxSub.z, r.auxSubHakai)
+          + (ZCHU[r.aux.z] === r.auxSub.z ? '（冲）' : '');
+        tdA.style.cssText = 'font-size:12px;color:#555;white-space:nowrap';
+      }
+    }
+  });
+}
+
 // 補助波動は一行テキストで出す（現在の期間を中心に前・現在・次の3期間）
 function auxSummary(baseN, baseZ, origin, auxCycle, mainDir, hakaiSet, currentSy) {
   if (!auxCycle) return '補助波動：なし';
@@ -1845,11 +1925,13 @@ function renderSanpa(ymBirth, base, sex, currentSy) {
   document.getElementById('meisuuDesc').innerHTML =
     `基数：命数 <b>${NUMS[life]}</b>（支は生年の${baseZ}から）　主周期：<b>${mCycle}年</b>　補助周期：${mAux ? mAux + '年' : 'なし'}　` +
     `表の流れ：${mDir > 0 ? '順流' : '逆流'}（性別と生年の地数で決定＝生年波動と共通）　破壊数（年盤）✕：${hakaiStr}`;
-  renderWavePeriods(document.getElementById('meisuuTable'),
-    calcWavePeriods(life, baseZ, origin, mCycle, mDir, hakaiSet, RANGE),
-    currentSy, mDir > 0 ? '表の波動（順流）－裏の波動（逆流）' : '表の波動（逆流）－裏の波動（順流）');
-  document.getElementById('meisuuAux').textContent =
-    auxSummary(life, baseZ, origin, mAux, mDir, hakaiSet, currentSy);
+  // 命数波動は生年波動と同じ年ごとの表で表示（毎年波動は生年の数理で共通、
+  // 周期波動・補助波動だけが命数の基数・周期で進む）。補助波動は年表の列に入るため
+  // 一行テキスト（auxSummary）は出さない（二重表示の回避）。
+  renderYearlyWave(document.getElementById('meisuuTable'),
+    calcYearlyWave(life, baseZ, ymBirth.yN, ymBirth.yZ, origin, mCycle, mAux, mDir, hakaiSet, RANGE, currentSy),
+    mDir > 0 ? '表の波動（順流）－裏の波動（逆流）' : '表の波動（逆流）－裏の波動（順流）', mAux);
+  document.getElementById('meisuuAux').textContent = '';
 
   // ── 人名数波動 ──
   const surname = document.getElementById('surname')?.value || '';
@@ -1877,10 +1959,13 @@ function renderSanpa(ymBirth, base, sex, currentSy) {
       `基数：人名数 <b>${NUMS[jin]}</b>（姓数 ${NUMS[seiN]}・名数 ${NUMS[meN]}、支は生年の${baseZ}から）　主周期：<b>${jCycle}年</b>　補助周期：${jAux ? jAux + '年' : 'なし'}　` +
       `表の流れ：順流（男女とも順流）　破壊数（年盤）✕：${hakaiStr}` + note +
       (missing.length ? `　※画数が不明な文字：${missing.join('・')}` : '');
-    renderWavePeriods(jTbl,
-      calcWavePeriods(wBase, baseZ, origin, jCycle, +1, hakaiSet, RANGE),
-      currentSy, '表の波動（順流）－裏の波動（逆流）');
-    jAuxEl.textContent = auxSummary(wBase, baseZ, origin, jAux, +1, hakaiSet, currentSy);
+    // 人名数波動も生年波動と同じ年ごとの表で表示（毎年波動は生年の数理で共通、
+    // 周期波動・補助波動だけが人名数の基数・周期で進む。流れは男女とも順流＝+1）。
+    // 補助波動は年表の列に入るため一行テキスト（auxSummary）は出さない。
+    renderYearlyWave(jTbl,
+      calcYearlyWave(wBase, baseZ, ymBirth.yN, ymBirth.yZ, origin, jCycle, jAux, +1, hakaiSet, RANGE, currentSy),
+      '表の波動（順流）－裏の波動（逆流）', jAux);
+    jAuxEl.textContent = '';
   } else {
     jDesc.textContent = '姓名を入力すると人名数波動を表示します。';
     jTbl.innerHTML = ''; jAuxEl.textContent = '';
