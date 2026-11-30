@@ -509,7 +509,7 @@ hr{border:none;border-top:1px solid var(--line);margin:20px 0}
   <!-- 波動の並列表示（テスト版） -->
   <h2>波動の並列表示（テスト版）</h2>
   <div class="card" id="parallelBand">
-    <div class="small" style="margin-bottom:8px">生年波動を幹として、改名（結婚などのイベント）の日から分岐する2つの波動を並べて表示します。分岐は、イベント日の年波動と、改名後の名前（屋号）の人名数波動です。年ごとの表で、3表とも生まれた年から同じ90年分を並べるため、同じ年が同じ行に来ます。イベント側の表は、イベントの年から波動が始まります（イベントより前の年は、毎年波動＝C波動も含めて波動の値を出さず、年の並びだけを幹とそろえます）。命数波動と出生時の人名数波動は、波動周期の「並列表示」ボタンで見られます。出生側は画面上部の主入力（姓名・生年月日・性別）を使います。</div>
+    <div class="small" style="margin-bottom:8px">生年波動を幹として、改名（結婚などのイベント）の日から分岐する2つの波動を並べて表示します。分岐は、イベント日の年波動と、改名後の名前（屋号）の人名数波動です。年ごとの表で、3表とも生まれた年から同じ90年分を並べるため、同じ年が同じ行に来ます。イベント側の表は、イベントの年を起点として、その年が幹の同じ年の行と横にそろう位置から始まります（イベントより前の行は置きません）。命数波動と出生時の人名数波動は、波動周期の「並列表示」ボタンで見られます。出生側は画面上部の主入力（姓名・生年月日・性別）を使います。</div>
     <div style="margin-bottom:8px">
       改名後の姓 <input type="text" id="pSurname" placeholder="例：福岡" style="width:110px"/>
       名 <input type="text" id="pGiven" placeholder="例：弘美" style="width:110px"/>
@@ -527,11 +527,13 @@ hr{border:none;border-top:1px solid var(--line);margin:20px 0}
         <div>
           <h3 id="pEventHead" style="margin:10px 0 4px"></h3>
           <div class="small" id="pEventDesc" style="margin-bottom:6px"></div>
+          <div id="pEventSpacer" aria-hidden="true"></div>
           <div style="overflow-x:auto"><table id="pEventTable" style="border-collapse:collapse;font-size:14px;white-space:nowrap"></table></div>
         </div>
         <div>
           <h3 id="pJinmeiHead" style="margin:10px 0 4px"></h3>
           <div class="small" id="pJinmeiDesc" style="margin-bottom:6px"></div>
+          <div id="pJinmeiSpacer" aria-hidden="true"></div>
           <div style="overflow-x:auto"><table id="pJinmeiTable" style="border-collapse:collapse;font-size:14px;white-space:nowrap"></table></div>
         </div>
       </div>
@@ -2203,7 +2205,9 @@ function renderCompat() {
 // 年の軸は3表共通（出生の起点年から90年・1年1行）で、同じ年が同じ行に来る。
 // 毎年波動（C波動）は出生の数理を起点に進む暦の数理で、幹では全行に出る。
 // 周期波動・補助波動は各表の起点年（幹＝生まれた年、分岐＝イベントの年）から始まり、
-// 分岐側ではイベント前の年の行は、C波動も含めて波動の値を一切出さない（空欄）。
+// 分岐側ではイベント前の年の行そのものを置かず、表はイベント年から始める。
+// その代わり、イベント年の行が幹の同じ年の行と横にそろうよう、表の直上に
+// 「飛ばした年数 × 幹のデータ行の実高さ」のスペーサーを入れる（adjustParallelSpacers）。
 // 各波動のパラメータ（基数・支・主周期・補助周期・向き・破壊数✕・大クロス）は従来の
 // 決定どおり：幹は三波動の節の生年波動と同一、分岐はイベント日を起点日として
 // buildBase し、基数の支はその年盤の十二支を使う（renderRename と同じ）。
@@ -2253,8 +2257,9 @@ function fillParallelSeinenWave(descId, tblId, base, axis, sex, csy, blankBefore
   const sDir = tainaiMainDir(base.yN, base.yZ, sex), sCycle = TAINAI_CYCLE[base.yN] || 3, sAux = TAINAI_AUX[base.yN] || 0;
   document.getElementById(descId).textContent =
     `基数：生年数 ${NUMS[base.yN]}${base.yZ}　主周期：${sCycle}年　補助周期：${sAux ? sAux + '年' : 'なし'}　表の流れ：${sDir > 0 ? '順流' : '逆流'}　破壊数（年盤）✕：${hakaiStrOf(hakaiSet)}`;
-  renderYearlyWave(document.getElementById(tblId),
-    calcYearlyWaveFrom(base.yN, base.yZ, axis.yN, axis.yZ, axis.sy, base.sy, sCycle, sAux, sDir, hakaiSet, RANGE, csy, blankBeforeStart),
+  let rows = calcYearlyWaveFrom(base.yN, base.yZ, axis.yN, axis.yZ, axis.sy, base.sy, sCycle, sAux, sDir, hakaiSet, RANGE, csy, blankBeforeStart);
+  if (blankBeforeStart) rows = rows.filter(r => r.calYear >= Math.max(base.sy, axis.sy)); // 分岐側：起点年より前の行は置かない
+  renderYearlyWave(document.getElementById(tblId), rows,
     waveDirLabel(sDir), sAux, base.yN, base.sy);
 }
 
@@ -2269,8 +2274,9 @@ function fillParallelJinmeiWave(descId, tblId, base, axis, surname, given, csy, 
     jDesc.textContent =
       `基数：人名数 ${NUMS[jp.jin]}（姓数 ${NUMS[jp.seiN]}・名数 ${NUMS[jp.meN]}、支は起点の年の${base.yZ}から）　主周期：${jp.cycle}年　補助周期：${jp.aux ? jp.aux + '年' : 'なし'}　表の流れ：順流（男女とも順流）` +
       (jp.note ? '　※' + jp.note : '') + (jp.missing.length ? `　※画数が不明な文字：${jp.missing.join('・')}` : '');
-    renderYearlyWave(jTbl,
-      calcYearlyWaveFrom(jp.wBase, base.yZ, axis.yN, axis.yZ, axis.sy, base.sy, jp.cycle, jp.aux, +1, hakaiSet, RANGE, csy, blankBeforeStart),
+    let jRows = calcYearlyWaveFrom(jp.wBase, base.yZ, axis.yN, axis.yZ, axis.sy, base.sy, jp.cycle, jp.aux, +1, hakaiSet, RANGE, csy, blankBeforeStart);
+    if (blankBeforeStart) jRows = jRows.filter(r => r.calYear >= Math.max(base.sy, axis.sy)); // 分岐側：起点年より前の行は置かない
+    renderYearlyWave(jTbl, jRows,
       waveDirLabel(+1), jp.aux, jp.wBase, base.sy);
   } else {
     jDesc.textContent = '姓名を入力すると人名数波動を表示します。';
@@ -2315,7 +2321,38 @@ function renderParallel() {
   fillParallelSeinenWave('pEventDesc', 'pEventTable', rBase, bBase, sex, csy, true);
   // 分岐2＝改称時の人名数波動（イベント日起点・改名後の名前）
   fillParallelJinmeiWave('pJinmeiDesc', 'pJinmeiTable', rBase, bBase, rSurname, rGiven, csy, true);
+  // 分岐側のスペーサー：飛ばした年数を記録し、幹の行高に合わせて位置をそろえる
+  const skipped = Math.max(0, rBase.sy - bBase.sy);
+  ['pEventSpacer', 'pJinmeiSpacer'].forEach(id => {
+    const sp = document.getElementById(id);
+    if (sp) sp.dataset.skipYears = String(skipped);
+  });
+  adjustParallelSpacers();
 }
+
+// 分岐表の直上のスペーサーの高さを、幹（生年波動）のデータ行の実高さ ×
+// 飛ばした年数 で設定する。3表が縦積みになる幅（1000px以下）では 0 にする。
+function adjustParallelSpacers() {
+  const trunk = document.getElementById('pSeinenTable');
+  if (!trunk || !trunk.tBodies || !trunk.tBodies[0]) return;
+  let rowH = 0;
+  for (const tr of trunk.tBodies[0].rows) {
+    if (!tr.classList.contains('tc-blk-head')) { rowH = tr.offsetHeight || 0; break; }
+  }
+  const stacked = window.matchMedia && window.matchMedia('(max-width: 1000px)').matches;
+  ['pEventSpacer', 'pJinmeiSpacer'].forEach(id => {
+    const sp = document.getElementById(id);
+    if (!sp) return;
+    const skip = parseInt(sp.dataset.skipYears || '0', 10) || 0;
+    sp.dataset.rowHeight = String(rowH);
+    sp.style.height = (!stacked && skip > 0 && rowH > 0) ? (skip * rowH) + 'px' : '0px';
+  });
+}
+
+window.addEventListener('resize', () => {
+  const res = document.getElementById('pResult');
+  if (res && res.style.display !== 'none') adjustParallelSpacers();
+});
 
 document.getElementById('qBtn').addEventListener('click', renderQuick);
 document.getElementById('rBtn').addEventListener('click', renderRename);
