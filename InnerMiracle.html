@@ -241,7 +241,7 @@ hr{border:none;border-top:1px solid var(--line);margin:20px 0}
   .input-row, .adjust-row, .add-kanji-panel, .legend,
   .kantei-toolbar, .kantei-main, #tainaiTable, #tainaiBand > .small,
   button, .mini-btn, .setsu-panel, .alert, h1, .sub,
-  #sanpaBand, #quickBand, #renameBand, #compatBand, #parallelBand, #side3Area,
+  #sanpaBand, #quickBand, #compatBand, #parallelBand, #side3Area,
   #tainaiMemoArea, .tc-table { display: none !important; }
   #tainaiBand .tainai-split { display: flex !important; }
   .kantei-grid { grid-template-columns: 1fr !important; }
@@ -518,6 +518,28 @@ hr{border:none;border-top:1px solid var(--line);margin:20px 0}
     </div>
     <div class="small" id="pAlert" style="color:#a33"></div>
     <div id="pResult" style="display:none">
+      <div style="margin-bottom:4px">
+        <button id="pBoardBtn" type="button">数理盤を表示</button>
+        <button id="pBirthBoardBtn" type="button">出生の数理盤を表示</button>
+      </div>
+      <div id="pBoards" style="display:none">
+        <h3 id="pBoardHead" style="margin:10px 0 4px"></h3>
+        <div class="boards">
+          <div class="boardwrap"><div class="btitle">【年盤】</div><div id="pYear" class="board"></div><div id="pYearLabel" class="board-label"></div></div>
+          <div class="boardwrap"><div class="btitle">【月盤】</div><div id="pMonth" class="board"></div><div id="pMonthLabel" class="board-label"></div></div>
+          <div class="boardwrap"><div class="btitle">【日盤】</div><div id="pDay" class="board"></div><div id="pDayLabel" class="board-label"></div></div>
+        </div>
+        <div class="small" id="pBoardInfo" style="margin-top:8px"></div>
+      </div>
+      <div id="pBirthBoards" style="display:none">
+        <h3 id="pBirthBoardHead" style="margin:10px 0 4px"></h3>
+        <div class="boards">
+          <div class="boardwrap"><div class="btitle">【年盤】</div><div id="pBirthYear" class="board"></div><div id="pBirthYearLabel" class="board-label"></div></div>
+          <div class="boardwrap"><div class="btitle">【月盤】</div><div id="pBirthMonth" class="board"></div><div id="pBirthMonthLabel" class="board-label"></div></div>
+          <div class="boardwrap"><div class="btitle">【日盤】</div><div id="pBirthDay" class="board"></div><div id="pBirthDayLabel" class="board-label"></div></div>
+        </div>
+        <div class="small" id="pBirthBoardInfo" style="margin-top:8px"></div>
+      </div>
       <div class="parallel-grid">
         <div>
           <h3 id="pTrunkHead" style="margin:10px 0 4px"></h3>
@@ -536,18 +558,6 @@ hr{border:none;border-top:1px solid var(--line);margin:20px 0}
           <div id="pJinmeiSpacer" aria-hidden="true"></div>
           <div style="overflow-x:auto"><table id="pJinmeiTable" style="border-collapse:collapse;font-size:14px;white-space:nowrap"></table></div>
         </div>
-      </div>
-      <div style="margin-top:12px">
-        <button id="pBoardBtn" type="button">数理盤を表示</button>
-      </div>
-      <div id="pBoards" style="display:none">
-        <h3 id="pBoardHead" style="margin:10px 0 4px"></h3>
-        <div class="boards">
-          <div class="boardwrap"><div class="btitle">【年盤】</div><div id="pYear" class="board"></div><div id="pYearLabel" class="board-label"></div></div>
-          <div class="boardwrap"><div class="btitle">【月盤】</div><div id="pMonth" class="board"></div><div id="pMonthLabel" class="board-label"></div></div>
-          <div class="boardwrap"><div class="btitle">【日盤】</div><div id="pDay" class="board"></div><div id="pDayLabel" class="board-label"></div></div>
-        </div>
-        <div class="small" id="pBoardInfo" style="margin-top:8px"></div>
       </div>
     </div>
   </div>
@@ -609,27 +619,6 @@ hr{border:none;border-top:1px solid var(--line);margin:20px 0}
       <h3 style="margin:14px 0 4px">人名数波動（前・現在・次）</h3>
       <div class="small" id="qJinmeiDesc" style="margin-bottom:6px"></div>
       <div style="overflow-x:auto"><table id="qJinmeiTable" style="border-collapse:collapse;font-size:14px;white-space:nowrap"></table></div>
-    </div>
-  </div>
-
-  <!-- 改名（結婚）した日の表示（テスト版3機能） -->
-  <h2>改名（結婚）した日の表示（テスト版）</h2>
-  <div class="card" id="renameBand">
-    <div class="small" style="margin-bottom:8px">改名（結婚）した日を起点に取り直します。その日の数理盤と、改名後の人名数でその日から発動する人名数波動（全期間）を表示します。人名数波動の基数の支は、改名日の年盤の十二支を使います。</div>
-    <div class="small" style="margin-bottom:8px">改名後の姓名と改名（結婚）年月日は、上の「波動の並列表示」の欄で入力してください。「並列表示」を実行すると、この節も同じ内容で更新されます。</div>
-    <div class="small" id="rAlert" style="color:#a33"></div>
-    <div id="rResult" style="display:none">
-      <h3 id="rHead" style="margin:10px 0 4px"></h3>
-      <div class="boards">
-        <div class="boardwrap"><div class="btitle">【年盤】</div><div id="rYear" class="board"></div><div id="rYearLabel" class="board-label"></div></div>
-        <div class="boardwrap"><div class="btitle">【月盤】</div><div id="rMonth" class="board"></div><div id="rMonthLabel" class="board-label"></div></div>
-        <div class="boardwrap"><div class="btitle">【日盤】</div><div id="rDay" class="board"></div><div id="rDayLabel" class="board-label"></div></div>
-      </div>
-      <div class="small" id="rBaseInfo" style="margin-top:8px"></div>
-      <h3 style="margin:14px 0 4px">人名数波動（改名日から発動・全期間）</h3>
-      <div class="small" id="rJinmeiDesc" style="margin-bottom:6px"></div>
-      <div style="overflow-x:auto"><table id="rJinmeiTable" style="border-collapse:collapse;font-size:14px;white-space:nowrap"></table></div>
-      <div class="small" id="rJinmeiAux" style="margin-top:6px"></div>
     </div>
   </div>
 
@@ -2018,7 +2007,7 @@ function renderSanpa(ymBirth, base, sex, currentSy) {
 
 // ════════════════════════════════
 // テスト版3機能（2026-11-28追加）
-// 1. ブログ用クイック表示／2. 改名（結婚）した日の表示／3. 相性表示
+// 1. ブログ用クイック表示／2. 相性表示
 // 計算は既存の calcYM・chooseDay・numsArr・meta・drawBoard・calcPart・
 // getBirthHakai・tainaiMainDir・calcWavePeriods・renderWavePeriods・auxSummary を再利用する
 // ════════════════════════════════
@@ -2043,6 +2032,19 @@ function buildBase(y, m, d) {
   base.boards = [{ n: base.yN, z: base.yZ }, { n: base.mN, z: base.mZ }, { n: base.dN, z: base.dZ }];
   base.boards.forEach(b => { b.nums = numsArr(b.n); b.meta = meta(b.nums, b.z); b.triangles = new Set(); });
   return base;
+}
+
+// 主結果の盤と同じ三角形マークを付ける（render() の組み立てと同じ：
+// 年盤の破壊の場は月盤に、月盤の破壊の場は年盤に三角形が付く。日盤には付かない）
+function applyBoardTriangles(base) {
+  const year = base.boards[0], month = base.boards[1];
+  const yearFields = new Set(), monthFields = new Set();
+  if (year.meta.opp5Pos != null) yearFields.add(year.meta.opp5Pos);
+  if (year.meta.oppZPos != null) yearFields.add(year.meta.oppZPos);
+  if (month.meta.opp5Pos != null) monthFields.add(month.meta.opp5Pos);
+  if (month.meta.oppZPos != null) monthFields.add(month.meta.oppZPos);
+  yearFields.forEach(f => month.triangles.add(f));
+  monthFields.forEach(f => year.triangles.add(f));
 }
 
 // 3盤を描く（要素IDは prefix+'Year'/'Month'/'Day'、ラベルは prefix+'YearLabel' 等）
@@ -2140,37 +2142,7 @@ function renderQuick() {
   }
 }
 
-// ── 2. 改名（結婚）した日の表示 ──
-// 人名数波動の基数の支は、改名日の年盤の十二支。起点年は改名日の節入り基準年。
-function renderRename(val, surname, given) {
-  const alertEl = document.getElementById('rAlert');
-  if (!val) { alertEl.textContent = '改名（結婚）年月日を入れてください。'; return; }
-  const [y, m, d] = val.split('-').map(Number);
-  const base = buildBase(y, m, d);
-  if (!base) { alertEl.textContent = '1907年〜2060年の範囲で入力してください。'; return; }
-  const jp = jinmeiParams(surname, given);
-  if (!jp) { alertEl.textContent = '改名後の姓名（姓と名）を入力してください。'; return; }
-  alertEl.textContent = '';
-  const csy = currentSetsuYear();
-  const hakaiSet = getBirthHakai(base.yN, base.yZ);
-  document.getElementById('rResult').style.display = 'block';
-  document.getElementById('rHead').textContent =
-    `${y}年${m}月${d}日（起点の年：${base.sy}年）　改名後の姓名：${cleanName(surname)} ${cleanName(given)}`;
-  drawBaseBoards('r', base);
-  document.getElementById('rBaseInfo').innerHTML =
-    `表面数理：${base.surface.map(v => NUMS[v]).join(' ')} → 命数 <b>${NUMS[base.life]}</b>　／　直霊の並び：${base.chok.map(v => NUMS[v]).join(' ')} → 潜在命数 <b>${NUMS[base.latent]}</b>　／　破壊数（年盤）✕：${hakaiStrOf(hakaiSet)}`;
-  document.getElementById('rJinmeiDesc').innerHTML =
-    `基数：人名数 <b>${NUMS[jp.jin]}</b>（姓数 ${NUMS[jp.seiN]}・名数 ${NUMS[jp.meN]}）　主周期：<b>${jp.cycle}年</b>　補助周期：${jp.aux ? jp.aux + '年' : 'なし'}　` +
-    `表の流れ：順流（男女とも順流）　基数の支：改名日の年盤の${base.yZ}　起点年：${base.sy}年　破壊数（年盤）✕：${hakaiStrOf(hakaiSet)}` +
-    (jp.note ? '　※' + jp.note : '') + (jp.missing.length ? `　※画数が不明な文字：${jp.missing.join('・')}` : '');
-  renderWavePeriods(document.getElementById('rJinmeiTable'),
-    calcWavePeriods(jp.wBase, base.yZ, base.sy, jp.cycle, +1, hakaiSet, 90),
-    csy, waveDirLabel(+1));
-  document.getElementById('rJinmeiAux').textContent =
-    auxSummary(jp.wBase, base.yZ, base.sy, jp.aux, +1, hakaiSet, csy);
-}
-
-// ── 3. 相性表示 ──
+// ── 2. 相性表示 ──
 function renderCompat() {
   const alertEl = document.getElementById('cAlert');
   const read = bdId => {
@@ -2202,7 +2174,7 @@ function renderCompat() {
     document.querySelector('input[name=cbSex]:checked')?.value || 'M');
 }
 
-// ── 4. 波動の並列表示 ──
+// ── 3. 波動の並列表示 ──
 // 生年波動（出生起点）を幹として、改名（結婚などのイベント）の日から分岐する
 // 2つの波動――イベント日の年波動と、改名後の名前（屋号）の人名数波動――だけを、
 // 年ごとの表（年表）で並べる（命数波動と出生時の人名数波動は三波動の節で見る）。
@@ -2214,7 +2186,7 @@ function renderCompat() {
 // 「飛ばした年数 × 幹のデータ行の実高さ」のスペーサーを入れる（adjustParallelSpacers）。
 // 各波動のパラメータ（基数・支・主周期・補助周期・向き・破壊数✕・大クロス）は従来の
 // 決定どおり：幹は三波動の節の生年波動と同一、分岐はイベント日を起点日として
-// buildBase し、基数の支はその年盤の十二支を使う（renderRename と同じ）。
+// buildBase し、基数の支はその年盤の十二支を使う。
 // 人名数波動の基数・周期は改名後の名前の jinmeiParams（同数並列・合局特例を含む）。
 
 // calcYearlyWave の「起点ずらし」版：年の軸は axisSy から rangeYears 年で固定し、
@@ -2331,8 +2303,14 @@ function renderParallel() {
     `改名日の数理盤（${rName}・${ry}年${rm}月${rd}日）`;
   document.getElementById('pBoardInfo').innerHTML =
     `表面数理：${rBase.surface.map(v => NUMS[v]).join(' ')} → 命数 <b>${NUMS[rBase.life]}</b>　／　直霊の並び：${rBase.chok.map(v => NUMS[v]).join(' ')} → 潜在命数 <b>${NUMS[rBase.latent]}</b>　／　破壊数（年盤）✕：${hakaiStrOf(getBirthHakai(rBase.yN, rBase.yZ))}`;
-  // 下の「改名（結婚）した日の表示」の節も、同じ入力で更新する（入力欄はこの節に一本化）
-  renderRename(pVal, rSurname, rGiven);
+  // 出生の数理盤（この節の「出生の数理盤を表示」で開く盤）を、主入力の生年月日・出生の姓名で作る
+  // 主結果の盤と完全一致させるため、三角形マークも主結果と同じ付け方にする
+  applyBoardTriangles(bBase);
+  drawBaseBoards('pBirth', bBase);
+  document.getElementById('pBirthBoardHead').textContent =
+    `出生の数理盤（${bName ? bName + '・' : ''}${by}年${bm}月${bd}日生まれ）`;
+  document.getElementById('pBirthBoardInfo').innerHTML =
+    `表面数理：${bBase.surface.map(v => NUMS[v]).join(' ')} → 命数 <b>${NUMS[bBase.life]}</b>　／　直霊の並び：${bBase.chok.map(v => NUMS[v]).join(' ')} → 潜在命数 <b>${NUMS[bBase.latent]}</b>　／　破壊数（年盤）✕：${hakaiStrOf(getBirthHakai(bBase.yN, bBase.yZ))}`;
   // 分岐側のスペーサー：飛ばした年数を記録し、幹の行高に合わせて位置をそろえる
   const skipped = Math.max(0, rBase.sy - bBase.sy);
   ['pEventSpacer', 'pJinmeiSpacer'].forEach(id => {
@@ -2374,6 +2352,12 @@ document.getElementById('pBoardBtn').addEventListener('click', () => {
   document.getElementById('pBoardBtn').textContent = on ? '数理盤を閉じる' : '数理盤を表示';
 });
 document.getElementById('cBtn').addEventListener('click', renderCompat);
+document.getElementById('pBirthBoardBtn').addEventListener('click', () => {
+  const b = document.getElementById('pBirthBoards');
+  const on = b.style.display === 'none';
+  b.style.display = on ? 'block' : 'none';
+  document.getElementById('pBirthBoardBtn').textContent = on ? '出生の数理盤を閉じる' : '出生の数理盤を表示';
+});
 document.getElementById('pBtn').addEventListener('click', renderParallel);
 
 function render(){
