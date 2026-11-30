@@ -506,6 +506,13 @@ hr{border:none;border-top:1px solid var(--line);margin:20px 0}
     </div>
   </div>
 
+  <!-- 波動図（試作） -->
+  <h2>波動図（試作）</h2>
+  <div class="card" id="waveFigBand" style="display:none">
+    <div class="small" style="margin-bottom:8px">生年波動を、数字の流れで表した図です。数字は一年ごとの波動（C波動）で、括りは周期、下に表－裏の数理を書きます。×は破壊の年です。大クロスは、表裏とも生年数に戻る周期を、前後の周期まで含めた3周期で見ます。小クロスは、隣り合う二つの周期で表裏の数が入れ替わる所です。破壊期は、表の波動が破壊の周期です。</div>
+    <div id="waveFigScroll" style="overflow-x:auto"></div>
+  </div>
+
   <!-- 波動の並列表示（テスト版） -->
   <h2>波動の並列表示（テスト版）</h2>
   <div class="card" id="parallelBand">
@@ -1110,11 +1117,94 @@ function calcTainai(birthYN, birthYZ, birthSy, currentSy, rangeYears, sex) {
   return { rows, hakaiSet, cycle };
 }
 
+// 波動図（試作）：生年波動を数字の流れ＋周期の括り＋クロスで描く（中尾の手書き式）
+function renderWaveFig(rows, baseN, baseStartYear, taioSet) {
+  const band = document.getElementById('waveFigBand');
+  const box = document.getElementById('waveFigScroll');
+  if (!band || !box) return;
+  if (!rows || !rows.length) { band.style.display = 'none'; return; }
+  band.style.display = 'block';
+  const W = 30, X0 = 16, DIGY = 66, H = 216;
+  const totalW = X0 * 2 + rows.length * W;
+  const cx = (i) => X0 + i * W + W / 2;
+  // 周期の区切り
+  const starts = [];
+  rows.forEach((r, i) => { if (r.blkStart) starts.push(i); });
+  if (!starts.length || starts[0] !== 0) starts.unshift(0);
+  const periods = starts.map((s, k) => ({
+    from: s, to: (k + 1 < starts.length ? starts[k + 1] : rows.length) - 1,
+    row: rows[s]
+  }));
+  const pSpan = (p) => [cx(p.from) - W / 2, cx(p.to) + W / 2];
+  const markOf = (n, z, hakai) => hakai ? '✕' : (taioSet && taioSet.has(n)) ? '▲'
+    : (getBirthHakai(n, z).has(baseN) ? '△' : '');
+  const pairStr = (r) => {
+    const a = markOf(r.blk.n, r.blk.z, r.blkHakai) + NUMS[r.blk.n] + r.blk.z;
+    const b = markOf(r.blkSub.n, r.blkSub.z, r.blkSubHakai) + NUMS[r.blkSub.n] + r.blkSub.z;
+    return a + ' - ' + b;
+  };
+  // 大クロス（中心の周期＋前後＝3周期）と小クロス（二周期）
+  const bigX = [], smallX = [];
+  periods.forEach((p, k) => {
+    const r = p.row;
+    if (r.calYear !== baseStartYear && r.blk.n === baseN && r.blkSub.n === baseN) {
+      const from = periods[Math.max(0, k - 1)], to = periods[Math.min(periods.length - 1, k + 1)];
+      bigX.push([pSpan(from)[0], pSpan(to)[1]]);
+    }
+    if (k + 1 < periods.length) {
+      const q = periods[k + 1].row;
+      if (r.blk.n === q.blkSub.n && r.blkSub.n === q.blk.n && r.blk.n !== r.blkSub.n)
+        smallX.push([pSpan(p)[0], pSpan(periods[k + 1])[1]]);
+    }
+  });
+  let s = `<svg width="${totalW}" height="${H}" style="display:block" font-family="inherit">`;
+  // 帯
+  bigX.forEach(([x1, x2]) => { s += `<rect x="${x1 - 2}" y="24" width="${x2 - x1 + 4}" height="186" fill="#fde4ec"/>`; });
+  smallX.forEach(([x1, x2]) => { s += `<rect x="${x1 - 2}" y="24" width="${x2 - x1 + 4}" height="172" fill="#fdeef4"/>`; });
+  // 年ラベル（5年ごと）と今
+  rows.forEach((r, i) => {
+    if (r.calYear % 5 === 0) s += `<text x="${cx(i)}" y="16" font-size="11" fill="#999" text-anchor="middle">${r.calYear}</text>`;
+    if (r.isNow) s += `<text x="${cx(i)}" y="16" font-size="11" font-weight="700" fill="#c2185b" text-anchor="middle">${r.calYear}★</text>`;
+  });
+  // 印と数字
+  rows.forEach((r, i) => {
+    const taio = !r.mainHakai && taioSet && taioSet.has(r.main.n);
+    const delta = !r.mainHakai && !taio && getBirthHakai(r.main.n, r.main.z).has(baseN);
+    if (r.mainHakai) s += `<text x="${cx(i)}" y="42" font-size="14" font-weight="700" fill="#d32f2f" text-anchor="middle">×</text>`;
+    else if (taio) s += `<text x="${cx(i)}" y="42" font-size="12" fill="#e67e22" text-anchor="middle">▲</text>`;
+    else if (delta) s += `<text x="${cx(i)}" y="42" font-size="12" fill="#f0a35e" text-anchor="middle">△</text>`;
+    const col = r.mainHakai ? '#d32f2f' : '#222';
+    s += `<circle cx="${cx(i)}" cy="${DIGY}" r="12" fill="white" stroke="${r.isNow ? '#c2185b' : '#555'}" stroke-width="${r.isNow ? 2.4 : 1.2}"/>`;
+    s += `<text x="${cx(i)}" y="${DIGY + 5}" font-size="14" font-weight="${r.mainHakai || r.isNow ? 700 : 400}" fill="${col}" text-anchor="middle">${r.main.n}</text>`;
+  });
+  // 周期の括りと表－裏
+  periods.forEach((p) => {
+    const [x1, x2] = pSpan(p);
+    s += `<path d="M ${x1 + 2} 88 L ${x1 + 2} 94 L ${x2 - 2} 94 L ${x2 - 2} 88" fill="none" stroke="#333" stroke-width="1.4"/>`;
+    const hakaiP = p.row.blkHakai;
+    s += `<text x="${(x1 + x2) / 2}" y="112" font-size="12.5" fill="${hakaiP ? '#b03a2e' : '#333'}" text-anchor="middle">${pairStr(p.row)}</text>`;
+    if (hakaiP) s += `<text x="${(x1 + x2) / 2}" y="130" font-size="12" font-weight="700" fill="#b03a2e" text-anchor="middle">破壊期</text>`;
+  });
+  // クロスのX
+  bigX.forEach(([x1, x2]) => {
+    s += `<line x1="${x1 + 8}" y1="146" x2="${x2 - 8}" y2="176" stroke="#c2185b" stroke-width="2.4"/>`;
+    s += `<line x1="${x1 + 8}" y1="176" x2="${x2 - 8}" y2="146" stroke="#c2185b" stroke-width="2.4"/>`;
+    s += `<text x="${(x1 + x2) / 2}" y="198" font-size="14" font-weight="700" fill="#c2185b" text-anchor="middle">大クロス</text>`;
+  });
+  smallX.forEach(([x1, x2]) => {
+    s += `<line x1="${x1 + 8}" y1="146" x2="${x2 - 8}" y2="170" stroke="#e75480" stroke-width="2"/>`;
+    s += `<line x1="${x1 + 8}" y1="170" x2="${x2 - 8}" y2="146" stroke="#e75480" stroke-width="2"/>`;
+    s += `<text x="${(x1 + x2) / 2}" y="190" font-size="13" font-weight="700" fill="#e75480" text-anchor="middle">小クロス</text>`;
+  });
+  s += '</svg>';
+  box.innerHTML = s;
+}
+
 function renderTainai(birthYN, birthYZ, birthSy, currentSy, sex, birthTaio, birthMonthBoard) {
   const band = document.getElementById('tainaiBand');
   const desc = document.getElementById('tainaiDesc');
   const tbl  = document.getElementById('tainaiTable');
-  if (!birthYN || !birthYZ) { band.style.display = 'none'; return; }
+  if (!birthYN || !birthYZ) { band.style.display = 'none'; const wf = document.getElementById('waveFigBand'); if (wf) wf.style.display = 'none'; return; }
 
   band.style.display = 'block';
   tbl.innerHTML = '';
@@ -1251,6 +1341,9 @@ function renderTainai(birthYN, birthYZ, birthSy, currentSy, sex, birthTaio, birt
     else if (taio)       tdM.className = 'tc-taio';
     else if (mainDelta)  tdM.className = 'tc-taio';
   });
+
+  // 波動図（試作）を描く
+  renderWaveFig(rows, birthYN, birthSy, birthTaioLocal);
 
   // サイドメモ欄を生成（波動テーブルの横）
   const sideMemo = document.getElementById('tainaiSideMemo');
