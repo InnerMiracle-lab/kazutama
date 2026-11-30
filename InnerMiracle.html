@@ -593,7 +593,7 @@ hr{border:none;border-top:1px solid var(--line);margin:20px 0}
   <!-- 波動の並列表示（テスト版） -->
   <h2>波動の並列表示（テスト版）</h2>
   <div class="card" id="parallelBand">
-    <div class="small" style="margin-bottom:8px">出生を起点にした三波動（生年波動・命数波動・人名数波動）と、改名（結婚など）の日を起点にした三波動を、左右に並べて表示します。各波動とも「一つ前・現在・一つ後」の3期間だけを表示します。出生側は画面上部の主入力（姓名・生年月日・性別）を使います。</div>
+    <div class="small" style="margin-bottom:8px">出生を起点にした三波動（生年波動・命数波動・人名数波動）と、改名（結婚など）の日を起点にした三波動を、左右に並べて表示します。年ごとの表で、左右とも生まれた年から同じ90年分を並べるため、同じ年が左右で同じ行に来ます。改名側の周期波動・補助波動は改名の年から始まります（毎年波動＝その年の数理は左右共通です）。出生側は画面上部の主入力（姓名・生年月日・性別）を使います。</div>
     <div style="margin-bottom:8px">
       改名後の姓 <input type="text" id="pSurname" placeholder="例：福岡" style="width:110px"/>
       名 <input type="text" id="pGiven" placeholder="例：弘美" style="width:110px"/>
@@ -2204,32 +2204,78 @@ function renderCompat() {
 }
 
 // ── 4. 波動の並列表示 ──
-// 出生起点と改名起点の三波動を左右に並べる。各列の計算は renderQuick と同じ組み立て
-// （buildBase・tainaiMainDir・jinmeiParams・wave3Periods・renderWavePeriods を再利用）。
+// 出生起点と改名起点の三波動を左右に、年ごとの表（年表）で並べる。
+// 年の軸は左右共通（出生の起点年から90年・1年1行）で、同じ年が左右で同じ行に来る。
+// 毎年波動（C波動）は出生の数理を起点に進む暦の数理で、左右・三波動とも共通。
+// 周期波動・補助波動は各列の起点年（出生側＝生まれた年、改名側＝改名の年）から始まり、
+// 改名側では改名前の年の周期・補助欄は空欄になる。
+// 各波動のパラメータ（基数・支・主周期・補助周期・向き・破壊数✕・大クロス）は、
+// 出生側は三波動の節（renderSanpa）の年表と同一、改名側は改名日の buildBase と
+// 改名後の名前で決まる（旧3期間表示の fillParallelColumn と同じ決定。新しい規則は作らない）。
 // 改名側は改名日を起点日として buildBase し、基数の支はその年盤の十二支を使う（renderRename と同じ）。
-function fillParallelColumn(prefix, base, surname, given, sex, csy) {
+
+// calcYearlyWave の「起点ずらし」版：年の軸は axisSy から rangeYears 年で固定し、
+// 周期波動・補助波動は startSy（その列の起点年）から始まる。startSy より前の年は
+// 周期・補助が null（空欄）になる。毎年波動は軸の起点（生年の数理）から全行に出る。
+function calcYearlyWaveFrom(baseN, baseZ, axisYN, axisYZ, axisSy, startSy, cycle, auxCycle, mainDir, hakaiSet, rangeYears, currentSy) {
+  const subDir = -mainDir;
+  const start = Math.max(startSy, axisSy);
+  let main = { n: axisYN, z: axisYZ };   // 毎年波動（表）＝その年の数理
+  let sub  = { n: axisYN, z: axisYZ };   // 毎年波動（裏）
+  let blk = { n: baseN, z: baseZ }, blkSub = { n: baseN, z: baseZ }; // 周期波動
+  let aux = { n: baseN, z: baseZ }, auxSub = { n: baseN, z: baseZ }; // 補助波動
+  const rows = [];
+  for (let i = 0; i < rangeYears; i++) {
+    const calYear = axisSy + i;
+    if (i > 0) main = tainaiStep(main, +1);
+    if (i > 0) sub  = tainaiStep(sub,  -1);
+    const j = calYear - start; // 起点年からの経過年（負なら未発動）
+    const active = j >= 0;
+    const blkStart = active && (j % cycle === 0);
+    if (active && j > 0 && blkStart) { blk = tainaiStep(blk, mainDir); blkSub = tainaiStep(blkSub, subDir); }
+    const auxStart = active && auxCycle > 0 && (j % auxCycle === 0);
+    if (active && j > 0 && auxStart) { aux = tainaiStep(aux, mainDir); auxSub = tainaiStep(auxSub, subDir); }
+    rows.push({
+      calYear, blkStart, auxStart,
+      main: { ...main }, sub: { ...sub },
+      blk: active ? { ...blk } : null, blkSub: active ? { ...blkSub } : null,
+      aux: active ? { ...aux } : null, auxSub: active ? { ...auxSub } : null,
+      mainHakai: hakaiSet.has(main.n),
+      blkHakai: active && hakaiSet.has(blk.n), blkSubHakai: active && hakaiSet.has(blkSub.n),
+      auxHakai: active && hakaiSet.has(aux.n), auxSubHakai: active && hakaiSet.has(auxSub.n),
+      isNow: calYear === currentSy
+    });
+  }
+  return rows;
+}
+
+function fillParallelYearlyColumn(prefix, base, axis, surname, given, sex, csy) {
   const hakaiSet = getBirthHakai(base.yN, base.yZ);
-  // 生年波動（3期間）
-  const sDir = tainaiMainDir(base.yN, base.yZ, sex), sCycle = TAINAI_CYCLE[base.yN] || 3;
+  const RANGE = 90;
+  // 生年波動（年表）
+  const sDir = tainaiMainDir(base.yN, base.yZ, sex), sCycle = TAINAI_CYCLE[base.yN] || 3, sAux = TAINAI_AUX[base.yN] || 0;
   document.getElementById(prefix + 'SeinenDesc').textContent =
-    `基数：生年数 ${NUMS[base.yN]}${base.yZ}　主周期：${sCycle}年　表の流れ：${sDir > 0 ? '順流' : '逆流'}　破壊数（年盤）✕：${hakaiStrOf(hakaiSet)}`;
-  renderWavePeriods(document.getElementById(prefix + 'SeinenTable'),
-    wave3Periods(base.yN, base.yZ, base.sy, sCycle, sDir, hakaiSet, csy), csy, waveDirLabel(sDir));
-  // 命数波動（3期間）
-  const life = base.life, mCycle = TAINAI_CYCLE[life] || 3, mDir = tainaiMainDir(base.yN, base.yZ, sex);
+    `基数：生年数 ${NUMS[base.yN]}${base.yZ}　主周期：${sCycle}年　補助周期：${sAux ? sAux + '年' : 'なし'}　表の流れ：${sDir > 0 ? '順流' : '逆流'}　破壊数（年盤）✕：${hakaiStrOf(hakaiSet)}`;
+  renderYearlyWave(document.getElementById(prefix + 'SeinenTable'),
+    calcYearlyWaveFrom(base.yN, base.yZ, axis.yN, axis.yZ, axis.sy, base.sy, sCycle, sAux, sDir, hakaiSet, RANGE, csy),
+    waveDirLabel(sDir), sAux, base.yN, base.sy);
+  // 命数波動（年表）
+  const life = base.life, mCycle = TAINAI_CYCLE[life] || 3, mAux = TAINAI_AUX[life] || 0, mDir = tainaiMainDir(base.yN, base.yZ, sex);
   document.getElementById(prefix + 'MeisuuDesc').textContent =
-    `基数：命数 ${NUMS[life]}（支は起点の年の${base.yZ}から）　主周期：${mCycle}年　表の流れ：${mDir > 0 ? '順流' : '逆流'}`;
-  renderWavePeriods(document.getElementById(prefix + 'MeisuuTable'),
-    wave3Periods(life, base.yZ, base.sy, mCycle, mDir, hakaiSet, csy), csy, waveDirLabel(mDir));
-  // 人名数波動（3期間）
+    `基数：命数 ${NUMS[life]}（支は起点の年の${base.yZ}から）　主周期：${mCycle}年　補助周期：${mAux ? mAux + '年' : 'なし'}　表の流れ：${mDir > 0 ? '順流' : '逆流'}`;
+  renderYearlyWave(document.getElementById(prefix + 'MeisuuTable'),
+    calcYearlyWaveFrom(life, base.yZ, axis.yN, axis.yZ, axis.sy, base.sy, mCycle, mAux, mDir, hakaiSet, RANGE, csy),
+    waveDirLabel(mDir), mAux, life, base.sy);
+  // 人名数波動（年表）
   const jp = jinmeiParams(surname, given);
   const jDesc = document.getElementById(prefix + 'JinmeiDesc'), jTbl = document.getElementById(prefix + 'JinmeiTable');
   if (jp) {
     jDesc.textContent =
-      `基数：人名数 ${NUMS[jp.jin]}（姓数 ${NUMS[jp.seiN]}・名数 ${NUMS[jp.meN]}、支は起点の年の${base.yZ}から）　主周期：${jp.cycle}年　表の流れ：順流（男女とも順流）` +
+      `基数：人名数 ${NUMS[jp.jin]}（姓数 ${NUMS[jp.seiN]}・名数 ${NUMS[jp.meN]}、支は起点の年の${base.yZ}から）　主周期：${jp.cycle}年　補助周期：${jp.aux ? jp.aux + '年' : 'なし'}　表の流れ：順流（男女とも順流）` +
       (jp.note ? '　※' + jp.note : '') + (jp.missing.length ? `　※画数が不明な文字：${jp.missing.join('・')}` : '');
-    renderWavePeriods(jTbl,
-      wave3Periods(jp.wBase, base.yZ, base.sy, jp.cycle, +1, hakaiSet, csy), csy, waveDirLabel(+1));
+    renderYearlyWave(jTbl,
+      calcYearlyWaveFrom(jp.wBase, base.yZ, axis.yN, axis.yZ, axis.sy, base.sy, jp.cycle, jp.aux, +1, hakaiSet, RANGE, csy),
+      waveDirLabel(+1), jp.aux, jp.wBase, base.sy);
   } else {
     jDesc.textContent = '姓名を入力すると人名数波動を表示します。';
     jTbl.innerHTML = '';
@@ -2264,8 +2310,8 @@ function renderParallel() {
     `出生から（${bName || '（姓名未入力）'}）`;
   document.getElementById('pRenameHead').textContent =
     `改名から（${cleanName(rSurname)} ${cleanName(rGiven)}・${ry}年${rm}月${rd}日）`;
-  fillParallelColumn('pB', bBase, bSurname, bGiven, sex, csy);
-  fillParallelColumn('pR', rBase, rSurname, rGiven, sex, csy);
+  fillParallelYearlyColumn('pB', bBase, bBase, bSurname, bGiven, sex, csy);
+  fillParallelYearlyColumn('pR', rBase, bBase, rSurname, rGiven, sex, csy);
 }
 
 document.getElementById('qBtn').addEventListener('click', renderQuick);
