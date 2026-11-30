@@ -191,7 +191,7 @@ button{border:none;background:var(--blue);color:#fff;border-radius:12px;padding:
 .badge .bx{position:absolute;right:-9px;top:-9px;color:var(--red);font-weight:900;font-size:19px}
 .badge .btri{position:absolute;left:-5px;top:-3px;width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:11px solid var(--red)}
 .boards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px}
-.parallel-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.parallel-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
 @media(max-width:1000px){.parallel-grid{grid-template-columns:1fr}}
 .side3-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto auto 1fr auto;gap:0 16px;align-items:start}
 .side3-grid table{font-size:12px}
@@ -593,7 +593,7 @@ hr{border:none;border-top:1px solid var(--line);margin:20px 0}
   <!-- 波動の並列表示（テスト版） -->
   <h2>波動の並列表示（テスト版）</h2>
   <div class="card" id="parallelBand">
-    <div class="small" style="margin-bottom:8px">出生を起点にした三波動（生年波動・命数波動・人名数波動）と、改名（結婚など）の日を起点にした三波動を、左右に並べて表示します。年ごとの表で、左右とも生まれた年から同じ90年分を並べるため、同じ年が左右で同じ行に来ます。改名側の周期波動・補助波動は改名の年から始まります（毎年波動＝その年の数理は左右共通です）。出生側は画面上部の主入力（姓名・生年月日・性別）を使います。</div>
+    <div class="small" style="margin-bottom:8px">生年波動を幹として、改名（結婚などのイベント）の日から分岐する2つの波動を並べて表示します。分岐は、イベント日の年波動と、改名後の名前（屋号）の人名数波動です。年ごとの表で、3表とも生まれた年から同じ90年分を並べるため、同じ年が同じ行に来ます。イベント側の周期波動・補助波動はイベントの年から始まります（毎年波動＝その年の数理は3表共通です）。命数波動と出生時の人名数波動は、上の三波動の節で見られます。出生側は画面上部の主入力（姓名・生年月日・性別）を使います。</div>
     <div style="margin-bottom:8px">
       改名後の姓 <input type="text" id="pSurname" placeholder="例：福岡" style="width:110px"/>
       名 <input type="text" id="pGiven" placeholder="例：弘美" style="width:110px"/>
@@ -604,28 +604,19 @@ hr{border:none;border-top:1px solid var(--line);margin:20px 0}
     <div id="pResult" style="display:none">
       <div class="parallel-grid">
         <div>
-          <h3 id="pBirthHead" style="margin:10px 0 4px"></h3>
-          <h4 style="margin:12px 0 4px">生年波動</h4>
-          <div class="small" id="pBSeinenDesc" style="margin-bottom:6px"></div>
-          <div style="overflow-x:auto"><table id="pBSeinenTable" style="border-collapse:collapse;font-size:14px;white-space:nowrap"></table></div>
-          <h4 style="margin:14px 0 4px">命数波動</h4>
-          <div class="small" id="pBMeisuuDesc" style="margin-bottom:6px"></div>
-          <div style="overflow-x:auto"><table id="pBMeisuuTable" style="border-collapse:collapse;font-size:14px;white-space:nowrap"></table></div>
-          <h4 style="margin:14px 0 4px">人名数波動</h4>
-          <div class="small" id="pBJinmeiDesc" style="margin-bottom:6px"></div>
-          <div style="overflow-x:auto"><table id="pBJinmeiTable" style="border-collapse:collapse;font-size:14px;white-space:nowrap"></table></div>
+          <h3 id="pTrunkHead" style="margin:10px 0 4px"></h3>
+          <div class="small" id="pSeinenDesc" style="margin-bottom:6px"></div>
+          <div style="overflow-x:auto"><table id="pSeinenTable" style="border-collapse:collapse;font-size:14px;white-space:nowrap"></table></div>
         </div>
         <div>
-          <h3 id="pRenameHead" style="margin:10px 0 4px"></h3>
-          <h4 style="margin:12px 0 4px">生年波動</h4>
-          <div class="small" id="pRSeinenDesc" style="margin-bottom:6px"></div>
-          <div style="overflow-x:auto"><table id="pRSeinenTable" style="border-collapse:collapse;font-size:14px;white-space:nowrap"></table></div>
-          <h4 style="margin:14px 0 4px">命数波動</h4>
-          <div class="small" id="pRMeisuuDesc" style="margin-bottom:6px"></div>
-          <div style="overflow-x:auto"><table id="pRMeisuuTable" style="border-collapse:collapse;font-size:14px;white-space:nowrap"></table></div>
-          <h4 style="margin:14px 0 4px">人名数波動</h4>
-          <div class="small" id="pRJinmeiDesc" style="margin-bottom:6px"></div>
-          <div style="overflow-x:auto"><table id="pRJinmeiTable" style="border-collapse:collapse;font-size:14px;white-space:nowrap"></table></div>
+          <h3 id="pEventHead" style="margin:10px 0 4px"></h3>
+          <div class="small" id="pEventDesc" style="margin-bottom:6px"></div>
+          <div style="overflow-x:auto"><table id="pEventTable" style="border-collapse:collapse;font-size:14px;white-space:nowrap"></table></div>
+        </div>
+        <div>
+          <h3 id="pJinmeiHead" style="margin:10px 0 4px"></h3>
+          <div class="small" id="pJinmeiDesc" style="margin-bottom:6px"></div>
+          <div style="overflow-x:auto"><table id="pJinmeiTable" style="border-collapse:collapse;font-size:14px;white-space:nowrap"></table></div>
         </div>
       </div>
     </div>
@@ -2204,15 +2195,17 @@ function renderCompat() {
 }
 
 // ── 4. 波動の並列表示 ──
-// 出生起点と改名起点の三波動を左右に、年ごとの表（年表）で並べる。
-// 年の軸は左右共通（出生の起点年から90年・1年1行）で、同じ年が左右で同じ行に来る。
-// 毎年波動（C波動）は出生の数理を起点に進む暦の数理で、左右・三波動とも共通。
-// 周期波動・補助波動は各列の起点年（出生側＝生まれた年、改名側＝改名の年）から始まり、
-// 改名側では改名前の年の周期・補助欄は空欄になる。
-// 各波動のパラメータ（基数・支・主周期・補助周期・向き・破壊数✕・大クロス）は、
-// 出生側は三波動の節（renderSanpa）の年表と同一、改名側は改名日の buildBase と
-// 改名後の名前で決まる（旧3期間表示の fillParallelColumn と同じ決定。新しい規則は作らない）。
-// 改名側は改名日を起点日として buildBase し、基数の支はその年盤の十二支を使う（renderRename と同じ）。
+// 生年波動（出生起点）を幹として、改名（結婚などのイベント）の日から分岐する
+// 2つの波動――イベント日の年波動と、改名後の名前（屋号）の人名数波動――だけを、
+// 年ごとの表（年表）で並べる（命数波動と出生時の人名数波動は三波動の節で見る）。
+// 年の軸は3表共通（出生の起点年から90年・1年1行）で、同じ年が同じ行に来る。
+// 毎年波動（C波動）は出生の数理を起点に進む暦の数理で、3表とも共通。
+// 周期波動・補助波動は各表の起点年（幹＝生まれた年、分岐＝イベントの年）から始まり、
+// 分岐側ではイベント前の年の周期・補助欄は空欄になる。
+// 各波動のパラメータ（基数・支・主周期・補助周期・向き・破壊数✕・大クロス）は従来の
+// 決定どおり：幹は三波動の節の生年波動と同一、分岐はイベント日を起点日として
+// buildBase し、基数の支はその年盤の十二支を使う（renderRename と同じ）。
+// 人名数波動の基数・周期は改名後の名前の jinmeiParams（同数並列・合局特例を含む）。
 
 // calcYearlyWave の「起点ずらし」版：年の軸は axisSy から rangeYears 年で固定し、
 // 周期波動・補助波動は startSy（その列の起点年）から始まる。startSy より前の年は
@@ -2249,26 +2242,26 @@ function calcYearlyWaveFrom(baseN, baseZ, axisYN, axisYZ, axisSy, startSy, cycle
   return rows;
 }
 
-function fillParallelYearlyColumn(prefix, base, axis, surname, given, sex, csy) {
+// 年波動（生年波動形式）の年表を1つ描く。base＝その波動の起点（基数の年数・支・起点年）、
+// axis＝年の軸の起点（出生の buildBase）。破壊数✕は base の年盤の破壊数で付ける。
+function fillParallelSeinenWave(descId, tblId, base, axis, sex, csy) {
   const hakaiSet = getBirthHakai(base.yN, base.yZ);
   const RANGE = 90;
-  // 生年波動（年表）
   const sDir = tainaiMainDir(base.yN, base.yZ, sex), sCycle = TAINAI_CYCLE[base.yN] || 3, sAux = TAINAI_AUX[base.yN] || 0;
-  document.getElementById(prefix + 'SeinenDesc').textContent =
+  document.getElementById(descId).textContent =
     `基数：生年数 ${NUMS[base.yN]}${base.yZ}　主周期：${sCycle}年　補助周期：${sAux ? sAux + '年' : 'なし'}　表の流れ：${sDir > 0 ? '順流' : '逆流'}　破壊数（年盤）✕：${hakaiStrOf(hakaiSet)}`;
-  renderYearlyWave(document.getElementById(prefix + 'SeinenTable'),
+  renderYearlyWave(document.getElementById(tblId),
     calcYearlyWaveFrom(base.yN, base.yZ, axis.yN, axis.yZ, axis.sy, base.sy, sCycle, sAux, sDir, hakaiSet, RANGE, csy),
     waveDirLabel(sDir), sAux, base.yN, base.sy);
-  // 命数波動（年表）
-  const life = base.life, mCycle = TAINAI_CYCLE[life] || 3, mAux = TAINAI_AUX[life] || 0, mDir = tainaiMainDir(base.yN, base.yZ, sex);
-  document.getElementById(prefix + 'MeisuuDesc').textContent =
-    `基数：命数 ${NUMS[life]}（支は起点の年の${base.yZ}から）　主周期：${mCycle}年　補助周期：${mAux ? mAux + '年' : 'なし'}　表の流れ：${mDir > 0 ? '順流' : '逆流'}`;
-  renderYearlyWave(document.getElementById(prefix + 'MeisuuTable'),
-    calcYearlyWaveFrom(life, base.yZ, axis.yN, axis.yZ, axis.sy, base.sy, mCycle, mAux, mDir, hakaiSet, RANGE, csy),
-    waveDirLabel(mDir), mAux, life, base.sy);
-  // 人名数波動（年表）
+}
+
+// 人名数波動の年表を1つ描く。基数・周期は jinmeiParams（同数並列・合局特例を含む）、
+// 基数の支は base（起点日）の年盤の十二支。破壊数✕は base の年盤の破壊数で付ける。
+function fillParallelJinmeiWave(descId, tblId, base, axis, surname, given, csy) {
+  const hakaiSet = getBirthHakai(base.yN, base.yZ);
+  const RANGE = 90;
   const jp = jinmeiParams(surname, given);
-  const jDesc = document.getElementById(prefix + 'JinmeiDesc'), jTbl = document.getElementById(prefix + 'JinmeiTable');
+  const jDesc = document.getElementById(descId), jTbl = document.getElementById(tblId);
   if (jp) {
     jDesc.textContent =
       `基数：人名数 ${NUMS[jp.jin]}（姓数 ${NUMS[jp.seiN]}・名数 ${NUMS[jp.meN]}、支は起点の年の${base.yZ}から）　主周期：${jp.cycle}年　補助周期：${jp.aux ? jp.aux + '年' : 'なし'}　表の流れ：順流（男女とも順流）` +
@@ -2306,12 +2299,19 @@ function renderParallel() {
   const csy = currentSetsuYear();
   document.getElementById('pResult').style.display = 'block';
   const bName = (cleanName(bSurname) + ' ' + cleanName(bGiven)).trim();
-  document.getElementById('pBirthHead').textContent =
-    `出生から（${bName || '（姓名未入力）'}）`;
-  document.getElementById('pRenameHead').textContent =
-    `改名から（${cleanName(rSurname)} ${cleanName(rGiven)}・${ry}年${rm}月${rd}日）`;
-  fillParallelYearlyColumn('pB', bBase, bBase, bSurname, bGiven, sex, csy);
-  fillParallelYearlyColumn('pR', rBase, bBase, rSurname, rGiven, sex, csy);
+  const rName = `${cleanName(rSurname)} ${cleanName(rGiven)}`;
+  document.getElementById('pTrunkHead').textContent =
+    `生年波動（出生から${bName ? '・' + bName : ''}）`;
+  document.getElementById('pEventHead').textContent =
+    `改名（イベント）時の年波動（${ry}年${rm}月${rd}日から）`;
+  document.getElementById('pJinmeiHead').textContent =
+    `改称時の人名数波動（${rName}・${ry}年${rm}月${rd}日から）`;
+  // 幹＝生年波動（出生起点）
+  fillParallelSeinenWave('pSeinenDesc', 'pSeinenTable', bBase, bBase, sex, csy);
+  // 分岐1＝イベント日の年波動（イベント日起点）
+  fillParallelSeinenWave('pEventDesc', 'pEventTable', rBase, bBase, sex, csy);
+  // 分岐2＝改称時の人名数波動（イベント日起点・改名後の名前）
+  fillParallelJinmeiWave('pJinmeiDesc', 'pJinmeiTable', rBase, bBase, rSurname, rGiven, csy);
 }
 
 document.getElementById('qBtn').addEventListener('click', renderQuick);
