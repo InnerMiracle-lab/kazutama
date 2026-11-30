@@ -193,6 +193,10 @@ button{border:none;background:var(--blue);color:#fff;border-radius:12px;padding:
 .boards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px}
 .parallel-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
 @media(max-width:1000px){.parallel-grid{grid-template-columns:1fr}}
+.side3-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+.side3-grid table{font-size:12px}
+.side3-grid h3{margin:6px 0 4px;font-size:15px}
+@media(max-width:1000px){.side3-grid{grid-template-columns:1fr}}
 .boardwrap{background:#fff;border:1px solid var(--line);border-radius:16px;padding:13px}
 .btitle{font-size:16px;font-weight:700;margin-bottom:7px}
 .board{display:grid;grid-template-columns:40px 64px 64px 64px 40px;grid-template-rows:40px 64px 64px 64px 40px;gap:1px;background:#bec7d8;border:2px solid #394456;width:max-content;margin:0 auto}
@@ -236,8 +240,9 @@ hr{border:none;border-top:1px solid var(--line);margin:20px 0}
   .input-row, .adjust-row, .add-kanji-panel, .legend,
   .kantei-toolbar, .kantei-main, #tainaiTable, #tainaiBand > .small,
   button, .mini-btn, .setsu-panel, .alert, h1, .sub,
-  #sanpaBand, #quickBand, #renameBand, #compatBand, #parallelBand,
+  #sanpaBand, #quickBand, #renameBand, #compatBand, #parallelBand, #side3Area,
   #tainaiMemoArea, .tc-table { display: none !important; }
+  #tainaiBand .tainai-split { display: flex !important; }
   .kantei-grid { grid-template-columns: 1fr !important; }
   .kantei-preview { border: none; padding: 0; }
   body { background: white; }
@@ -465,12 +470,36 @@ hr{border:none;border-top:1px solid var(--line);margin:20px 0}
   <h2>波動周期</h2>
   <div class="card" id="tainaiBand" style="display:none">
     <div class="small" id="tainaiDesc" style="margin-bottom:8px"></div>
+    <div style="margin-bottom:8px">
+      <button id="side3Btn" type="button">並列表示</button>
+      <span class="small" style="color:#888">生年波動の右横に、命数波動と人名数波動を並べて表示します。</span>
+    </div>
     <div class="tainai-split">
       <div style="overflow-x:auto">
         <table id="tainaiTable" style="border-collapse:collapse;font-size:14px;white-space:nowrap"></table>
         <div class="small" style="margin-top:4px;color:#888">表の波動・裏の波動は、原典の順流・逆流をわかりやすく言いかえたものです。</div>
       </div>
       <div id="tainaiSideMemo" class="tainai-side-memo"></div>
+    </div>
+    <div id="side3Area" style="display:none">
+      <div class="side3-grid">
+        <div>
+          <h3>生年波動</h3>
+          <div style="overflow-x:auto"><table id="side3SeinenTable" style="border-collapse:collapse;white-space:nowrap"></table></div>
+        </div>
+        <div>
+          <h3>命数波動</h3>
+          <div class="small" id="side3MeisuuDesc" style="margin-bottom:6px"></div>
+          <div style="overflow-x:auto"><table id="side3MeisuuTable" style="border-collapse:collapse;white-space:nowrap"></table></div>
+          <div class="small" id="side3MeisuuAux" style="margin-top:6px"></div>
+        </div>
+        <div>
+          <h3>人名数波動</h3>
+          <div class="small" id="side3JinmeiDesc" style="margin-bottom:6px"></div>
+          <div style="overflow-x:auto"><table id="side3JinmeiTable" style="border-collapse:collapse;white-space:nowrap"></table></div>
+          <div class="small" id="side3JinmeiAux" style="margin-top:6px"></div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -2205,6 +2234,7 @@ function render(){
   base.chok=[base.yN,base.mN,base.dN];
   base.latent=r9n(base.chok[0]+base.chok[1]+base.chok[2]);
   renderSanpa(ymBirth, base, sex, currentSy);
+  syncSide3();
   // base.yNはcalcYM内で節分前後を正しく計算済みのため上書き不要
   // base.chok[0]はbase.yNを使用しており正しい値
 
@@ -2334,6 +2364,43 @@ document.getElementById('setsuRegBtn').addEventListener('click',()=>{
   if(!t){alert('時刻を入力してください。');return;}
   BOUND_USER[key]=t;render();
 });
+
+// ── 三波動の並列表示（生年波動の横に命数波動・人名数波動） ──
+// 既存の各波動表（#tainaiTable／#meisuuTable／#jinmeiTable）の内容をそのまま複写して横並びにする。
+// 新しい計算は行わない。
+let side3On = false;
+function syncSide3() {
+  if (!side3On) return;
+  const cp = (dst, src, html) => {
+    const d = document.getElementById(dst), s = document.getElementById(src);
+    if (!d || !s) return;
+    if (html) d.innerHTML = s.innerHTML; else d.textContent = s.textContent;
+  };
+  cp('side3SeinenTable', 'tainaiTable', true);
+  cp('side3MeisuuTable', 'meisuuTable', true);
+  cp('side3JinmeiTable', 'jinmeiTable', true);
+  cp('side3MeisuuDesc', 'meisuuDesc', true);
+  cp('side3JinmeiDesc', 'jinmeiDesc', true);
+  cp('side3MeisuuAux', 'meisuuAux', false);
+  cp('side3JinmeiAux', 'jinmeiAux', false);
+}
+function toggleSide3() {
+  side3On = !side3On;
+  const area = document.getElementById('side3Area');
+  const split = document.querySelector('#tainaiBand .tainai-split');
+  const btn = document.getElementById('side3Btn');
+  if (side3On) {
+    syncSide3();
+    area.style.display = 'block';
+    if (split) split.style.display = 'none';
+    btn.textContent = '並列表示をやめる';
+  } else {
+    area.style.display = 'none';
+    if (split) split.style.display = '';
+    btn.textContent = '並列表示';
+  }
+}
+document.getElementById('side3Btn').addEventListener('click', toggleSide3);
 
 document.getElementById('runBtn').addEventListener('click',render);
 
