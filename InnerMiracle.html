@@ -388,6 +388,13 @@ hr{border:none;border-top:1px solid var(--line);margin:20px 0}
     <div class="boardwrap"><div class="btitle">【日盤】</div><div id="dayBoard" class="board"></div><div id="dayBoardLabel" class="board-label"></div></div>
   </div>
 
+  <!-- 波動図（試作） -->
+  <h2>波動図（試作）</h2>
+  <div class="card" id="waveFigBand" style="display:none">
+    <div class="small" style="margin-bottom:8px">生年波動を、数字の流れで表した図です。数字は一年ごとの波動（C波動）で、括りは周期、下に表－裏の数理を書きます。×は破壊の年です。大クロスは、表裏とも生年数に戻る周期を、前後の周期まで含めた3周期で見ます。小クロスは、隣り合う二つの周期で表裏の数が入れ替わる所です。破壊期は、表の波動が破壊の周期です。</div>
+    <div id="waveFigScroll" style="overflow-x:auto"></div>
+  </div>
+
   <!-- 数理盤の詳細（日盤と体内時計の間） -->
   <h2>数理盤</h2>
   <div class="sub">生年月日を入力すると破壊数・対応破壊数が抽出され、上の姓名判断に反映されます。</div>
@@ -504,13 +511,6 @@ hr{border:none;border-top:1px solid var(--line);margin:20px 0}
         </div>
       </div>
     </div>
-  </div>
-
-  <!-- 波動図（試作） -->
-  <h2>波動図（試作）</h2>
-  <div class="card" id="waveFigBand" style="display:none">
-    <div class="small" style="margin-bottom:8px">生年波動を、数字の流れで表した図です。数字は一年ごとの波動（C波動）で、括りは周期、下に表－裏の数理を書きます。×は破壊の年です。大クロスは、表裏とも生年数に戻る周期を、前後の周期まで含めた3周期で見ます。小クロスは、隣り合う二つの周期で表裏の数が入れ替わる所です。破壊期は、表の波動が破壊の周期です。</div>
-    <div id="waveFigScroll" style="overflow-x:auto"></div>
   </div>
 
   <!-- 波動の並列表示（テスト版） -->
