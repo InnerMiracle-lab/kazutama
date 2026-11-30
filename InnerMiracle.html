@@ -193,10 +193,11 @@ button{border:none;background:var(--blue);color:#fff;border-radius:12px;padding:
 .boards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px}
 .parallel-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
 @media(max-width:1000px){.parallel-grid{grid-template-columns:1fr}}
-.side3-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+.side3-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto auto 1fr auto;gap:0 16px;align-items:start}
 .side3-grid table{font-size:12px}
 .side3-grid h3{margin:6px 0 4px;font-size:15px}
-@media(max-width:1000px){.side3-grid{grid-template-columns:1fr}}
+.side3-col{display:grid;grid-template-rows:subgrid;grid-row:1/-1;min-width:0}
+@media(max-width:1000px){.side3-grid{grid-template-columns:1fr;grid-template-rows:none}.side3-col{display:block;grid-row:auto}}
 .boardwrap{background:#fff;border:1px solid var(--line);border-radius:16px;padding:13px}
 .btitle{font-size:16px;font-weight:700;margin-bottom:7px}
 .board{display:grid;grid-template-columns:40px 64px 64px 64px 40px;grid-template-rows:40px 64px 64px 64px 40px;gap:1px;background:#bec7d8;border:2px solid #394456;width:max-content;margin:0 auto}
@@ -483,17 +484,19 @@ hr{border:none;border-top:1px solid var(--line);margin:20px 0}
     </div>
     <div id="side3Area" style="display:none">
       <div class="side3-grid">
-        <div>
+        <div class="side3-col">
           <h3>生年波動</h3>
+          <div class="small" style="margin-bottom:6px"></div>
           <div style="overflow-x:auto"><table id="side3SeinenTable" style="border-collapse:collapse;white-space:nowrap"></table></div>
+          <div class="small" style="margin-top:6px"></div>
         </div>
-        <div>
+        <div class="side3-col">
           <h3>命数波動</h3>
           <div class="small" id="side3MeisuuDesc" style="margin-bottom:6px"></div>
           <div style="overflow-x:auto"><table id="side3MeisuuTable" style="border-collapse:collapse;white-space:nowrap"></table></div>
           <div class="small" id="side3MeisuuAux" style="margin-top:6px"></div>
         </div>
-        <div>
+        <div class="side3-col">
           <h3>人名数波動</h3>
           <div class="small" id="side3JinmeiDesc" style="margin-bottom:6px"></div>
           <div style="overflow-x:auto"><table id="side3JinmeiTable" style="border-collapse:collapse;white-space:nowrap"></table></div>
@@ -1854,17 +1857,24 @@ function calcYearlyWave(baseN, baseZ, birthYN, birthYZ, originSy, cycle, auxCycl
 }
 
 // calcYearlyWave の行を #tainaiTable と同じ見た目（年度／表の波動－裏の波動／補助波動）で描く
-function renderYearlyWave(tbl, rows, mainLabel, auxCycle) {
+// baseN・originSy を渡すと、生年波動と同じ規則・色で大クロス（周期波動の表裏がそろって
+// 基数に戻るところ。起点年の最初の周期は除く）をピンクで示す
+function renderYearlyWave(tbl, rows, mainLabel, auxCycle, baseN, originSy) {
   tbl.innerHTML = '';
   tbl.className = 'tc-table';
   const ZCHU = {子:'午',丑:'未',寅:'申',卯:'酉',辰:'戌',巳:'亥',午:'子',未:'丑',申:'寅',酉:'卯',戌:'辰',亥:'巳'};
+  const BIGX = '#fde4ec';
+  const isBigX = (r) => baseN != null && r.calYear !== originSy && r.blk.n === baseN && r.blkSub.n === baseN;
+  const isBigXAuxRow = (r) => baseN != null && r != null && r.calYear !== originSy && r.aux.n === baseN && r.auxSub.n === baseN;
   const thead = tbl.createTHead();
   const hrow = thead.insertRow();
   (auxCycle ? ['年度', mainLabel, `補助波動（${auxCycle}年）`] : ['年度', mainLabel]).forEach(t => {
     const th = document.createElement('th'); th.textContent = t; hrow.appendChild(th);
   });
   const tbody = tbl.createTBody();
+  let auxBlkRow = null; // 現在の補助波動ブロックの先頭行（大クロス判定用）
   rows.forEach(r => {
+    if (r.auxStart) auxBlkRow = r;
     // ブロック先頭：区切りヘッダー行（周期波動の表－裏）
     if (r.blkStart) {
       const trH = tbody.insertRow();
@@ -1877,6 +1887,7 @@ function renderYearlyWave(tbl, rows, mainLabel, auxCycle) {
         `<span style="color:var(--muted)"> - </span>` +
         `<span style="color:${r.blkSubHakai ? 'var(--hakai)' : 'inherit'}">${waveMark(r.blkSub.n, r.blkSub.z, r.blkSubHakai)}</span>`;
       if (auxCycle) trH.insertCell();
+      if (isBigX(r)) { trH.style.background = BIGX; trH.title = '主波動の大クロス（表裏とも基数）'; }
     }
     // 通常行：年度と毎年波動（表）
     const tr = tbody.insertRow();
@@ -1894,6 +1905,7 @@ function renderYearlyWave(tbl, rows, mainLabel, auxCycle) {
           + (ZCHU[r.aux.z] === r.auxSub.z ? '（冲）' : '');
         tdA.style.cssText = 'font-size:12px;color:#555;white-space:nowrap';
       }
+      if (isBigXAuxRow(auxBlkRow)) { tdA.style.background = BIGX; tdA.title = '補助波動の大クロス（表裏とも基数）'; }
     }
   });
 }
@@ -1930,7 +1942,7 @@ function renderSanpa(ymBirth, base, sex, currentSy) {
   // 一行テキスト（auxSummary）は出さない（二重表示の回避）。
   renderYearlyWave(document.getElementById('meisuuTable'),
     calcYearlyWave(life, baseZ, ymBirth.yN, ymBirth.yZ, origin, mCycle, mAux, mDir, hakaiSet, RANGE, currentSy),
-    mDir > 0 ? '表の波動（順流）－裏の波動（逆流）' : '表の波動（逆流）－裏の波動（順流）', mAux);
+    mDir > 0 ? '表の波動（順流）－裏の波動（逆流）' : '表の波動（逆流）－裏の波動（順流）', mAux, life, origin);
   document.getElementById('meisuuAux').textContent = '';
 
   // ── 人名数波動 ──
@@ -1964,7 +1976,7 @@ function renderSanpa(ymBirth, base, sex, currentSy) {
     // 補助波動は年表の列に入るため一行テキスト（auxSummary）は出さない。
     renderYearlyWave(jTbl,
       calcYearlyWave(wBase, baseZ, ymBirth.yN, ymBirth.yZ, origin, jCycle, jAux, +1, hakaiSet, RANGE, currentSy),
-      '表の波動（順流）－裏の波動（逆流）', jAux);
+      '表の波動（順流）－裏の波動（逆流）', jAux, wBase, origin);
     jAuxEl.textContent = '';
   } else {
     jDesc.textContent = '姓名を入力すると人名数波動を表示します。';
