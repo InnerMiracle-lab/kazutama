@@ -307,13 +307,46 @@ hr{border:none;border-top:1px solid var(--line);margin:20px 0}
       <div id="cleanWaveFigBox" style="overflow-x:auto"></div>
     </div>
     <div style="margin-top:28px">
+      <div style="font-size:15px;font-weight:700;margin-bottom:6px">三つの波動（生年・命数・人名数）</div>
+      <button id="cleanWBtn" type="button" style="background:#888">並列表示</button>
+      <div id="cleanWBody" style="margin-top:10px;display:none">
+        <div id="cleanSeinenDesc" style="font-size:13px;color:#444;margin:10px 0 4px"></div>
+        <div style="overflow-x:auto"><table id="cleanSeinenTable" style="border-collapse:collapse;font-size:14px;white-space:nowrap"></table></div>
+        <div id="cleanMeisuuDesc" style="font-size:13px;color:#444;margin:14px 0 4px"></div>
+        <div style="overflow-x:auto"><table id="cleanMeisuuTable" style="border-collapse:collapse;font-size:14px;white-space:nowrap"></table></div>
+        <div id="cleanJinmeiDesc" style="font-size:13px;color:#444;margin:14px 0 4px"></div>
+        <div style="overflow-x:auto"><table id="cleanJinmeiTable" style="border-collapse:collapse;font-size:14px;white-space:nowrap"></table></div>
+      </div>
+    </div>
+    <div style="margin-top:28px">
       <div style="font-size:15px;font-weight:700;margin-bottom:6px">改名の並列波動</div>
-      <button id="cleanPBtn" type="button" style="background:#888">表示する</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <input id="cvPSurname" type="text" placeholder="改名後の姓" style="width:110px;padding:6px">
+        <input id="cvPGiven" type="text" placeholder="改名後の名" style="width:110px;padding:6px">
+        <input id="cvPDate" type="date" style="padding:6px">
+        <button id="cleanPBtn" type="button" style="background:#888">表示する</button>
+      </div>
       <div id="cleanPBody" style="margin-top:10px"></div>
     </div>
     <div style="margin-top:28px">
       <div style="font-size:15px;font-weight:700;margin-bottom:6px">相性の数理盤</div>
-      <button id="cleanCBtn" type="button" style="background:#888">表示する</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px">
+        <span style="font-size:13px">一人目</span>
+        <input id="cvCaSurname" type="text" placeholder="姓" style="width:90px;padding:6px">
+        <input id="cvCaGiven" type="text" placeholder="名" style="width:90px;padding:6px">
+        <input id="cvCaBd" type="date" style="padding:6px">
+        <label style="font-size:13px"><input type="radio" name="cvCaSex" value="M"> 男性</label>
+        <label style="font-size:13px"><input type="radio" name="cvCaSex" value="F"> 女性</label>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <span style="font-size:13px">二人目</span>
+        <input id="cvCbSurname" type="text" placeholder="姓" style="width:90px;padding:6px">
+        <input id="cvCbGiven" type="text" placeholder="名" style="width:90px;padding:6px">
+        <input id="cvCbBd" type="date" style="padding:6px">
+        <label style="font-size:13px"><input type="radio" name="cvCbSex" value="M"> 男性</label>
+        <label style="font-size:13px"><input type="radio" name="cvCbSex" value="F"> 女性</label>
+      </div>
+      <button id="cleanCBtn" type="button" style="background:#888;margin-top:8px">表示する</button>
       <div id="cleanCBody" style="margin-top:10px"></div>
     </div>
   </div>
@@ -1263,23 +1296,79 @@ function buildCleanView(o) {
   const given = document.getElementById('givenName').value;
   const bdStr = (document.getElementById('bd').value || '').replace(/-/g, '.');
   main.innerHTML = cleanPanelHTML(surname, given, bdStr, { surface: o.base.surface, chok: o.base.chok, life: o.base.life, latent: o.base.latent, yN: o.ym.yN, mN: o.ym.mN, dN: o.base.dN, boards: [o.year, o.month, o.day] }, o.hakai, o.taio);
+  try { buildCleanWaves(o, surname, given); } catch (e) { console.error(e); }
+  // 相性の一人目が空なら、鑑定中の人を入れておく
+  const caS = document.getElementById('cvCaSurname'), caBd = document.getElementById('cvCaBd');
+  if (caS && !caS.value && !caBd.value) {
+    caS.value = surname;
+    document.getElementById('cvCaGiven').value = given;
+    caBd.value = document.getElementById('bd').value || '';
+    const sex = document.querySelector('input[name=sex]:checked')?.value || 'M';
+    const r = document.querySelector(`input[name=cvCaSex][value=${sex}]`);
+    if (r) r.checked = true;
+  }
 }
-// すっきり画面の「改名の並列波動」「相性の数理盤」の表示ボタン
+// すっきり画面の三つの波動（生年・命数・人名数、前・今・次の周期）
+function buildCleanWaves(o, surname, given) {
+  const sex = document.querySelector('input[name=sex]:checked')?.value || 'M';
+  const csy = currentSetsuYear();
+  const yN = o.ym.yN, yZ = o.ym.yZ, sy = o.ym.sy, life = o.base.life;
+  const hakaiSet = getBirthHakai(yN, yZ);
+  const sDir = tainaiMainDir(yN, yZ, sex), sCycle = TAINAI_CYCLE[yN] || 3;
+  document.getElementById('cleanSeinenDesc').textContent = `生年波動　基数：生年数 ${NUMS[yN]}${yZ}　主周期：${sCycle}年　表の流れ：${sDir > 0 ? '順流' : '逆流'}`;
+  renderWavePeriods(document.getElementById('cleanSeinenTable'), wave3Periods(yN, yZ, sy, sCycle, sDir, hakaiSet, csy), csy, waveDirLabel(sDir));
+  const mCycle = TAINAI_CYCLE[life] || 3, mDir = tainaiMainDir(yN, yZ, sex);
+  document.getElementById('cleanMeisuuDesc').textContent = `命数波動　基数：命数 ${NUMS[life]}（支は生年の${yZ}から）　主周期：${mCycle}年　表の流れ：${mDir > 0 ? '順流' : '逆流'}`;
+  renderWavePeriods(document.getElementById('cleanMeisuuTable'), wave3Periods(life, yZ, sy, mCycle, mDir, hakaiSet, csy), csy, waveDirLabel(mDir));
+  const jp = jinmeiParams(surname, given);
+  const jDesc = document.getElementById('cleanJinmeiDesc'), jTbl = document.getElementById('cleanJinmeiTable');
+  if (jp) {
+    jDesc.textContent = `人名数波動　基数：人名数 ${NUMS[jp.jin]}（姓数 ${NUMS[jp.seiN]}・名数 ${NUMS[jp.meN]}）　主周期：${jp.cycle}年　表の流れ：順流（男女とも順流）`;
+    renderWavePeriods(jTbl, wave3Periods(jp.wBase, yZ, sy, jp.cycle, +1, hakaiSet, csy), csy, waveDirLabel(+1));
+  } else {
+    jDesc.textContent = '人名数波動（姓名を入力すると表示します）';
+    jTbl.innerHTML = '';
+  }
+}
+// すっきり画面のボタン類（波動の並列表示・改名・相性。入力欄もこの画面に置く）
+document.getElementById('cleanWBtn').addEventListener('click', () => {
+  const body = document.getElementById('cleanWBody');
+  const btn = document.getElementById('cleanWBtn');
+  const on = body.style.display === 'none';
+  body.style.display = on ? 'block' : 'none';
+  btn.textContent = on ? '閉じる' : '並列表示';
+});
 document.getElementById('cleanPBtn').addEventListener('click', () => {
+  document.getElementById('pSurname').value = document.getElementById('cvPSurname').value;
+  document.getElementById('pGiven').value = document.getElementById('cvPGiven').value;
+  document.getElementById('pDate').value = document.getElementById('cvPDate').value;
   try { renderParallel(); } catch (e) { console.error(e); }
   const body = document.getElementById('cleanPBody');
   const src = document.getElementById('pClean');
-  body.innerHTML = (src && src.innerHTML)
+  const alertTxt = document.getElementById('pAlert')?.textContent || '';
+  body.innerHTML = (src && src.innerHTML && !alertTxt)
     ? src.innerHTML
-    : '<div style="font-size:13px;color:#a33">詳細表示で、改名後の姓名と改名日を入力して「並列表示」を押してください。</div>';
+    : `<div style="font-size:13px;color:#a33">${alertTxt || '改名後の姓名と改名日を入力してください。'}</div>`;
 });
 document.getElementById('cleanCBtn').addEventListener('click', () => {
+  const setSex = (srcName, dstName) => {
+    const v = document.querySelector(`input[name=${srcName}]:checked`)?.value;
+    if (v) { const r = document.querySelector(`input[name=${dstName}][value=${v}]`); if (r) r.checked = true; }
+  };
+  document.getElementById('caSurname').value = document.getElementById('cvCaSurname').value;
+  document.getElementById('caGiven').value = document.getElementById('cvCaGiven').value;
+  document.getElementById('caBd').value = document.getElementById('cvCaBd').value;
+  document.getElementById('cbSurname').value = document.getElementById('cvCbSurname').value;
+  document.getElementById('cbGiven').value = document.getElementById('cvCbGiven').value;
+  document.getElementById('cbBd').value = document.getElementById('cvCbBd').value;
+  setSex('cvCaSex', 'caSex'); setSex('cvCbSex', 'cbSex');
   try { renderCompat(); } catch (e) { console.error(e); }
   const body = document.getElementById('cleanCBody');
   const src = document.getElementById('cClean');
-  body.innerHTML = (src && src.innerHTML)
+  const alertTxt = document.getElementById('cAlert')?.textContent || '';
+  body.innerHTML = (src && src.innerHTML && !alertTxt)
     ? src.innerHTML
-    : '<div style="font-size:13px;color:#a33">詳細表示で、二人の生年月日を入力して「表示」を押してください。</div>';
+    : `<div style="font-size:13px;color:#a33">${alertTxt || '二人の生年月日を入力してください。'}</div>`;
 });
 // 下の方の節（ブログ用・改名・相性）用のすっきり表示
 function sectionHakaiSet(base) {
