@@ -1572,12 +1572,12 @@ function renderWaveFig(rows, baseN, baseStartYear, taioSet) {
   }
 }
 
-// すっきり画面の波動図（命数・人名数・改名用）を描く。小クロスは生年（出生）の波動だけに出すので、ここでは出さない
+// すっきり画面の波動図（命数・人名数・改名用）を描く。小クロスも出す
 function setCleanFig(boxId, rows, baseN, startYear, taioSet) {
   const box = document.getElementById(boxId);
   if (!box) return;
   if (!rows || !rows.length) { box.innerHTML = ''; return; }
-  box.innerHTML = waveFigSVG(rows, baseN, startYear, taioSet, false);
+  box.innerHTML = waveFigSVG(rows, baseN, startYear, taioSet, true);
   const nowIdx = rows.findIndex(r => r.isNow);
   if (nowIdx >= 0) box.scrollLeft = Math.max(0, 16 + nowIdx * 30 + 15 - 120);
 }
