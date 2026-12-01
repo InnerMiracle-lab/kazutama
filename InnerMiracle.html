@@ -3608,6 +3608,15 @@ window.addEventListener('DOMContentLoaded',()=>{
   box.querySelector('#histClear').addEventListener('click', function(){
     if(confirm('履歴をすべて消しますか？')){ save([]); refresh(); }
   });
+  // 最後に鑑定した人が残っていれば、履歴の最初の一件として取り込む
+  if(load().length===0){
+    try{
+      var li=JSON.parse(localStorage.getItem('kazutama_last_input')||'null');
+      if(li && (li.bd || li.surname || li.givenName)){
+        save([{surname:li.surname||'', given:li.givenName||'', bd:li.bd||'', bt:li.bt||'', sex:li.sex||'F'}]);
+      }
+    }catch(e){}
+  }
   refresh();
 })();
 </script>
