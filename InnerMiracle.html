@@ -340,16 +340,7 @@ hr{border:none;border-top:1px solid var(--line);margin:20px 0}
       <div id="cleanPBody" style="margin-top:10px"></div>
       <div id="cleanPWaves" style="margin-top:16px;display:none">
         <div id="cleanPRenamePos" style="display:none;font-size:14px;font-weight:700;background:#eef3f9;border-radius:8px;padding:8px 10px;margin-bottom:8px"></div>
-        <h4 id="cvTrunkHead" style="margin:10px 0 4px"></h4>
-        <div id="cvSeinenDesc" style="font-size:13px;color:#444;margin-bottom:4px"></div>
-        <div style="overflow-x:auto"><table id="cvSeinenTable" style="border-collapse:collapse;font-size:14px;white-space:nowrap"></table></div>
-        <h4 id="cvEventHead" style="margin:16px 0 4px"></h4>
-        <div id="cvEventDesc" style="font-size:13px;color:#444;margin-bottom:4px"></div>
-        <div style="overflow-x:auto"><table id="cvEventTable" style="border-collapse:collapse;font-size:14px;white-space:nowrap"></table></div>
-        <h4 id="cvJinmeiHead" style="margin:16px 0 4px"></h4>
-        <div id="cvJinmeiDesc" style="font-size:13px;color:#444;margin-bottom:4px"></div>
-        <div style="overflow-x:auto"><table id="cvJinmeiTable" style="border-collapse:collapse;font-size:14px;white-space:nowrap"></table></div>
-        <h4 style="margin:16px 0 4px">波動図</h4>
+        <h4 style="margin:10px 0 4px">波動図</h4>
         <div style="font-size:13px;color:#444;margin-bottom:4px">改名時の年波動</div>
         <div id="cleanPEventFigBox" style="overflow-x:auto"></div>
         <div style="font-size:13px;color:#444;margin:12px 0 4px">改称時の人名数波動</div>
@@ -1411,14 +1402,6 @@ document.getElementById('cleanPBtn').addEventListener('click', () => {
     if (bBase && rBase && !alertTxt) {
       const sex = document.querySelector('input[name=sex]:checked')?.value || 'M';
       const csy = currentSetsuYear();
-      const bName = (cleanName(document.getElementById('surname').value) + ' ' + cleanName(document.getElementById('givenName').value)).trim();
-      const rName = `${cleanName(document.getElementById('cvPSurname').value)} ${cleanName(document.getElementById('cvPGiven').value)}`;
-      document.getElementById('cvTrunkHead').textContent = `生年波動（出生から${bName ? '・' + bName : ''}）`;
-      document.getElementById('cvEventHead').textContent = `改名（イベント）時の年波動（${rName}・${ry}年〜）`;
-      document.getElementById('cvJinmeiHead').textContent = `改称時の人名数波動（${rName}・${ry}年〜）`;
-      fillParallelSeinenWave('cvSeinenDesc', 'cvSeinenTable', bBase, bBase, sex, csy, false);
-      fillParallelSeinenWave('cvEventDesc', 'cvEventTable', rBase, bBase, sex, csy, true);
-      fillParallelJinmeiWave('cvJinmeiDesc', 'cvJinmeiTable', rBase, bBase, document.getElementById('cvPSurname').value, document.getElementById('cvPGiven').value, csy, true);
       // 改名が生年波動のどの周期に当たるかを表示する
       try {
         const bRows = calcTainai(bBase.yN, bBase.yZ, bBase.sy, csy, 90, sex).rows;
