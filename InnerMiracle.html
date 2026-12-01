@@ -293,7 +293,9 @@ hr{border:none;border-top:1px solid var(--line);margin:20px 0}
     .clean-hide{display:none!important}
     .cv-board{position:relative;width:152px;height:204px;flex:none}
     .cv-grid{position:absolute;left:16px;top:16px;display:grid;grid-template-columns:repeat(3,40px);grid-template-rows:repeat(3,40px);border:2px solid #333;background:#fff}
-    .cv-cell{border:1px solid #333;display:flex;align-items:center;justify-content:center;font-size:20px;color:#111}
+    .cv-cell{border:1px solid #333;display:flex;align-items:center;justify-content:center;font-size:20px;color:#111;position:relative}
+    .cv-tri{position:absolute;right:2px;top:2px;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:9px solid #d32f2f}
+    .board-clean{display:block;background:none;border:none;width:152px;height:152px;position:relative}
     .cv-mark{position:absolute;transform:translate(-50%,-50%);font-size:15px;color:#111;line-height:1}
     .cv-blabel{position:absolute;left:0;top:172px;width:152px;text-align:center;font-size:17px;font-weight:700;color:#111}
     .cv-char{display:inline-block;width:36px;text-align:center}
@@ -1163,9 +1165,9 @@ document.getElementById('cleanBtn').addEventListener('click', () => { cleanTouch
 const CV_ZSPOT = {'巳':[36,6], '午':[76,6], '未':[116,6], '申':[146,36], '酉':[146,76], '戌':[146,116], '亥':[116,146], '子':[76,146], '丑':[36,146], '寅':[6,116], '卯':[6,76], '辰':[6,36]};
 const CV_CORNER = {0:[6,6], 2:[146,6], 6:[6,146], 8:[146,146]};
 const CV_EDGE_Z = {1:'午', 3:'卯', 5:'酉', 7:'子'};
-function cleanBoardHTML(b, centerN, label) {
+function cleanBoardInnerHTML(b) {
   let cells = '';
-  b.nums.forEach(v => { cells += `<div class="cv-cell">${v}</div>`; });
+  b.nums.forEach((v, idx) => { cells += `<div class="cv-cell">${v}${(b.triangles && b.triangles.has(idx)) ? '<span class="cv-tri"></span>' : ''}</div>`; });
   let marks = '';
   const used = {};
   const put = (xy, ch) => {
@@ -1180,8 +1182,12 @@ function cleanBoardHTML(b, centerN, label) {
   put(CV_ZSPOT[b.meta.oppZodiac], '×');
   const p5 = b.meta.opp5Pos;
   if (p5 != null) put(CV_CORNER[p5] || CV_ZSPOT[CV_EDGE_Z[p5]], '×');
-  return `<div class="cv-board"><div class="cv-grid">${cells}</div>${marks}<div class="cv-blabel">${centerN}${b.z}　${label}</div></div>`;
+  return `<div class="cv-grid">${cells}</div>${marks}`;
 }
+function cleanBoardHTML(b, centerN, label) {
+  return `<div class="cv-board">${cleanBoardInnerHTML(b)}<div class="cv-blabel">${centerN}${b.z}　${label}</div></div>`;
+}
+
 // 破壊数なら✕、対応破壊なら▲を付ける（鑑定アプリ本体の印と同じ）
 function cvMark(v, hSet, tSet) {
   if (hSet && hSet.has(v)) return '<span style="color:#d32f2f;font-weight:700;font-size:15px">✕</span>';
@@ -1898,22 +1904,11 @@ function makeBadge(n,opt={}){
 }
 
 function drawBoard(id,board){
-  const el=document.getElementById(id);el.innerHTML='';
-  for(let i=0;i<25;i++){
-    const d=document.createElement('div');d.className='cell';
-    for(const k in OUTER){
-      if(OUTER[k]===i){
-        d.className+=' eto';d.textContent=k;
-        if(k===board.z){const s=document.createElement('span');s.className='mark-eto';d.appendChild(s);}
-        if(k===board.meta.oppZodiac){const s=document.createElement('span');s.className='mark-hakai';s.textContent='✕';d.appendChild(s);}
-        if(board.meta.opp5Pos!=null&&CROSS[board.meta.opp5Pos]&&CROSS[board.meta.opp5Pos].includes(k)){const s=document.createElement('span');s.className='mark-hakai';s.textContent='✕';d.appendChild(s);}
-      }
-    }
-    if(CORNERS[i]){d.className+=' corner';if(board.meta.opp5Pos!=null&&POS_TO_CORNER[board.meta.opp5Pos]===i){const s=document.createElement('span');s.className='mark-hakai';s.textContent='✕';d.appendChild(s);}}
-    const idx=INN.indexOf(i);
-    if(idx!==-1){d.className+=' bnum';const v=board.nums[idx];d.textContent=String(v);if(board.meta.hakai.has(v))d.className+=' red';if(board.triangles.has(idx)){const t=document.createElement('span');t.className='mark-triangle';d.appendChild(t);}}
-    el.appendChild(d);
-  }
+  // 盤の表示は全体を「すっきり盤」（3×3＋外側に○×）に統一する
+  const el=document.getElementById(id);
+  if(!el||!board) return;
+  el.classList.add('board-clean');
+  el.innerHTML=cleanBoardInnerHTML(board);
 }
 
 function updateSetsuPanel(ym){
