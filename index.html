@@ -3478,7 +3478,6 @@ window.addEventListener('DOMContentLoaded',()=>{
   <div style="margin-top:8px">
     お問い合わせ：
     <a href="mailto:akatsukireika3@gmail.com" style="color:#2E75B6;text-decoration:none">akatsukireika3@gmail.com</a>
-
 <style>
 #waveFigBand,#hoiSection,#kasoSection,#kaiunSection,#tainaiBand,#parallelBand,#sanpaBand,#compatBand,#nbSection,#kanteiSection{display:none !important}
 </style>
@@ -3492,8 +3491,17 @@ window.addEventListener('DOMContentLoaded',()=>{
     var p=c.previousElementSibling; if(p && p.tagName==='H2') hide(p);
     hide(c);
   });
-  var yb=document.getElementById('yearBoard');
-  if(yb){ var card=yb.closest('.card'); if(card){ var p2=card.previousElementSibling; if(p2 && p2.tagName==='H2') hide(p2); hide(card); } }
+  // 数理盤の節（見出しから方位の見出しの直前まで）を隠す
+  var hs=[].slice.call(document.querySelectorAll('h2'));
+  var start=null;
+  for(var i=0;i<hs.length;i++){ if(hs[i].textContent.trim()==='数理盤'){ start=hs[i]; break; } }
+  if(start){
+    var el=start;
+    while(el){
+      if(el!==start && el.tagName==='H2' && el.textContent.indexOf('方位')===0) break;
+      var nx=el.nextElementSibling; hide(el); el=nx;
+    }
+  }
   ['cleanMeisuFigBox','cleanJinmeiFigBox'].forEach(function(id){
     var b=document.getElementById(id); if(!b) return;
     var l=b.previousElementSibling; if(l) hide(l); hide(b);
