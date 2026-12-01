@@ -168,6 +168,12 @@ button{border:none;background:var(--blue);color:#fff;border-radius:12px;padding:
 .chip .mark{position:absolute;top:-7px;right:-7px;font-size:13px;font-weight:900;line-height:1}
 .chip.hakai .mark{color:var(--hakai)}
 .chip.taio .mark{color:var(--taio)}
+.chip.cover{background:#fdf6e0;border-color:#d4a017;color:#8a6d00}
+.chip.cover .num{color:#8a6d00}
+.chip.cover .mark{color:#d4a017}
+.surface-chip.cover{background:#fdf6e0;border-color:#d4a017;color:#8a6d00}
+.chip.reduced-big.cover{background:#fdf6e0;border-color:#d4a017;color:#8a6d00}
+.tc-table .tc-cover{color:#b8860b;font-weight:700}
 /* 凡例 */
 .legend{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0 4px;font-size:13px}
 .leg-item{display:flex;align-items:center;gap:5px}
@@ -191,6 +197,13 @@ button{border:none;background:var(--blue);color:#fff;border-radius:12px;padding:
 .badge .bx{position:absolute;right:-9px;top:-9px;color:var(--red);font-weight:900;font-size:19px}
 .badge .btri{position:absolute;left:-5px;top:-3px;width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:11px solid var(--red)}
 .boards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px}
+.parallel-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+@media(max-width:1000px){.parallel-grid{grid-template-columns:1fr}}
+.side3-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto auto 1fr auto;gap:0 16px;align-items:start}
+.side3-grid table{font-size:12px}
+.side3-grid h3{margin:6px 0 4px;font-size:15px}
+.side3-col{display:grid;grid-template-rows:subgrid;grid-row:1/-1;min-width:0}
+@media(max-width:1000px){.side3-grid{grid-template-columns:1fr;grid-template-rows:none}.side3-col{display:block;grid-row:auto}}
 .boardwrap{background:#fff;border:1px solid var(--line);border-radius:16px;padding:13px}
 .btitle{font-size:16px;font-weight:700;margin-bottom:7px}
 .board{display:grid;grid-template-columns:40px 64px 64px 64px 40px;grid-template-rows:40px 64px 64px 64px 40px;gap:1px;background:#bec7d8;border:2px solid #394456;width:max-content;margin:0 auto}
@@ -234,7 +247,9 @@ hr{border:none;border-top:1px solid var(--line);margin:20px 0}
   .input-row, .adjust-row, .add-kanji-panel, .legend,
   .kantei-toolbar, .kantei-main, #tainaiTable, #tainaiBand > .small,
   button, .mini-btn, .setsu-panel, .alert, h1, .sub,
+  #sanpaBand, #quickBand, #compatBand, #parallelBand, #side3Area,
   #tainaiMemoArea, .tc-table { display: none !important; }
+  #tainaiBand .tainai-split { display: flex !important; }
   .kantei-grid { grid-template-columns: 1fr !important; }
   .kantei-preview { border: none; padding: 0; }
   body { background: white; }
@@ -250,7 +265,13 @@ hr{border:none;border-top:1px solid var(--line);margin:20px 0}
 </head>
 <body>
 <div class="card">
-  <h1>カズタマ鑑定書</h1>
+  <div style="display:flex;align-items:center;gap:14px;margin-bottom:6px;">
+    
+    <div>
+      <h1 style="margin:0 0 2px;">カズタマ鑑定書</h1>
+      <div style="font-size:12px;color:var(--muted);">© InnerMiracle</div>
+    </div>
+  </div>
   <div class="sub" style="display:none">画数5,856字内蔵。姓名の単数化した数に、数理盤の破壊数（✕）・対応破壊数（▲）を自動でマークします。</div>
 
   <!-- ══ 姓名入力 ══ -->
@@ -270,6 +291,71 @@ hr{border:none;border-top:1px solid var(--line);margin:20px 0}
     <label style="font-weight:normal"><input type="radio" name="sex" id="sexM" value="M" checked> 男性</label>
     <label style="font-weight:normal"><input type="radio" name="sex" id="sexF" value="F"> 女性</label>
     <button id="runBtn">表示</button>
+    <button id="cleanBtn" type="button" style="background:#888">すっきり表示</button>
+  </div>
+
+  <!-- すっきり表示（簡易表示） -->
+  <style>
+    .clean-hide{display:none!important}
+    .cv-board{position:relative;width:152px;height:204px;flex:none}
+    .cv-grid{position:absolute;left:16px;top:16px;display:grid;grid-template-columns:repeat(3,40px);grid-template-rows:repeat(3,40px);border:2px solid #333;background:#fff}
+    .cv-cell{border:1px solid #333;display:flex;align-items:center;justify-content:center;font-size:20px;color:#111;position:relative}
+    .cv-tri{position:absolute;right:2px;top:2px;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:9px solid #d32f2f}
+    .board-clean{display:block;background:none;border:none;width:152px;height:152px;position:relative}
+    .cv-mark{position:absolute;transform:translate(-50%,-50%);font-size:15px;color:#111;line-height:1}
+    .cv-blabel{position:absolute;left:0;top:172px;width:152px;text-align:center;font-size:17px;font-weight:700;color:#111}
+    .cv-char{display:inline-block;width:36px;text-align:center}
+  </style>
+  <div id="cleanView" style="display:none;background:#fff;border:1px solid #bbb;border-radius:8px;padding:20px;margin:12px 0;color:#111">
+    <div id="cleanMain"></div>
+    <div style="margin-top:28px">
+      <div style="font-size:15px;font-weight:700;margin-bottom:6px">波動図</div>
+      <div style="font-size:13px;color:#444;margin-bottom:4px">生年波動</div>
+      <div id="cleanWaveFigBox" style="overflow-x:auto"></div>
+      <div style="font-size:13px;color:#444;margin:12px 0 4px">命数波動</div>
+      <div id="cleanMeisuFigBox" style="overflow-x:auto"></div>
+      <div style="font-size:13px;color:#444;margin:12px 0 4px">人名数波動</div>
+      <div id="cleanJinmeiFigBox" style="overflow-x:auto"></div>
+    </div>
+    <div style="margin-top:28px">
+      <div style="font-size:15px;font-weight:700;margin-bottom:6px">改名の並列波動</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <input id="cvPSurname" type="text" placeholder="改名後の姓" style="width:110px;padding:6px">
+        <input id="cvPGiven" type="text" placeholder="改名後の名" style="width:110px;padding:6px">
+        <input id="cvPDate" type="date" style="padding:6px">
+        <button id="cleanPBtn" type="button" style="background:#888">表示する</button>
+      </div>
+      <div id="cleanPBody" style="margin-top:10px"></div>
+      <div id="cleanPWaves" style="margin-top:16px;display:none">
+        <div id="cleanPRenamePos" style="display:none;font-size:14px;font-weight:700;background:#eef3f9;border-radius:8px;padding:8px 10px;margin-bottom:8px"></div>
+        <h4 style="margin:10px 0 4px">波動図</h4>
+        <div style="font-size:13px;color:#444;margin-bottom:4px">改名時の年波動</div>
+        <div id="cleanPEventFigBox" style="overflow-x:auto"></div>
+        <div style="font-size:13px;color:#444;margin:12px 0 4px">改称時の人名数波動</div>
+        <div id="cleanPJinmeiFigBox" style="overflow-x:auto"></div>
+      </div>
+    </div>
+    <div style="margin-top:28px">
+      <div style="font-size:15px;font-weight:700;margin-bottom:6px">相性の数理盤</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px">
+        <span style="font-size:13px">一人目</span>
+        <input id="cvCaSurname" type="text" placeholder="姓" style="width:90px;padding:6px">
+        <input id="cvCaGiven" type="text" placeholder="名" style="width:90px;padding:6px">
+        <input id="cvCaBd" type="date" style="padding:6px">
+        <label style="font-size:13px"><input type="radio" name="cvCaSex" value="M"> 男性</label>
+        <label style="font-size:13px"><input type="radio" name="cvCaSex" value="F"> 女性</label>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <span style="font-size:13px">二人目</span>
+        <input id="cvCbSurname" type="text" placeholder="姓" style="width:90px;padding:6px">
+        <input id="cvCbGiven" type="text" placeholder="名" style="width:90px;padding:6px">
+        <input id="cvCbBd" type="date" style="padding:6px">
+        <label style="font-size:13px"><input type="radio" name="cvCbSex" value="M"> 男性</label>
+        <label style="font-size:13px"><input type="radio" name="cvCbSex" value="F"> 女性</label>
+      </div>
+      <button id="cleanCBtn" type="button" style="background:#888;margin-top:8px">表示する</button>
+      <div id="cleanCBody" style="margin-top:10px"></div>
+    </div>
   </div>
 
   <!-- ══ 漢字追加 ══ -->
@@ -288,6 +374,7 @@ hr{border:none;border-top:1px solid var(--line);margin:20px 0}
   <div class="legend">
     <span class="leg-item"><span class="leg-dot" style="background:#fdecec;border-color:#d94d4d"></span>破壊数（✕）</span>
     <span class="leg-item"><span class="leg-dot" style="background:#fff4e8;border-color:#e67e22"></span>対応破壊数（▲）</span>
+    <span class="leg-item"><span class="leg-dot" style="background:#fdf6e0;border-color:#d4a017"></span>合局カバー（◎・吉数）</span>
     <span class="leg-item"><span class="leg-dot" style="background:#f3eeff;border-color:#c4a8f0"></span>通常の単数化</span>
   </div>
 
@@ -373,6 +460,13 @@ hr{border:none;border-top:1px solid var(--line);margin:20px 0}
     <div class="boardwrap"><div class="btitle">【日盤】</div><div id="dayBoard" class="board"></div><div id="dayBoardLabel" class="board-label"></div></div>
   </div>
 
+  <!-- 波動図（試作） -->
+  <h2>波動図（試作）</h2>
+  <div class="card" id="waveFigBand" style="display:none">
+    <div class="small" style="margin-bottom:8px">生年波動を、数字の流れで表した図です。数字は一年ごとの波動（C波動）で、括りは周期、下に表－裏の数理を書きます。×は破壊の年です。大クロスは、表裏とも生年数に戻る周期を、前後の周期まで含めた3周期で見ます。小クロスは、隣り合う二つの周期で表裏の数が入れ替わる所です。破壊期は、表の波動が破壊の周期です。</div>
+    <div id="waveFigScroll" style="overflow-x:auto"></div>
+  </div>
+
   <!-- 数理盤の詳細（日盤と体内時計の間） -->
   <h2>数理盤</h2>
   <div class="sub">生年月日を入力すると破壊数・対応破壊数が抽出され、上の姓名判断に反映されます。</div>
@@ -456,6 +550,10 @@ hr{border:none;border-top:1px solid var(--line);margin:20px 0}
   <h2>波動周期</h2>
   <div class="card" id="tainaiBand" style="display:none">
     <div class="small" id="tainaiDesc" style="margin-bottom:8px"></div>
+    <div style="margin-bottom:8px">
+      <button id="side3Btn" type="button">並列表示</button>
+      <span class="small" style="color:#888">生年波動の右横に、命数波動と人名数波動を並べて表示します。</span>
+    </div>
     <div class="tainai-split">
       <div style="overflow-x:auto">
         <table id="tainaiTable" style="border-collapse:collapse;font-size:14px;white-space:nowrap"></table>
@@ -463,12 +561,159 @@ hr{border:none;border-top:1px solid var(--line);margin:20px 0}
       </div>
       <div id="tainaiSideMemo" class="tainai-side-memo"></div>
     </div>
+    <div id="side3Area" style="display:none">
+      <div class="side3-grid">
+        <div class="side3-col">
+          <h3>生年波動</h3>
+          <div class="small" style="margin-bottom:6px"></div>
+          <div style="overflow-x:auto"><table id="side3SeinenTable" style="border-collapse:collapse;white-space:nowrap"></table></div>
+          <div class="small" style="margin-top:6px"></div>
+        </div>
+        <div class="side3-col">
+          <h3>命数波動</h3>
+          <div class="small" id="side3MeisuuDesc" style="margin-bottom:6px"></div>
+          <div style="overflow-x:auto"><table id="side3MeisuuTable" style="border-collapse:collapse;white-space:nowrap"></table></div>
+          <div class="small" id="side3MeisuuAux" style="margin-top:6px"></div>
+        </div>
+        <div class="side3-col">
+          <h3>人名数波動</h3>
+          <div class="small" id="side3JinmeiDesc" style="margin-bottom:6px"></div>
+          <div style="overflow-x:auto"><table id="side3JinmeiTable" style="border-collapse:collapse;white-space:nowrap"></table></div>
+          <div class="small" id="side3JinmeiAux" style="margin-top:6px"></div>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <!-- NotebookLM用データ出力 -->
-  <h2>鑑定データ出力（NotebookLM用）</h2>
+  <!-- 波動の並列表示 -->
+  <h2>波動の並列表示</h2>
+  <div class="card" id="parallelBand">
+    <div class="small" style="margin-bottom:8px">生年波動を幹として、改名（結婚などのイベント）の日から分岐する2つの波動を並べて表示します。分岐は、イベント日の年波動と、改名後の名前（屋号）の人名数波動です。年ごとの表で、3表とも生まれた年から同じ90年分を並べるため、同じ年が同じ行に来ます。イベント側の表は、イベントの年を起点として、その年が幹の同じ年の行と横にそろう位置から始まります（イベントより前の行は置きません）。命数波動と出生時の人名数波動は、波動周期の「並列表示」ボタンで見られます。出生側は画面上部の主入力（姓名・生年月日・性別）を使います。</div>
+    <div style="margin-bottom:8px">
+      改名後の姓 <input type="text" id="pSurname" placeholder="例：福岡" style="width:110px"/>
+      名 <input type="text" id="pGiven" placeholder="例：弘美" style="width:110px"/>
+      改名日 <input type="date" id="pDate" min="1907-01-01" max="2060-12-31"/>
+      <button id="pBtn" type="button">並列表示</button>
+      <button id="pCleanBtn" type="button" style="background:#888">すっきり表示</button>
+    </div>
+    <div class="small" id="pAlert" style="color:#a33"></div>
+    <div id="pResult" style="display:none">
+      <div id="pClean" style="display:none;background:#fff;border:1px solid #bbb;border-radius:8px;padding:20px;margin:12px 0;color:#111"></div>
+      <div style="margin-bottom:4px">
+        <button id="pBoardBtn" type="button">数理盤を表示</button>
+        <button id="pBirthBoardBtn" type="button">出生の数理盤を表示</button>
+      </div>
+      <div id="pBoards" style="display:none">
+        <h3 id="pBoardHead" style="margin:10px 0 4px"></h3>
+        <div class="boards">
+          <div class="boardwrap"><div class="btitle">【年盤】</div><div id="pYear" class="board"></div><div id="pYearLabel" class="board-label"></div></div>
+          <div class="boardwrap"><div class="btitle">【月盤】</div><div id="pMonth" class="board"></div><div id="pMonthLabel" class="board-label"></div></div>
+          <div class="boardwrap"><div class="btitle">【日盤】</div><div id="pDay" class="board"></div><div id="pDayLabel" class="board-label"></div></div>
+        </div>
+        <div class="small" id="pBoardInfo" style="margin-top:8px"></div>
+      </div>
+      <div id="pBirthBoards" style="display:none">
+        <h3 id="pBirthBoardHead" style="margin:10px 0 4px"></h3>
+        <div class="boards">
+          <div class="boardwrap"><div class="btitle">【年盤】</div><div id="pBirthYear" class="board"></div><div id="pBirthYearLabel" class="board-label"></div></div>
+          <div class="boardwrap"><div class="btitle">【月盤】</div><div id="pBirthMonth" class="board"></div><div id="pBirthMonthLabel" class="board-label"></div></div>
+          <div class="boardwrap"><div class="btitle">【日盤】</div><div id="pBirthDay" class="board"></div><div id="pBirthDayLabel" class="board-label"></div></div>
+        </div>
+        <div class="small" id="pBirthBoardInfo" style="margin-top:8px"></div>
+      </div>
+      <div class="parallel-grid">
+        <div>
+          <h3 id="pTrunkHead" style="margin:10px 0 4px"></h3>
+          <div class="small" id="pSeinenDesc" style="margin-bottom:6px"></div>
+          <div style="overflow-x:auto"><table id="pSeinenTable" style="border-collapse:collapse;font-size:14px;white-space:nowrap"></table></div>
+        </div>
+        <div>
+          <h3 id="pEventHead" style="margin:10px 0 4px"></h3>
+          <div class="small" id="pEventDesc" style="margin-bottom:6px"></div>
+          <div id="pEventSpacer" aria-hidden="true"></div>
+          <div style="overflow-x:auto"><table id="pEventTable" style="border-collapse:collapse;font-size:14px;white-space:nowrap"></table></div>
+        </div>
+        <div>
+          <h3 id="pJinmeiHead" style="margin:10px 0 4px"></h3>
+          <div class="small" id="pJinmeiDesc" style="margin-bottom:6px"></div>
+          <div id="pJinmeiSpacer" aria-hidden="true"></div>
+          <div style="overflow-x:auto"><table id="pJinmeiTable" style="border-collapse:collapse;font-size:14px;white-space:nowrap"></table></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 特殊波動（試作） -->
+  <h2>特殊波動（試作）</h2>
+  <div class="card" id="sanpaBand" style="display:none">
+    <div class="small" style="margin-bottom:8px;color:#a33"><b>試作版</b>：原典の表と規則（『数霊運命学入門』『数霊占術講義（２）（３）』）で計算しています。公開版にはまだ入っていません。命数波動・人名数波動は、波動周期の「並列表示」ボタンで生年波動と並べて見られます。</div>
+    <h3 style="margin:10px 0 4px">特殊波動</h3>
+    <div class="small" style="margin-bottom:6px">
+      基数 <select id="spBaseN"></select>
+      十二支 <select id="spBaseZ"></select>
+      周期 <input type="number" id="spCycle" min="1" max="36" value="5" style="width:60px"> 年
+      起点年 <input type="number" id="spOrigin" min="1907" max="2060" style="width:88px"> 年
+      表の流れ <select id="spDir"><option value="1">順流</option><option value="-1">逆流</option></select>
+      <button id="spBtn" type="button">特殊波動を作る</button>
+    </div>
+    <div class="small" id="tokushuDesc" style="margin-bottom:6px"></div>
+    <div style="overflow-x:auto"><table id="tokushuTable" style="border-collapse:collapse;font-size:14px;white-space:nowrap"></table></div>
+  </div>
+
+  <!-- 命数波動・人名数波動の年表：この節には表示せず、波動周期の並列表示（#side3）の複写元として描画するための非表示コンテナ -->
+  <div id="sanpaHiddenSrc" style="display:none" aria-hidden="true">
+    <div class="small" id="meisuuDesc"></div>
+    <table id="meisuuTable" style="border-collapse:collapse;font-size:14px;white-space:nowrap"></table>
+    <div class="small" id="meisuuAux"></div>
+    <div class="small" id="jinmeiDesc"></div>
+    <table id="jinmeiTable" style="border-collapse:collapse;font-size:14px;white-space:nowrap"></table>
+    <div class="small" id="jinmeiAux"></div>
+  </div>
+
+  <!-- 相性表示 -->
+  <h2>相性表示</h2>
+  <div class="card" id="compatBand">
+    <div class="small" style="margin-bottom:8px">二人の数理盤を上下に並べて表示します。それぞれに名前（人名数）・表面数理・命数を付けます。</div>
+    <div style="margin-bottom:6px">
+      一人目　姓 <input type="text" id="caSurname" placeholder="例：太田" style="width:110px"/>
+      名 <input type="text" id="caGiven" placeholder="例：裕美" style="width:110px"/>
+      生年月日 <input type="date" id="caBd" min="1907-01-01" max="2060-12-31"/>
+      <label style="font-weight:normal"><input type="radio" name="caSex" value="M" checked> 男性</label>
+      <label style="font-weight:normal"><input type="radio" name="caSex" value="F"> 女性</label>
+    </div>
+    <div style="margin-bottom:8px">
+      二人目　姓 <input type="text" id="cbSurname" placeholder="例：田中" style="width:110px"/>
+      名 <input type="text" id="cbGiven" placeholder="例：晴彦" style="width:110px"/>
+      生年月日 <input type="date" id="cbBd" min="1907-01-01" max="2060-12-31"/>
+      <label style="font-weight:normal"><input type="radio" name="cbSex" value="M" checked> 男性</label>
+      <label style="font-weight:normal"><input type="radio" name="cbSex" value="F"> 女性</label>
+      <button id="cBtn" type="button">表示</button>
+      <button id="cCleanBtn" type="button" style="background:#888">すっきり表示</button>
+    </div>
+    <div class="small" id="cAlert" style="color:#a33"></div>
+    <div id="cResult" style="display:none">
+      <div id="cClean" style="display:none;background:#fff;border:1px solid #bbb;border-radius:8px;padding:20px;margin:12px 0;color:#111"></div>
+      <h3 id="caName" style="margin:12px 0 4px"></h3>
+      <div class="boards">
+        <div class="boardwrap"><div class="btitle">【年盤】</div><div id="caYear" class="board"></div><div id="caYearLabel" class="board-label"></div></div>
+        <div class="boardwrap"><div class="btitle">【月盤】</div><div id="caMonth" class="board"></div><div id="caMonthLabel" class="board-label"></div></div>
+        <div class="boardwrap"><div class="btitle">【日盤】</div><div id="caDay" class="board"></div><div id="caDayLabel" class="board-label"></div></div>
+      </div>
+      <div class="small" id="caInfo" style="margin-top:8px"></div>
+      <h3 id="cbName" style="margin:18px 0 4px"></h3>
+      <div class="boards">
+        <div class="boardwrap"><div class="btitle">【年盤】</div><div id="cbYear" class="board"></div><div id="cbYearLabel" class="board-label"></div></div>
+        <div class="boardwrap"><div class="btitle">【月盤】</div><div id="cbMonth" class="board"></div><div id="cbMonthLabel" class="board-label"></div></div>
+        <div class="boardwrap"><div class="btitle">【日盤】</div><div id="cbDay" class="board"></div><div id="cbDayLabel" class="board-label"></div></div>
+      </div>
+      <div class="small" id="cbInfo" style="margin-top:8px"></div>
+    </div>
+  </div>
+
+  <!-- AI用データ出力 -->
+  <h2>鑑定データ出力（AI用）</h2>
   <div class="card" id="nbSection">
-    <div class="sub" style="margin-bottom:10px">①〜⑥の鑑定データを生成してNotebookLMに貼り付けてください。</div>
+    <div class="sub" style="margin-bottom:10px">①〜⑥の鑑定データを生成してAIに貼り付けてください。</div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px">
       <button id="nbGenBtn" style="background:var(--blue);color:#fff;border:none;border-radius:10px;padding:10px 22px;font-size:15px;cursor:pointer">📋 鑑定データを生成</button>
       <button id="nbCopyBtn" style="background:var(--btn);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 22px;font-size:15px;cursor:pointer;display:none">コピー</button>
@@ -617,7 +862,7 @@ const FIELD=['J','E','G','H','A','C','D','F','B'];
 const state={adjY:0,adjM:0,adjD:0,sex:'M'};
 
 // 破壊数・対応破壊数を保持するグローバル
-let g_hakai=new Set(), g_taio=new Set(), g_junHakai=new Set();
+let g_hakai=new Set(), g_taio=new Set(), g_junHakai=new Set(), g_cover=new Set();
 
 // ════════════════════════════════
 // 画数オーバーライド（手動調整 + 漢字追加）
@@ -661,11 +906,13 @@ function calcPart(name){
 
 function chipClass(val){
   if(g_hakai.has(val)) return 'hakai';
+  if(g_cover.has(val)) return 'cover';
   if(g_taio.has(val)) return 'taio';
   return 'red';
 }
 function chipMark(val){
   if(g_hakai.has(val)) return '✕';
+  if(g_cover.has(val)) return '◎';
   if(g_taio.has(val)) return '▲';
   return '';
 }
@@ -751,17 +998,17 @@ function analyze(){
   const setT=(id,val)=>{const el=document.getElementById(id);el.innerHTML='';if(val!==null){el.appendChild(makeTotalChip(String(val)));}};
   setT('surnameTotal', cleanName(surname)?s.total:null);
   const sr=document.getElementById('surnameReduced');sr.innerHTML='';
-  if(cleanName(surname)){const c=document.createElement('div');c.className='chip reduced-big'+(g_hakai.has(s.reducedTotal)?' hakai':g_taio.has(s.reducedTotal)?' taio':'');if(g_hakai.has(s.reducedTotal)){const m=document.createElement('span');m.className='mark';m.textContent='✕';c.appendChild(m);}else if(g_taio.has(s.reducedTotal)){const m=document.createElement('span');m.className='mark';m.textContent='▲';c.appendChild(m);}c.appendChild(document.createTextNode(s.reducedTotal));sr.appendChild(c);}
+  if(cleanName(surname)){const c=document.createElement('div');c.className='chip reduced-big'+(g_hakai.has(s.reducedTotal)?' hakai':g_cover.has(s.reducedTotal)?' cover':g_taio.has(s.reducedTotal)?' taio':'');if(g_hakai.has(s.reducedTotal)){const m=document.createElement('span');m.className='mark';m.textContent='✕';c.appendChild(m);}else if(g_cover.has(s.reducedTotal)){const m=document.createElement('span');m.className='mark';m.textContent='◎';c.appendChild(m);}else if(g_taio.has(s.reducedTotal)){const m=document.createElement('span');m.className='mark';m.textContent='▲';c.appendChild(m);}c.appendChild(document.createTextNode(s.reducedTotal));sr.appendChild(c);}
 
   // 名合計・単数化
   setT('givenTotal', cleanName(given)?g.total:null);
   const gr=document.getElementById('givenReduced');gr.innerHTML='';
-  if(cleanName(given)){const c=document.createElement('div');c.className='chip reduced-big'+(g_hakai.has(g.reducedTotal)?' hakai':g_taio.has(g.reducedTotal)?' taio':'');if(g_hakai.has(g.reducedTotal)){const m=document.createElement('span');m.className='mark';m.textContent='✕';c.appendChild(m);}else if(g_taio.has(g.reducedTotal)){const m=document.createElement('span');m.className='mark';m.textContent='▲';c.appendChild(m);}c.appendChild(document.createTextNode(g.reducedTotal));gr.appendChild(c);}
+  if(cleanName(given)){const c=document.createElement('div');c.className='chip reduced-big'+(g_hakai.has(g.reducedTotal)?' hakai':g_cover.has(g.reducedTotal)?' cover':g_taio.has(g.reducedTotal)?' taio':'');if(g_hakai.has(g.reducedTotal)){const m=document.createElement('span');m.className='mark';m.textContent='✕';c.appendChild(m);}else if(g_cover.has(g.reducedTotal)){const m=document.createElement('span');m.className='mark';m.textContent='◎';c.appendChild(m);}else if(g_taio.has(g.reducedTotal)){const m=document.createElement('span');m.className='mark';m.textContent='▲';c.appendChild(m);}c.appendChild(document.createTextNode(g.reducedTotal));gr.appendChild(c);}
 
   // 人名数・単数化
   setT('fullTotal', cleanName(surname+given)?total:null);
   const fr=document.getElementById('fullReduced');fr.innerHTML='';
-  if(cleanName(surname+given)){const rv=r9name(total);const c=document.createElement('div');c.className='chip reduced-big'+(g_hakai.has(rv)?' hakai':g_taio.has(rv)?' taio':'');if(g_hakai.has(rv)){const m=document.createElement('span');m.className='mark';m.textContent='✕';c.appendChild(m);}else if(g_taio.has(rv)){const m=document.createElement('span');m.className='mark';m.textContent='▲';c.appendChild(m);}c.appendChild(document.createTextNode(rv));fr.appendChild(c);}
+  if(cleanName(surname+given)){const rv=r9name(total);const c=document.createElement('div');c.className='chip reduced-big'+(g_hakai.has(rv)?' hakai':g_cover.has(rv)?' cover':g_taio.has(rv)?' taio':'');if(g_hakai.has(rv)){const m=document.createElement('span');m.className='mark';m.textContent='✕';c.appendChild(m);}else if(g_cover.has(rv)){const m=document.createElement('span');m.className='mark';m.textContent='◎';c.appendChild(m);}else if(g_taio.has(rv)){const m=document.createElement('span');m.className='mark';m.textContent='▲';c.appendChild(m);}c.appendChild(document.createTextNode(rv));fr.appendChild(c);}
 
   // 各字単数化（内部用）
   const rd=document.getElementById('reducedDigits');rd.innerHTML='';
@@ -785,9 +1032,10 @@ function analyze(){
     let marks='';
     const allReduced=[...s.detail,...g.detail].map(x=>r9name(x.n));
     const hitH=allReduced.filter(v=>g_hakai.has(v));
-    const hitT=allReduced.filter(v=>g_taio.has(v));
-    if(hitH.length||hitT.length){
-      marks=`　✕破壊:${hitH.join(',')}　▲対応破壊:${hitT.join(',')}`;
+    const hitT=allReduced.filter(v=>g_taio.has(v)&&!g_cover.has(v));
+    const hitC=allReduced.filter(v=>g_cover.has(v));
+    if(hitH.length||hitT.length||hitC.length){
+      marks=`　✕破壊:${hitH.join(',')}　▲対応破壊:${hitT.join(',')}`+(hitC.length?`　◎合局カバー（吉数）:${hitC.join(',')}`:'');
     }
     st.className='note ok';
     st.textContent=`分析完了。総画 ${total}画。単数化（姓${s.reducedTotal}／名${g.reducedTotal}／総${r9name(total)}）${marks}`;
@@ -915,11 +1163,391 @@ function calcTainai(birthYN, birthYZ, birthSy, currentSy, rangeYears, sex) {
   return { rows, hakaiSet, cycle };
 }
 
-function renderTainai(birthYN, birthYZ, birthSy, currentSy, sex, birthTaio, birthMonthBoard) {
+// ── すっきり表示（簡易表示） ──
+// 旧鑑定画面のように、姓名・生年月日・命数・潜在命数と三つの盤だけを白い画面で見せる。
+let cleanOn = false;
+let cleanTouched = false;
+function setClean(on) {
+  cleanOn = on;
+  const cv = document.getElementById('cleanView');
+  const btn = document.getElementById('cleanBtn');
+  if (!cv) return;
+  cv.style.display = on ? 'block' : 'none';
+  if (btn) btn.textContent = on ? '詳細表示' : 'すっきり表示';
+  const card = cv.parentElement;
+  const header = card.firstElementChild;
+  [...card.children].forEach(el => {
+    if (el === cv || el === header || el.classList.contains('input-row')) return;
+    el.classList.toggle('clean-hide', on);
+  });
+  const cm = document.getElementById('cleanMain');
+  if (on && cm && !cm.innerHTML) cm.textContent = '「表示」を押すと、ここに表示されます。';
+}
+document.getElementById('cleanBtn').addEventListener('click', () => { cleanTouched = true; setClean(!cleanOn); });
+
+// 盤の外側に置く印の位置。十二支は枠の線の上（その支が座る側）に置く。
+// ○はその盤の十二支の位置、×（十二支への破壊）は対抗する十二支の位置、
+// ×（5への破壊）は、対抗の場が角の場なら角「かど」に、辺の場ならその支の位置に置く。
+const CV_ZSPOT = {'巳':[36,6], '午':[76,6], '未':[116,6], '申':[146,36], '酉':[146,76], '戌':[146,116], '亥':[116,146], '子':[76,146], '丑':[36,146], '寅':[6,116], '卯':[6,76], '辰':[6,36]};
+const CV_CORNER = {0:[6,6], 2:[146,6], 6:[6,146], 8:[146,146]};
+const CV_EDGE_Z = {1:'午', 3:'卯', 5:'酉', 7:'子'};
+function cleanBoardInnerHTML(b) {
+  let cells = '';
+  b.nums.forEach((v, idx) => { cells += `<div class="cv-cell">${v}${(b.triangles && b.triangles.has(idx)) ? '<span class="cv-tri"></span>' : ''}</div>`; });
+  let marks = '';
+  const used = {};
+  const put = (xy, ch) => {
+    if (!xy) return;
+    let [x, y] = xy;
+    const key = x + ',' + y;
+    if (used[key]) x += 15;
+    used[key] = true;
+    marks += `<span class="cv-mark" style="left:${x}px;top:${y}px">${ch}</span>`;
+  };
+  put(CV_ZSPOT[b.z], '○');
+  put(CV_ZSPOT[b.meta.oppZodiac], '×');
+  const p5 = b.meta.opp5Pos;
+  if (p5 != null) put(CV_CORNER[p5] || CV_ZSPOT[CV_EDGE_Z[p5]], '×');
+  return `<div class="cv-grid">${cells}</div>${marks}`;
+}
+function cleanBoardHTML(b, centerN, label) {
+  return `<div class="cv-board">${cleanBoardInnerHTML(b)}<div class="cv-blabel">${centerN}${b.z}　${label}</div></div>`;
+}
+
+// 破壊数なら✕、対応破壊なら▲を付ける（鑑定アプリ本体の印と同じ）
+function cvMark(v, hSet, tSet, cSet) {
+  if (hSet && hSet.has(v)) return '<span style="color:#d32f2f;font-weight:700;font-size:15px">✕</span>';
+  if (cSet && cSet.has(v)) return '<span style="color:#d4a017;font-weight:700;font-size:15px">◎</span>';
+  if (tSet && tSet.has(v)) return '<span style="color:#e67e22;font-weight:700;font-size:13px">▲</span>';
+  return '';
+}
+function cleanNameGroup(label, part, hSet, tSet, cSet) {
+  if (!part || !part.detail.length) return '';
+  const chars = part.detail.map(x => `<span class="cv-char" style="font-size:22px">${x.ch}</span>`).join('');
+  const strokes = part.detail.map(x => `<span class="cv-char" style="font-size:16px">${x.n}</span>`).join('');
+  const reduced = part.detail.map(x => {
+    const rv = r9name(x.n);
+    return `<span class="cv-char" style="font-size:12px;color:#666">${cvMark(rv, hSet, tSet, cSet)}${rv}</span>`;
+  }).join('');
+  return `<div style="display:inline-block;vertical-align:top">
+    <div style="font-size:12px;color:#666">${label}</div>
+    <div>${chars}</div><div>${strokes}</div><div>${reduced}</div>
+    <div style="text-align:center;font-size:18px;margin-top:2px">${part.total}</div>
+    <div style="text-align:center;font-size:25px">${cvMark(part.reducedTotal, hSet, tSet, cSet)}${NUMS[part.reducedTotal]}</div>
+  </div>`;
+}
+// すっきり表示のパネル本体（姓名・生年月日・表面数理・命数・潜在命数・三つの盤）
+function cleanPanelHTML(surname, given, bdStr, base, hSet, tSet, cSet) {
+  const s = calcPart(surname), g = calcPart(given);
+  const total = s.total + g.total;
+  const circ = (arr) => arr.map(v => `<span style="position:relative;display:inline-block;width:34px;height:34px;line-height:34px;border:1.6px solid #111;border-radius:50%;text-align:center;font-size:19px">${v}<span style="position:absolute;left:-7px;top:-9px;line-height:1">${cvMark(v, hSet, tSet, cSet)}</span></span>`).join(' ');
+  const seqRow = (arr, code, label) =>
+    `<div style="display:flex;align-items:center;gap:12px;margin-top:8px">${circ(arr)}<span style="font-size:22px">→</span><span style="position:relative;display:inline-block;width:38px;height:38px;line-height:38px;border:1.8px solid #111;border-radius:50%;text-align:center;font-size:21px">${code}<span style="position:absolute;left:-7px;top:-9px;line-height:1">${cvMark(code, hSet, tSet, cSet)}</span></span><span style="font-size:16px">${label}</span></div>`;
+  return `<div style="display:flex;gap:44px;flex-wrap:wrap;align-items:flex-start">
+      <div>${cleanNameGroup('姓 名', s, hSet, tSet, cSet)}
+        <div style="display:inline-block;vertical-align:top;margin-left:26px">${cleanNameGroup('　', g, hSet, tSet, cSet)}</div>
+        <div style="display:inline-block;vertical-align:top;margin-left:26px">
+          <div style="font-size:12px;color:#666">人名数</div>
+          <div style="height:22px"></div>
+          <div style="text-align:center;font-size:18px;margin-top:26px">${(surname || given) ? total : ''}</div>
+          <div style="text-align:center;font-size:25px">${(surname || given) ? cvMark(r9name(total), hSet, tSet, cSet) + NUMS[r9name(total)] : ''}</div>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:13px;color:#666">生年月日</div>
+        <div style="font-size:21px;letter-spacing:1px">${bdStr}</div>
+        ${seqRow(base.surface, base.life, '命数')}
+        ${seqRow(base.chok, base.latent, '潜在命数')}
+      </div>
+    </div>
+    <div style="display:flex;gap:30px;flex-wrap:wrap;margin-top:22px">
+      ${cleanBoardHTML(base.boards[0], base.yN, '年')}
+      ${cleanBoardHTML(base.boards[1], base.mN, '月')}
+      ${cleanBoardHTML(base.boards[2], base.dN, '日')}
+    </div>`;
+}
+function buildCleanView(o) {
+  const main = document.getElementById('cleanMain');
+  if (!main) return;
+  const surname = document.getElementById('surname').value;
+  const given = document.getElementById('givenName').value;
+  const bdStr = (document.getElementById('bd').value || '').replace(/-/g, '.');
+  main.innerHTML = cleanPanelHTML(surname, given, bdStr, { surface: o.base.surface, chok: o.base.chok, life: o.base.life, latent: o.base.latent, yN: o.ym.yN, mN: o.ym.mN, dN: o.base.dN, boards: [o.year, o.month, o.day] }, o.hakai, o.taio, o.cover);
+  try { buildCleanFigs(o, surname, given); } catch (e) { console.error(e); }
+  // 相性の一人目が空なら、鑑定中の人を入れておく
+  const caS = document.getElementById('cvCaSurname'), caBd = document.getElementById('cvCaBd');
+  if (caS && !caS.value && !caBd.value) {
+    caS.value = surname;
+    document.getElementById('cvCaGiven').value = given;
+    caBd.value = document.getElementById('bd').value || '';
+    const sex = document.querySelector('input[name=sex]:checked')?.value || 'M';
+    const r = document.querySelector(`input[name=cvCaSex][value=${sex}]`);
+    if (r) r.checked = true;
+  }
+}
+// すっきり画面の波動図（命数波動・人名数波動を、生年波動の図の下に並べる）
+function buildCleanFigs(o, surname, given) {
+  const sex = document.querySelector('input[name=sex]:checked')?.value || 'M';
+  const csy = currentSetsuYear();
+  const yN = o.ym.yN, yZ = o.ym.yZ, sy = o.ym.sy, life = o.base.life;
+  const hakaiSet = getBirthHakai(yN, yZ);
+  const empty = new Set();
+  const mCycle = TAINAI_CYCLE[life] || 3, mDir = tainaiMainDir(yN, yZ, sex);
+  const mRows = calcYearlyWaveFrom(life, yZ, yN, yZ, sy, sy, mCycle, TAINAI_AUX[life] || 0, mDir, hakaiSet, 90, csy, false);
+  setCleanFig('cleanMeisuFigBox', mRows, life, sy, empty);
+  const jp = jinmeiParams(surname, given);
+  if (jp) {
+    const jRows = calcYearlyWaveFrom(jp.wBase, yZ, yN, yZ, sy, sy, jp.cycle, jp.aux, +1, hakaiSet, 90, csy, false);
+    setCleanFig('cleanJinmeiFigBox', jRows, jp.wBase, sy, empty);
+  } else {
+    setCleanFig('cleanJinmeiFigBox', [], 0, sy, empty);
+  }
+}
+// すっきり画面のボタン類（改名・相性。入力欄もこの画面に置く）
+document.getElementById('cleanPBtn').addEventListener('click', () => {
+  document.getElementById('pSurname').value = document.getElementById('cvPSurname').value;
+  document.getElementById('pGiven').value = document.getElementById('cvPGiven').value;
+  document.getElementById('pDate').value = document.getElementById('cvPDate').value;
+  try { renderParallel(); } catch (e) { console.error(e); }
+  const body = document.getElementById('cleanPBody');
+  const src = document.getElementById('pClean');
+  const alertTxt = document.getElementById('pAlert')?.textContent || '';
+  body.innerHTML = (src && src.innerHTML && !alertTxt)
+    ? src.innerHTML
+    : `<div style="font-size:13px;color:#a33">${alertTxt || '改名後の姓名と改名日を入力してください。'}</div>`;
+  // 改名の波動図を、すっきり画面に出す
+  const wv = document.getElementById('cleanPWaves');
+  try {
+    const [by, bm, bd] = (document.getElementById('bd').value || '').split('-').map(Number);
+    const [ry, rm, rd] = (document.getElementById('cvPDate').value || '').split('-').map(Number);
+    const bBase = by ? buildBase(by, bm, bd) : null;
+    const rBase = ry ? buildBase(ry, rm, rd) : null;
+    if (bBase && rBase && !alertTxt) {
+      const sex = document.querySelector('input[name=sex]:checked')?.value || 'M';
+      const csy = currentSetsuYear();
+      // 改名が生年波動のどの周期に当たるかを表示する
+      try {
+        const bRows = calcTainai(bBase.yN, bBase.yZ, bBase.sy, csy, 90, sex).rows;
+        let pIdx = -1;
+        bRows.forEach((r, i) => { if (r.blkStart && r.calYear <= rBase.sy) pIdx = i; });
+        const posEl = document.getElementById('cleanPRenamePos');
+        if (pIdx >= 0) {
+          const pRow = bRows[pIdx];
+          let pEnd = bRows[bRows.length - 1].calYear;
+          for (let i = pIdx + 1; i < bRows.length; i++) { if (bRows[i].blkStart) { pEnd = bRows[i].calYear - 1; break; } }
+          const pair = `${pRow.blkHakai ? '✕' : ''}${NUMS[pRow.blk.n]}${pRow.blk.z}－${NUMS[pRow.blkSub.n]}${pRow.blkSub.z}`;
+          posEl.textContent = `改名（${ry}年）は、生年波動の周期「${pair}（${pRow.calYear}〜${pEnd}年）」の${rBase.sy - pRow.calYear + 1}年目にあたります。${pRow.blkHakai ? '表の波動が破壊の周期です。' : ''}`;
+          posEl.style.display = 'block';
+        } else posEl.style.display = 'none';
+      } catch (e) { console.error(e); }
+      // 波動図も出す（改名時の年波動と、改称時の人名数波動）。周期の括り（枠）は付けない
+      const rHakai = getBirthHakai(rBase.yN, rBase.yZ);
+      const eRows = calcYearlyWaveFrom(rBase.yN, rBase.yZ, bBase.yN, bBase.yZ, bBase.sy, rBase.sy, TAINAI_CYCLE[rBase.yN] || 3, TAINAI_AUX[rBase.yN] || 0, tainaiMainDir(rBase.yN, rBase.yZ, sex), rHakai, 90, csy, true)
+        .filter(r => r.calYear >= Math.max(bBase.sy, rBase.sy));
+      setCleanFig('cleanPEventFigBox', eRows, rBase.yN, rBase.sy, new Set(), true);
+      const jp2 = jinmeiParams(document.getElementById('cvPSurname').value, document.getElementById('cvPGiven').value);
+      if (jp2) {
+        const jjRows = calcYearlyWaveFrom(jp2.wBase, rBase.yZ, bBase.yN, bBase.yZ, bBase.sy, rBase.sy, jp2.cycle, jp2.aux, +1, rHakai, 90, csy, true)
+          .filter(r => r.calYear >= Math.max(bBase.sy, rBase.sy));
+        setCleanFig('cleanPJinmeiFigBox', jjRows, jp2.wBase, rBase.sy, new Set(), true);
+      } else {
+        setCleanFig('cleanPJinmeiFigBox', [], 0, rBase.sy, new Set());
+      }
+      wv.style.display = 'block';
+    } else {
+      wv.style.display = 'none';
+    }
+  } catch (e) { console.error(e); wv.style.display = 'none'; }
+});
+document.getElementById('cleanCBtn').addEventListener('click', () => {
+  const setSex = (srcName, dstName) => {
+    const v = document.querySelector(`input[name=${srcName}]:checked`)?.value;
+    if (v) { const r = document.querySelector(`input[name=${dstName}][value=${v}]`); if (r) r.checked = true; }
+  };
+  document.getElementById('caSurname').value = document.getElementById('cvCaSurname').value;
+  document.getElementById('caGiven').value = document.getElementById('cvCaGiven').value;
+  document.getElementById('caBd').value = document.getElementById('cvCaBd').value;
+  document.getElementById('cbSurname').value = document.getElementById('cvCbSurname').value;
+  document.getElementById('cbGiven').value = document.getElementById('cvCbGiven').value;
+  document.getElementById('cbBd').value = document.getElementById('cvCbBd').value;
+  setSex('cvCaSex', 'caSex'); setSex('cvCbSex', 'cbSex');
+  try { renderCompat(); } catch (e) { console.error(e); }
+  const body = document.getElementById('cleanCBody');
+  const src = document.getElementById('cClean');
+  const alertTxt = document.getElementById('cAlert')?.textContent || '';
+  body.innerHTML = (src && src.innerHTML && !alertTxt)
+    ? src.innerHTML
+    : `<div style="font-size:13px;color:#a33">${alertTxt || '二人の生年月日を入力してください。'}</div>`;
+});
+// 下の方の節（ブログ用・改名・相性）用のすっきり表示
+function sectionHakaiSet(base) {
+  return new Set([...getBirthHakai(base.yN, base.yZ), ...getBirthHakai(base.mN, base.mZ)]);
+}
+function buildSectionClean(panelId, surname, given, bdVal, base) {
+  const el = document.getElementById(panelId);
+  if (!el) return;
+  el.innerHTML = cleanPanelHTML(surname, given, (bdVal || '').replace(/-/g, '.'), base, sectionHakaiSet(base), new Set(), new Set());
+}
+const sectionCleanState = {};
+wireSectionClean('pCleanBtn', 'pClean', 'pResult');
+wireSectionClean('cCleanBtn', 'cClean', 'cResult');
+function wireSectionClean(btnId, panelId, resultId) {
+  const btn = document.getElementById(btnId), panel = document.getElementById(panelId);
+  if (!btn || !panel) return;
+  const st = sectionCleanState[panelId] = { on: false, touched: false };
+  st.apply = () => {
+    panel.style.display = st.on ? 'block' : 'none';
+    btn.textContent = st.on ? '詳細表示' : 'すっきり表示';
+    const res = document.getElementById(resultId);
+    if (res) [...res.children].forEach(el => { if (el !== panel) el.classList.toggle('clean-hide', st.on); });
+  };
+  btn.addEventListener('click', () => { st.touched = true; st.on = !st.on; st.apply(); });
+}
+// 表示した直後は、すっきり表示を基本にする（自分で切り替えた後はその選択を保つ）
+function autoClean(panelId) {
+  const st = sectionCleanState[panelId];
+  if (st && !st.touched && !st.on) { st.on = true; st.apply(); }
+}
+
+// 波動図（試作）：生年波動を数字の流れ＋周期の括り＋クロスで描く（中尾の手書き式）
+function waveFigSVG(rows, baseN, baseStartYear, taioSet, showSmallX, coverSet, noBracket) {
+  const W = 30, X0 = 16, DIGY = 66, H = 216;
+  const totalW = X0 * 2 + rows.length * W;
+  const cx = (i) => X0 + i * W + W / 2;
+  // 周期の区切り
+  const starts = [];
+  rows.forEach((r, i) => { if (r.blkStart) starts.push(i); });
+  if (!starts.length || starts[0] !== 0) starts.unshift(0);
+  const periods = starts.map((s, k) => ({
+    from: s, to: (k + 1 < starts.length ? starts[k + 1] : rows.length) - 1,
+    row: rows[s]
+  }));
+  const pSpan = (p) => [cx(p.from) - W / 2, cx(p.to) + W / 2];
+  const markOf = (n, z, hakai) => hakai ? '✕' : (coverSet && coverSet.has(n)) ? '◎' : (taioSet && taioSet.has(n)) ? '▲'
+    : (getBirthHakai(n, z).has(baseN) ? '△' : '');
+  const pairStr = (r) => {
+    const a = markOf(r.blk.n, r.blk.z, r.blkHakai) + NUMS[r.blk.n] + r.blk.z;
+    const b = markOf(r.blkSub.n, r.blkSub.z, r.blkSubHakai) + NUMS[r.blkSub.n] + r.blkSub.z;
+    return a + ' - ' + b;
+  };
+  // 大クロス（中心の周期＋前後＝3周期）と小クロス（二周期）
+  const bigX = [], smallX = [];
+  periods.forEach((p, k) => {
+    const r = p.row;
+    if (r.calYear !== baseStartYear && r.blk.n === baseN && r.blkSub.n === baseN) {
+      const from = periods[Math.max(0, k - 1)], to = periods[Math.min(periods.length - 1, k + 1)];
+      bigX.push([pSpan(from)[0], pSpan(to)[1]]);
+    }
+    if (k + 1 < periods.length) {
+      const q = periods[k + 1].row;
+      if (r.blk.n === q.blkSub.n && r.blkSub.n === q.blk.n && r.blk.n !== r.blkSub.n)
+        smallX.push([pSpan(p)[0], pSpan(periods[k + 1])[1]]);
+    }
+  });
+  let s = `<svg width="${totalW}" height="${H}" style="display:block" font-family="inherit">`;
+  // 帯
+  bigX.forEach(([x1, x2]) => { s += `<rect x="${x1 - 2}" y="24" width="${x2 - x1 + 4}" height="186" fill="#fde4ec"/>`; });
+  if (showSmallX) smallX.forEach(([x1, x2]) => { s += `<rect x="${x1 - 2}" y="24" width="${x2 - x1 + 4}" height="172" fill="#fdeef4"/>`; });
+  // 年ラベル（5年ごと）と今
+  rows.forEach((r, i) => {
+    if (r.calYear % 5 === 0) s += `<text x="${cx(i)}" y="16" font-size="11" fill="#999" text-anchor="middle">${r.calYear}</text>`;
+    if (r.isNow) s += `<text x="${cx(i)}" y="16" font-size="11" font-weight="700" fill="#c2185b" text-anchor="middle">${r.calYear}★</text>`;
+  });
+  // 印と数字
+  rows.forEach((r, i) => {
+    const taio = !r.mainHakai && taioSet && taioSet.has(r.main.n);
+    const coverM = !r.mainHakai && coverSet && coverSet.has(r.main.n);
+    const delta = !r.mainHakai && !taio && !coverM && getBirthHakai(r.main.n, r.main.z).has(baseN);
+    if (r.mainHakai) s += `<text x="${cx(i)}" y="42" font-size="14" font-weight="700" fill="#d32f2f" text-anchor="middle">×</text>`;
+    else if (coverM) s += `<text x="${cx(i)}" y="42" font-size="13" font-weight="700" fill="#d4a017" text-anchor="middle">◎</text>`;
+    else if (taio) s += `<text x="${cx(i)}" y="42" font-size="12" fill="#e67e22" text-anchor="middle">▲</text>`;
+    else if (delta) s += `<text x="${cx(i)}" y="42" font-size="12" fill="#f0a35e" text-anchor="middle">△</text>`;
+    const col = r.mainHakai ? '#d32f2f' : '#222';
+    s += `<circle cx="${cx(i)}" cy="${DIGY}" r="12" fill="white" stroke="${r.isNow ? '#c2185b' : '#555'}" stroke-width="${r.isNow ? 2.4 : 1.2}"/>`;
+    s += `<text x="${cx(i)}" y="${DIGY + 5}" font-size="14" font-weight="${r.mainHakai || r.isNow ? 700 : 400}" fill="${col}" text-anchor="middle">${r.main.n}</text>`;
+  });
+  // 周期の括りと表－裏
+  periods.forEach((p) => {
+    const [x1, x2] = pSpan(p);
+    if (!noBracket) s += `<path d="M ${x1 + 2} 88 L ${x1 + 2} 94 L ${x2 - 2} 94 L ${x2 - 2} 88" fill="none" stroke="#333" stroke-width="1.4"/>`;
+    const hakaiP = p.row.blkHakai;
+    s += `<text x="${(x1 + x2) / 2}" y="112" font-size="12.5" fill="${hakaiP ? '#b03a2e' : '#333'}" text-anchor="middle">${pairStr(p.row)}</text>`;
+    if (hakaiP) s += `<text x="${(x1 + x2) / 2}" y="130" font-size="12" font-weight="700" fill="#b03a2e" text-anchor="middle">破壊期</text>`;
+  });
+  // クロスのX
+  bigX.forEach(([x1, x2]) => {
+    s += `<line x1="${x1 + 8}" y1="146" x2="${x2 - 8}" y2="176" stroke="#c2185b" stroke-width="2.4"/>`;
+    s += `<line x1="${x1 + 8}" y1="176" x2="${x2 - 8}" y2="146" stroke="#c2185b" stroke-width="2.4"/>`;
+    s += `<text x="${(x1 + x2) / 2}" y="198" font-size="14" font-weight="700" fill="#c2185b" text-anchor="middle">大クロス</text>`;
+  });
+  if (showSmallX) smallX.forEach(([x1, x2]) => {
+    s += `<line x1="${x1 + 8}" y1="146" x2="${x2 - 8}" y2="170" stroke="#e75480" stroke-width="2"/>`;
+    s += `<line x1="${x1 + 8}" y1="170" x2="${x2 - 8}" y2="146" stroke="#e75480" stroke-width="2"/>`;
+    s += `<text x="${(x1 + x2) / 2}" y="190" font-size="13" font-weight="700" fill="#e75480" text-anchor="middle">小クロス</text>`;
+  });
+  s += '</svg>';
+  return s;
+}
+
+function renderWaveFig(rows, baseN, baseStartYear, taioSet, coverSet) {
+  const band = document.getElementById('waveFigBand');
+  const box = document.getElementById('waveFigScroll');
+  if (!band || !box) return;
+  if (!rows || !rows.length) { band.style.display = 'none'; return; }
+  band.style.display = 'block';
+  const s = waveFigSVG(rows, baseN, baseStartYear, taioSet, true, coverSet || g_cover);
+  box.innerHTML = s;
+  // すっきり画面にも同じ波動図を出す（現在の年が見える位置まで寄せる）
+  const cbox = document.getElementById('cleanWaveFigBox');
+  if (cbox) {
+    cbox.innerHTML = s;
+    const nowIdx = rows.findIndex(r => r.isNow);
+    if (nowIdx >= 0) cbox.scrollLeft = Math.max(0, 16 + nowIdx * 30 + 15 - 120);
+  }
+}
+
+// すっきり画面の波動図（命数・人名数・改名用）を描く。小クロスも出す
+function setCleanFig(boxId, rows, baseN, startYear, taioSet, noBracket) {
+  const box = document.getElementById(boxId);
+  if (!box) return;
+  if (!rows || !rows.length) { box.innerHTML = ''; return; }
+  box.innerHTML = waveFigSVG(rows, baseN, startYear, taioSet, true, g_cover, noBracket);
+  const nowIdx = rows.findIndex(r => r.isNow);
+  if (nowIdx >= 0) box.scrollLeft = Math.max(0, 16 + nowIdx * 30 + 15 - 120);
+}
+
+// 合局カバー（吉数◎）：対応破壊（準破壊を除く）が一つだけで、その数が、
+// 同じ場の相手の盤の破壊数と合局（①⑥・②⑦・③⑧・④⑨）している場合は、
+// 対応破壊ではなく破壊をカバーする吉数として扱う（2026-12-01 中尾の判断。例：1969-11-01のJ場⑥-①）
+function computeCoverSet(yearB, monthB) {
+  const yF = new Set(), mF = new Set();
+  if (yearB.meta.opp5Pos != null) yF.add(yearB.meta.opp5Pos);
+  if (yearB.meta.oppZPos != null) yF.add(yearB.meta.oppZPos);
+  if (monthB.meta.opp5Pos != null) mF.add(monthB.meta.opp5Pos);
+  if (monthB.meta.oppZPos != null) mF.add(monthB.meta.oppZPos);
+  const hakai = new Set([...yearB.meta.hakai, ...monthB.meta.hakai]);
+  const taio = new Set(), tFromY = new Set(), tFromM = new Set();
+  yF.forEach(f => { const mv = monthB.nums[f]; if (!hakai.has(mv)) { taio.add(mv); tFromY.add(mv); } });
+  mF.forEach(f => { const yv = yearB.nums[f]; if (!hakai.has(yv)) { taio.add(yv); tFromM.add(yv); } });
+  const jun = new Set([...tFromY].filter(v => tFromM.has(v)));
+  const cover = new Set();
+  const plain = [...taio].filter(v => !jun.has(v));
+  if (plain.length === 1) {
+    const v = plain[0];
+    const partner = n => n === 5 ? 5 : (n < 5 ? n + 5 : n - 5);
+    let ok = false;
+    mF.forEach(f => { if (yearB.nums[f] === v && hakai.has(monthB.nums[f]) && partner(monthB.nums[f]) === v) ok = true; });
+    yF.forEach(f => { if (monthB.nums[f] === v && hakai.has(yearB.nums[f]) && partner(yearB.nums[f]) === v) ok = true; });
+    if (ok) cover.add(v);
+  }
+  return cover;
+}
+
+function renderTainai(birthYN, birthYZ, birthSy, currentSy, sex, birthTaio, birthMonthBoard, birthCover) {
   const band = document.getElementById('tainaiBand');
   const desc = document.getElementById('tainaiDesc');
   const tbl  = document.getElementById('tainaiTable');
-  if (!birthYN || !birthYZ) { band.style.display = 'none'; return; }
+  if (!birthYN || !birthYZ) { band.style.display = 'none'; const wf = document.getElementById('waveFigBand'); if (wf) wf.style.display = 'none'; return; }
 
   band.style.display = 'block';
   tbl.innerHTML = '';
@@ -971,9 +1599,10 @@ function renderTainai(birthYN, birthYZ, birthSy, currentSy, sex, birthTaio, birt
     `破壊数（月）(✕): <span style="color:var(--hakai)">${hakaiArrMonth||'なし'}</span>　` +
     `準破壊数(▲▲): <span style="color:var(--taio);font-weight:700">${junHakaiArr||'なし'}</span>　` +
     `対応破壊(▲): <span style="color:var(--taio)">${taioArr||'なし'}</span>　` +
+    ((birthCover && birthCover.size) ? `合局カバー(◎・吉数): <span style="color:#b8860b;font-weight:700">${[...birthCover].map(v=>NUMS[v]||v).join('・')}</span>　` : '') +
     `性別: ${sex==='M'?'男性':'女性'}`;
-  function markStr(n, z, hakai, taio, delta) {
-    const m = hakai ? '✕' : taio ? '▲' : delta ? '△' : '';
+  function markStr(n, z, hakai, taio, delta, cover) {
+    const m = hakai ? '✕' : cover ? '◎' : taio ? '▲' : delta ? '△' : '';
     return m + (NUMS[n]||n) + z;
   }
 
@@ -1001,6 +1630,8 @@ function renderTainai(birthYN, birthYZ, birthSy, currentSy, sex, birthTaio, birt
     if (r.blkStart) {
       const blkTaio    = !r.blkHakai    && birthTaioLocal.has(r.blk.n);
       const blkSubTaio = !r.blkSubHakai && birthTaioLocal.has(r.blkSub.n);
+      const blkCover    = !r.blkHakai    && birthCover && birthCover.has(r.blk.n);
+      const blkSubCover = !r.blkSubHakai && birthCover && birthCover.has(r.blkSub.n);
       const blkDeltaT    = !r.blkHakai    && !blkTaio    && getBirthHakai(r.blk.n,    r.blk.z).has(birthYN);
       const blkSubDeltaT = !r.blkSubHakai && !blkSubTaio && getBirthHakai(r.blkSub.n, r.blkSub.z).has(birthYN);
       const trH = tbody.insertRow();
@@ -1012,15 +1643,15 @@ function renderTainai(birthYN, birthYZ, birthSy, currentSy, sex, birthTaio, birt
 
       // 顕在波動
       const tdHM = trH.insertCell();
-      const blkStr = markStr(r.blk.n, r.blk.z, r.blkHakai, blkTaio, blkDeltaT);
-      const blkSubStr = markStr(r.blkSub.n, r.blkSub.z, r.blkSubHakai, blkSubTaio, blkSubDeltaT);
+      const blkStr = markStr(r.blk.n, r.blk.z, r.blkHakai, blkTaio, blkDeltaT, blkCover);
+      const blkSubStr = markStr(r.blkSub.n, r.blkSub.z, r.blkSubHakai, blkSubTaio, blkSubDeltaT, blkSubCover);
       // 顕在－潜在 を1セルに表示
       if (auxCyc) { const tdHA = trH.insertCell(); }
       if (isBigX(r)) { trH.style.background = BIGX; trH.title = '主波動の大クロス（表裏とも生年数）'; }
       tdHM.innerHTML =
-        `<span style="color:${r.blkHakai?'var(--hakai)':blkTaio?'var(--taio)':blkDeltaT?'var(--taio)':'inherit'}">${blkStr}</span>` +
+        `<span style="color:${r.blkHakai?'var(--hakai)':blkCover?'#b8860b':blkTaio?'var(--taio)':blkDeltaT?'var(--taio)':'inherit'}">${blkStr}</span>` +
         `<span style="color:var(--muted)"> - </span>` +
-        `<span style="color:${r.blkSubHakai?'var(--hakai)':blkSubTaio?'var(--taio)':blkSubDeltaT?'var(--taio)':'inherit'}">${blkSubStr}</span>`;
+        `<span style="color:${r.blkSubHakai?'var(--hakai)':blkSubCover?'#b8860b':blkSubTaio?'var(--taio)':blkSubDeltaT?'var(--taio)':'inherit'}">${blkSubStr}</span>`;
     }
 
     // 通常行
@@ -1044,8 +1675,9 @@ function renderTainai(birthYN, birthYZ, birthSy, currentSy, sex, birthTaio, birt
     tdY.textContent = '　' + r.calYear + (r.isNow ? '★' : '');
 
     const tdM = tr.insertCell();
-    const mainDelta = !r.mainHakai && !taio && getBirthHakai(r.main.n, r.main.z).has(birthYN);
-    tdM.textContent = markStr(r.main.n, r.main.z, r.mainHakai, taio, mainDelta);
+    const mainCover = !r.mainHakai && birthCover && birthCover.has(r.main.n);
+    const mainDelta = !r.mainHakai && !taio && !mainCover && getBirthHakai(r.main.n, r.main.z).has(birthYN);
+    tdM.textContent = markStr(r.main.n, r.main.z, r.mainHakai, taio, mainDelta, mainCover);
     if (auxCyc) {
       const tdA = tr.insertCell();
       if (r.auxStart) { tdA.textContent = auxLabel(r); tdA.style.cssText = 'font-size:12px;color:#555;white-space:nowrap'; }
@@ -1053,9 +1685,13 @@ function renderTainai(birthYN, birthYZ, birthSy, currentSy, sex, birthTaio, birt
       if (auxFromRow && isBigXAux(auxFromRow)) { tdA.style.background = BIGX; tdA.title = '補助波動の大クロス（表裏とも生年数）'; }
     }
     if (r.mainHakai)     tdM.className = 'tc-hakai';
+    else if (mainCover)  tdM.className = 'tc-cover';
     else if (taio)       tdM.className = 'tc-taio';
     else if (mainDelta)  tdM.className = 'tc-taio';
   });
+
+  // 波動図（試作）を描く
+  renderWaveFig(rows, birthYN, birthSy, birthTaioLocal, birthCover);
 
   // サイドメモ欄を生成（波動テーブルの横）
   const sideMemo = document.getElementById('tainaiSideMemo');
@@ -1157,7 +1793,7 @@ function renderTainai(birthYN, birthYZ, birthSy, currentSy, sex, birthTaio, birt
       const blkSubHasDelta = getBirthHakai(r.blkSub.n, r.blkSub.z).has(birthYN);
       const paraResult    = findPara(birthParaKey, r.blk.z,    r.blk.n,    blkHasDelta);
       const paraSubResult = findPara(birthParaKey, r.blkSub.z, r.blkSub.n, blkSubHasDelta);
-      // 周期ペア（男性側|女性側）での一致を優先。本文は『数霊波動論奥義（上）』〔手順２〕の原文
+      // 周期ペア（男性側|女性側）での一致を優先。本文は『数霊波動論奥義（上）』〔手順２〕の原文（2026-11-12差し替え）
       const pairMap = (typeof HADO_PAIR !== 'undefined') ? HADO_PAIR[birthParaKey] : null;
       const pairKey = (sex === 'M') ? (blkBaseKey + '|' + blkSubBaseKey) : (blkSubBaseKey + '|' + blkBaseKey);
       const pairHit = pairMap ? pairMap[pairKey] : null;
@@ -1552,6 +2188,596 @@ function renderHoi(yN,yZ,mN,mZ){
   document.getElementById('hoiKouza').textContent=HOI_DATA.kouza.map(k=>`〔${k[0]}〕${k[1]}`).join('\n\n')+'\n\n出典：'+Object.entries(HOI_DATA.src).map(([a,b])=>a+'＝'+b).join('／');
 }
 
+// ════════════════════════════════
+// 命数波動・人名数波動・特殊波動（試作）
+// 原典：命数波動＝『数霊運命学入門』本p.126-131（生年波動と共通の見方）・
+//       『数霊占術講義（２）』本p.32-34（流れは性別と地数年生まれかで決まる）
+//       人名数波動＝『数霊占術講義（３）』本p.52-58（主周期・補助周期の表、
+//       男女とも順流、基数の支は生年の十二支、同数並列・合局構成の特例）
+// ════════════════════════════════
+// 人名数波動の補助周期（『数霊占術講義（３）』本p.53。⑦は4年）
+const JINMEI_AUX = {1:10, 2:2, 3:6, 4:8, 5:10, 6:3, 7:4, 8:4, 9:3};
+const KYOKU_PAIR = {'1,6':'水局','6,1':'水局','2,7':'火局','7,2':'火局','3,8':'木局','8,3':'木局','4,9':'金局','9,4':'金局'};
+const KYOKU_BASE = {'1,6':1,'6,1':1,'2,7':2,'7,2':2,'3,8':3,'8,3':3,'4,9':4,'9,4':4};
+
+// 汎用波動：基数(baseN)・基数の支(baseZ)・起点年(origin)・主周期(cycle)・表の向き(mainDir)で期間列を作る
+function calcWavePeriods(baseN, baseZ, origin, cycle, mainDir, hakaiSet, years) {
+  const periods = [];
+  let blk = { n: baseN, z: baseZ }, blkSub = { n: baseN, z: baseZ };
+  const nP = Math.ceil(years / cycle);
+  for (let k = 0; k < nP; k++) {
+    if (k > 0) { blk = tainaiStep(blk, mainDir); blkSub = tainaiStep(blkSub, -mainDir); }
+    periods.push({
+      start: origin + k * cycle, end: origin + (k + 1) * cycle - 1,
+      blk: { ...blk }, blkSub: { ...blkSub },
+      blkHakai: hakaiSet.has(blk.n), blkSubHakai: hakaiSet.has(blkSub.n)
+    });
+  }
+  return periods;
+}
+
+function waveMark(n, z, hakai) { return (hakai ? '✕' : '') + (NUMS[n] || n) + z; }
+
+function waveRelation(a, b) {
+  const rel = [];
+  if (a.n === b.n && a.z === b.z) rel.push('表裏同値（クロス）');
+  else {
+    const dz = ((ZOD.indexOf(a.z) - ZOD.indexOf(b.z)) % 12 + 12) % 12;
+    if (dz === 6) rel.push('波動同士冲');
+    const pair = Math.min(a.n, b.n) + ',' + Math.max(a.n, b.n);
+    if (KYOKU_PAIR[pair]) rel.push('波動同士' + KYOKU_PAIR[pair]);
+  }
+  return rel.join('・');
+}
+
+// 期間表を描く。currentSy を含む期間に ★ と背景色
+function renderWavePeriods(tbl, periods, currentSy, mainLabel) {
+  tbl.innerHTML = '';
+  tbl.className = 'tc-table';
+  const thead = tbl.createTHead();
+  const hrow = thead.insertRow();
+  ['期間', mainLabel, '関係'].forEach(t => {
+    const th = document.createElement('th'); th.textContent = t; hrow.appendChild(th);
+  });
+  const tbody = tbl.createTBody();
+  periods.forEach(p => {
+    const tr = tbody.insertRow();
+    const isNow = currentSy >= p.start && currentSy <= p.end;
+    if (isNow) tr.style.background = '#fff6da';
+    const tdP = tr.insertCell();
+    tdP.textContent = (isNow ? '★' : '') + p.start + '〜' + p.end;
+    const tdW = tr.insertCell();
+    tdW.textContent = waveMark(p.blk.n, p.blk.z, p.blkHakai) + ' - ' + waveMark(p.blkSub.n, p.blkSub.z, p.blkSubHakai);
+    const tdR = tr.insertCell();
+    tdR.textContent = waveRelation(p.blk, p.blkSub);
+  });
+}
+
+// 年ごとの表（生年波動 #tainaiTable と同じ形式）で波動を計算する。
+// 毎年波動は「その年の数理そのもの」なので、生年の数理（生年数・生年支）を起点に
+// 表は毎年+1・裏は毎年-1で進み、三波動で共通になる。
+// 独自になるのは周期波動と補助波動だけで、基数・支・主周期・補助周期・向きを
+// パラメータで受ける。破壊数✕は年盤の破壊数（hakaiSet）で付ける
+// （生年波動の月盤由来の▲・対応破壊等の仕組みは持ち込まない）。
+function calcYearlyWave(baseN, baseZ, birthYN, birthYZ, originSy, cycle, auxCycle, mainDir, hakaiSet, rangeYears, currentSy) {
+  const subDir = -mainDir;
+  let main = { n: birthYN, z: birthYZ };   // 毎年波動（表）＝その年の数理
+  let sub  = { n: birthYN, z: birthYZ };   // 毎年波動（裏）
+  let blk = { n: baseN, z: baseZ }, blkSub = { n: baseN, z: baseZ }; // 周期波動
+  let aux = { n: baseN, z: baseZ }, auxSub = { n: baseN, z: baseZ }; // 補助波動
+  const rows = [];
+  for (let i = 0; i < rangeYears; i++) {
+    const calYear = originSy + i;
+    if (i > 0) main = tainaiStep(main, +1);
+    if (i > 0) sub  = tainaiStep(sub,  -1);
+    const blkStart = (i % cycle === 0);
+    if (i > 0 && blkStart) { blk = tainaiStep(blk, mainDir); blkSub = tainaiStep(blkSub, subDir); }
+    const auxStart = auxCycle > 0 && (i % auxCycle === 0);
+    if (i > 0 && auxStart) { aux = tainaiStep(aux, mainDir); auxSub = tainaiStep(auxSub, subDir); }
+    rows.push({
+      calYear, blkStart, auxStart,
+      main: { ...main }, sub: { ...sub },
+      blk: { ...blk }, blkSub: { ...blkSub },
+      aux: { ...aux }, auxSub: { ...auxSub },
+      mainHakai: hakaiSet.has(main.n),
+      blkHakai: hakaiSet.has(blk.n), blkSubHakai: hakaiSet.has(blkSub.n),
+      auxHakai: hakaiSet.has(aux.n), auxSubHakai: hakaiSet.has(auxSub.n),
+      isNow: calYear === currentSy
+    });
+  }
+  return rows;
+}
+
+// calcYearlyWave の行を #tainaiTable と同じ見た目（年度／表の波動－裏の波動／補助波動）で描く
+// baseN・originSy を渡すと、生年波動と同じ規則・色で大クロス（周期波動の表裏がそろって
+// 基数に戻るところ。起点年の最初の周期は除く）をピンクで示す
+function renderYearlyWave(tbl, rows, mainLabel, auxCycle, baseN, originSy) {
+  tbl.innerHTML = '';
+  tbl.className = 'tc-table';
+  const ZCHU = {子:'午',丑:'未',寅:'申',卯:'酉',辰:'戌',巳:'亥',午:'子',未:'丑',申:'寅',酉:'卯',戌:'辰',亥:'巳'};
+  const BIGX = '#fde4ec';
+  const isBigX = (r) => baseN != null && r.calYear !== originSy && r.blk.n === baseN && r.blkSub.n === baseN;
+  const isBigXAuxRow = (r) => baseN != null && r != null && r.calYear !== originSy && r.aux.n === baseN && r.auxSub.n === baseN;
+  const thead = tbl.createTHead();
+  const hrow = thead.insertRow();
+  (auxCycle ? ['年度', mainLabel, `補助波動（${auxCycle}年）`] : ['年度', mainLabel]).forEach(t => {
+    const th = document.createElement('th'); th.textContent = t; hrow.appendChild(th);
+  });
+  const tbody = tbl.createTBody();
+  let auxBlkRow = null; // 現在の補助波動ブロックの先頭行（大クロス判定用）
+  rows.forEach(r => {
+    if (r.auxStart) auxBlkRow = r;
+    // ブロック先頭：区切りヘッダー行（周期波動の表－裏）
+    if (r.blkStart) {
+      const trH = tbody.insertRow();
+      trH.className = 'tc-blk-head';
+      const tdHY = trH.insertCell();
+      tdHY.textContent = r.calYear + '〜';
+      const tdHM = trH.insertCell();
+      tdHM.innerHTML =
+        `<span style="color:${r.blkHakai ? 'var(--hakai)' : 'inherit'}">${waveMark(r.blk.n, r.blk.z, r.blkHakai)}</span>` +
+        `<span style="color:var(--muted)"> - </span>` +
+        `<span style="color:${r.blkSubHakai ? 'var(--hakai)' : 'inherit'}">${waveMark(r.blkSub.n, r.blkSub.z, r.blkSubHakai)}</span>`;
+      if (auxCycle) trH.insertCell();
+      if (isBigX(r)) { trH.style.background = BIGX; trH.title = '主波動の大クロス（表裏とも基数）'; }
+    }
+    // 通常行：年度と毎年波動（表）
+    const tr = tbody.insertRow();
+    if (r.isNow) tr.className = 'tc-now';
+    if (r.blkStart) tr.style.borderTop = '2px solid var(--blue)';
+    const tdY = tr.insertCell();
+    tdY.textContent = '　' + r.calYear + (r.isNow ? '★' : '');
+    const tdM = tr.insertCell();
+    tdM.textContent = r.main ? waveMark(r.main.n, r.main.z, r.mainHakai) : '';
+    if (r.mainHakai) tdM.className = 'tc-hakai';
+    if (auxCycle) {
+      const tdA = tr.insertCell();
+      if (r.auxStart) {
+        tdA.textContent = waveMark(r.aux.n, r.aux.z, r.auxHakai) + ' - ' + waveMark(r.auxSub.n, r.auxSub.z, r.auxSubHakai)
+          + (ZCHU[r.aux.z] === r.auxSub.z ? '（冲）' : '');
+        tdA.style.cssText = 'font-size:12px;color:#555;white-space:nowrap';
+      }
+      if (isBigXAuxRow(auxBlkRow)) { tdA.style.background = BIGX; tdA.title = '補助波動の大クロス（表裏とも基数）'; }
+    }
+  });
+}
+
+// 補助波動は一行テキストで出す（現在の期間を中心に前・現在・次の3期間）
+function auxSummary(baseN, baseZ, origin, auxCycle, mainDir, hakaiSet, currentSy) {
+  if (!auxCycle) return '補助波動：なし';
+  const periods = calcWavePeriods(baseN, baseZ, origin, auxCycle, mainDir, hakaiSet, 90);
+  const idx = periods.findIndex(p => currentSy >= p.start && currentSy <= p.end);
+  const show = idx < 0 ? periods.slice(0, 3) : periods.slice(Math.max(0, idx - 1), idx + 2);
+  const fmt = p => `${p.start}〜 ${waveMark(p.blk.n, p.blk.z, p.blkHakai)} - ${waveMark(p.blkSub.n, p.blkSub.z, p.blkSubHakai)}`;
+  return `補助波動（${auxCycle}年周期）：` + show.map(fmt).join('　／　');
+}
+
+function renderSanpa(ymBirth, base, sex, currentSy) {
+  const band = document.getElementById('sanpaBand');
+  if (!band) return;
+  band.style.display = 'block';
+  const origin = ymBirth.sy, baseZ = ymBirth.yZ;
+  const hakaiSet = getBirthHakai(ymBirth.yN, ymBirth.yZ);
+  const hakaiStr = Array.from(hakaiSet).sort((a, b) => a - b).map(v => NUMS[v]).join('・') || 'なし';
+  const RANGE = 90;
+
+  // ── 命数波動 ──
+  const life = base.life;
+  const mCycle = TAINAI_CYCLE[life] || 3;
+  const mAux = TAINAI_AUX[life] || 0;
+  const mDir = tainaiMainDir(ymBirth.yN, ymBirth.yZ, sex);
+  document.getElementById('meisuuDesc').innerHTML =
+    `基数：命数 <b>${NUMS[life]}</b>（支は生年の${baseZ}から）　主周期：<b>${mCycle}年</b>　補助周期：${mAux ? mAux + '年' : 'なし'}　` +
+    `表の流れ：${mDir > 0 ? '順流' : '逆流'}（性別と生年の地数で決定＝生年波動と共通）　破壊数（年盤）✕：${hakaiStr}`;
+  // 命数波動は生年波動と同じ年ごとの表で表示（毎年波動は生年の数理で共通、
+  // 周期波動・補助波動だけが命数の基数・周期で進む）。補助波動は年表の列に入るため
+  // 一行テキスト（auxSummary）は出さない（二重表示の回避）。
+  renderYearlyWave(document.getElementById('meisuuTable'),
+    calcYearlyWave(life, baseZ, ymBirth.yN, ymBirth.yZ, origin, mCycle, mAux, mDir, hakaiSet, RANGE, currentSy),
+    mDir > 0 ? '表の波動（順流）－裏の波動（逆流）' : '表の波動（逆流）－裏の波動（順流）', mAux, life, origin);
+  document.getElementById('meisuuAux').textContent = '';
+
+  // ── 人名数波動 ──
+  const surname = document.getElementById('surname')?.value || '';
+  const given = document.getElementById('givenName')?.value || '';
+  const jDesc = document.getElementById('jinmeiDesc');
+  const jTbl = document.getElementById('jinmeiTable');
+  const jAuxEl = document.getElementById('jinmeiAux');
+  if (cleanName(surname) && cleanName(given)) {
+    const s = calcPart(surname), g = calcPart(given);
+    const seiN = r9n(s.reducedTotal), meN = r9n(g.reducedTotal);
+    const jin = r9n(s.total + g.total);
+    let wBase = jin, wCycleBase = jin, note = '';
+    const pairKey = seiN + ',' + meN;
+    if (seiN === meN) {
+      wBase = r9n(seiN * 2); wCycleBase = seiN;
+      note = `　※姓数・名数が同数（${NUMS[seiN]}）のため特殊波動：波動数は${NUMS[wBase]}から始まり、周期は同数${NUMS[seiN]}の${TAINAI_CYCLE[seiN]}年（『数霊占術講義（３）』本p.54-55）`;
+    } else if (KYOKU_PAIR[pairKey]) {
+      wBase = KYOKU_BASE[pairKey]; wCycleBase = seiN;
+      note = `　※姓数・名数が${KYOKU_PAIR[pairKey]}の合局構成のため、波動数は${NUMS[wBase]}から始まり、周期は姓数${NUMS[seiN]}の${TAINAI_CYCLE[seiN]}年（『数霊占術講義（３）』本p.58-59）`;
+    }
+    const jCycle = TAINAI_CYCLE[wCycleBase] || 3;
+    const jAux = JINMEI_AUX[wBase] || 0;
+    const missing = (s.missing || []).concat(g.missing || []);
+    jDesc.innerHTML =
+      `基数：人名数 <b>${NUMS[jin]}</b>（姓数 ${NUMS[seiN]}・名数 ${NUMS[meN]}、支は生年の${baseZ}から）　主周期：<b>${jCycle}年</b>　補助周期：${jAux ? jAux + '年' : 'なし'}　` +
+      `表の流れ：順流（男女とも順流）　破壊数（年盤）✕：${hakaiStr}` + note +
+      (missing.length ? `　※画数が不明な文字：${missing.join('・')}` : '');
+    // 人名数波動も生年波動と同じ年ごとの表で表示（毎年波動は生年の数理で共通、
+    // 周期波動・補助波動だけが人名数の基数・周期で進む。流れは男女とも順流＝+1）。
+    // 補助波動は年表の列に入るため一行テキスト（auxSummary）は出さない。
+    renderYearlyWave(jTbl,
+      calcYearlyWave(wBase, baseZ, ymBirth.yN, ymBirth.yZ, origin, jCycle, jAux, +1, hakaiSet, RANGE, currentSy),
+      '表の波動（順流）－裏の波動（逆流）', jAux, wBase, origin);
+    jAuxEl.textContent = '';
+  } else {
+    jDesc.textContent = '姓名を入力すると人名数波動を表示します。';
+    jTbl.innerHTML = ''; jAuxEl.textContent = '';
+  }
+
+  // ── 特殊波動（初期値の投入とボタン） ──
+  const spN = document.getElementById('spBaseN'), spZ = document.getElementById('spBaseZ');
+  if (spN && !spN.options.length) {
+    for (let i = 1; i <= 9; i++) { const o = document.createElement('option'); o.value = i; o.textContent = NUMS[i]; spN.appendChild(o); }
+    ZOD.forEach(z => { const o = document.createElement('option'); o.value = z; o.textContent = z; spZ.appendChild(o); });
+  }
+  if (spN) {
+    spN.value = String(life); spZ.value = baseZ;
+    document.getElementById('spCycle').value = mCycle;
+    document.getElementById('spOrigin').value = origin;
+    document.getElementById('spDir').value = String(mDir);
+  }
+  const drawTokushu = () => {
+    const bN = Number(document.getElementById('spBaseN').value) || 1;
+    const bZ = document.getElementById('spBaseZ').value || '子';
+    const cy = Math.max(1, Number(document.getElementById('spCycle').value) || 1);
+    const og = Number(document.getElementById('spOrigin').value) || origin;
+    const dr = Number(document.getElementById('spDir').value) || 1;
+    document.getElementById('tokushuDesc').innerHTML =
+      `基数：<b>${NUMS[bN]}${bZ}</b>　周期：<b>${cy}年</b>　起点年：${og}年　表の流れ：${dr > 0 ? '順流' : '逆流'}　破壊数（年盤）✕：${hakaiStr}`;
+    renderWavePeriods(document.getElementById('tokushuTable'),
+      calcWavePeriods(bN, bZ, og, cy, dr, hakaiSet, RANGE),
+      currentSy, dr > 0 ? '表の波動（順流）－裏の波動（逆流）' : '表の波動（逆流）－裏の波動（順流）');
+  };
+  drawTokushu();
+  if (!window._spBound) {
+    window._spBound = true;
+    document.getElementById('spBtn').addEventListener('click', drawTokushu);
+  }
+}
+
+// ════════════════════════════════
+// テスト版3機能（2026-11-28追加）
+// 1. ブログ用クイック表示／2. 相性表示
+// 計算は既存の calcYM・chooseDay・numsArr・meta・drawBoard・calcPart・
+// getBirthHakai・tainaiMainDir・calcWavePeriods・renderWavePeriods・auxSummary を再利用する
+// ════════════════════════════════
+
+// 今年の立春基準年（メイン画面の render() と同じ求め方）
+function currentSetsuYear() {
+  const t = new Date();
+  const ym = calcYM(t.getFullYear(), t.getMonth() + 1, t.getDate(), '', 0, 0);
+  return ym ? ym.sy : t.getFullYear();
+}
+
+// 日付から盤・表面数理・命数・潜在命数を既存関数で組み立てる（render() の組み立てと同じ）
+function buildBase(y, m, d) {
+  const ym = calcYM(y, m, d, '', 0, 0);
+  if (!ym) return null;
+  const day = chooseDay(y, m, d).chosen;
+  const base = { yN: ym.yN, yZ: ym.yZ, mN: ym.mN, mZ: ym.mZ, dN: day.n, dZ: day.z, sy: ym.sy,
+    surface: [ym.yN, r9n(m), r9n(d)] };
+  base.life = r9n(base.surface[0] + base.surface[1] + base.surface[2]);
+  base.chok = [base.yN, base.mN, base.dN];
+  base.latent = r9n(base.chok[0] + base.chok[1] + base.chok[2]);
+  base.boards = [{ n: base.yN, z: base.yZ }, { n: base.mN, z: base.mZ }, { n: base.dN, z: base.dZ }];
+  base.boards.forEach(b => { b.nums = numsArr(b.n); b.meta = meta(b.nums, b.z); b.triangles = new Set(); });
+  return base;
+}
+
+// 主結果の盤と同じ三角形マークを付ける（render() の組み立てと同じ：
+// 年盤の破壊の場は月盤に、月盤の破壊の場は年盤に三角形が付く。日盤には付かない）
+function applyBoardTriangles(base) {
+  const year = base.boards[0], month = base.boards[1];
+  const yearFields = new Set(), monthFields = new Set();
+  if (year.meta.opp5Pos != null) yearFields.add(year.meta.opp5Pos);
+  if (year.meta.oppZPos != null) yearFields.add(year.meta.oppZPos);
+  if (month.meta.opp5Pos != null) monthFields.add(month.meta.opp5Pos);
+  if (month.meta.oppZPos != null) monthFields.add(month.meta.oppZPos);
+  yearFields.forEach(f => month.triangles.add(f));
+  monthFields.forEach(f => year.triangles.add(f));
+}
+
+// 3盤を描く（要素IDは prefix+'Year'/'Month'/'Day'、ラベルは prefix+'YearLabel' 等）
+function drawBaseBoards(prefix, base) {
+  drawBoard(prefix + 'Year', base.boards[0]);
+  drawBoard(prefix + 'Month', base.boards[1]);
+  drawBoard(prefix + 'Day', base.boards[2]);
+  const setL = (id, b, lbl) => { const el = document.getElementById(id); if (el) el.textContent = b.n + b.z + '　' + lbl; };
+  setL(prefix + 'YearLabel', base.boards[0], '年');
+  setL(prefix + 'MonthLabel', base.boards[1], '月');
+  setL(prefix + 'DayLabel', base.boards[2], '日');
+}
+
+function hakaiStrOf(hakaiSet) {
+  return Array.from(hakaiSet).sort((a, b) => a - b).map(v => NUMS[v]).join('・') || 'なし';
+}
+
+function waveDirLabel(dir) {
+  return dir > 0 ? '表の波動（順流）－裏の波動（逆流）' : '表の波動（逆流）－裏の波動（順流）';
+}
+
+// 人名数波動のパラメータ（試作 renderSanpa と同じ規則：同数並列・合局構成の特例を含む）
+function jinmeiParams(surname, given) {
+  if (!cleanName(surname) || !cleanName(given)) return null;
+  const s = calcPart(surname), g = calcPart(given);
+  const seiN = r9n(s.reducedTotal), meN = r9n(g.reducedTotal);
+  const jin = r9n(s.total + g.total);
+  let wBase = jin, wCycleBase = jin, note = '';
+  const pairKey = seiN + ',' + meN;
+  if (seiN === meN) {
+    wBase = r9n(seiN * 2); wCycleBase = seiN;
+    note = `姓数・名数が同数（${NUMS[seiN]}）のため特殊波動：波動数は${NUMS[wBase]}から始まり、周期は同数${NUMS[seiN]}の${TAINAI_CYCLE[seiN]}年`;
+  } else if (KYOKU_PAIR[pairKey]) {
+    wBase = KYOKU_BASE[pairKey]; wCycleBase = seiN;
+    note = `姓数・名数が${KYOKU_PAIR[pairKey]}の合局構成のため、波動数は${NUMS[wBase]}から始まり、周期は姓数${NUMS[seiN]}の${TAINAI_CYCLE[seiN]}年`;
+  }
+  return { jin, seiN, meN, wBase, cycle: TAINAI_CYCLE[wCycleBase] || 3, aux: JINMEI_AUX[wBase] || 0,
+    note, missing: (s.missing || []).concat(g.missing || []) };
+}
+
+// 現在の期間を中心に、前・現在・次の3期間だけを抜き出す
+function wave3Periods(baseN, baseZ, origin, cycle, dir, hakaiSet, currentSy) {
+  const years = Math.max((currentSy - origin) + cycle * 3, cycle * 3);
+  const periods = calcWavePeriods(baseN, baseZ, origin, cycle, dir, hakaiSet, years);
+  const idx = periods.findIndex(p => currentSy >= p.start && currentSy <= p.end);
+  if (idx < 0) return periods.slice(0, 3);
+  return periods.slice(Math.max(0, idx - 1), idx + 2);
+}
+
+// ── 2. 相性表示 ──
+function renderCompat() {
+  const alertEl = document.getElementById('cAlert');
+  const read = bdId => {
+    const v = document.getElementById(bdId).value;
+    if (!v) return null;
+    const [y, m, d] = v.split('-').map(Number);
+    const base = buildBase(y, m, d);
+    return base ? { y, m, d, base } : null;
+  };
+  const A = read('caBd'), B = read('cbBd');
+  if (!A || !B) { alertEl.textContent = '二人の生年月日を入れてください（1907年〜2060年）。'; return; }
+  alertEl.textContent = '';
+  document.getElementById('cResult').style.display = 'block';
+  const fill = (prefix, person, surname, given, sex) => {
+    const nm = (cleanName(surname) + cleanName(given)) || '（名前未入力）';
+    document.getElementById(prefix + 'Name').textContent =
+      `${nm} さん（${person.y}年${person.m}月${person.d}日生まれ・${sex === 'M' ? '男性' : '女性'}）`;
+    drawBaseBoards(prefix, person.base);
+    const jp = jinmeiParams(surname, given);
+    const b = person.base;
+    const hakaiSet = new Set([...getBirthHakai(b.yN, b.yZ), ...getBirthHakai(b.mN, b.mZ)]);
+    const mk = v => hakaiSet.has(v) ? '✕' + NUMS[v] : NUMS[v];
+    document.getElementById(prefix + 'Info').innerHTML =
+      `名前：${nm}（人名数：${jp ? mk(jp.jin) : '―'}）　／　表面数理：${b.surface.map(mk).join(' ')}　／　命数：<b>${mk(b.life)}</b>　／　破壊数（年盤・月盤）：${hakaiStrOf(hakaiSet)}`;
+  };
+  fill('ca', A, document.getElementById('caSurname').value, document.getElementById('caGiven').value,
+    document.querySelector('input[name=caSex]:checked')?.value || 'M');
+  fill('cb', B, document.getElementById('cbSurname').value, document.getElementById('cbGiven').value,
+    document.querySelector('input[name=cbSex]:checked')?.value || 'M');
+  // すっきり表示の内容も更新（二人分を上下に並べる）
+  try {
+    const cEl = document.getElementById('cClean');
+    if (cEl) {
+      const block = (person, sn, gn) =>
+        `<div style="margin-bottom:28px">${cleanPanelHTML(sn, gn, `${person.y}.${String(person.m).padStart(2, '0')}.${String(person.d).padStart(2, '0')}`, person.base, sectionHakaiSet(person.base), new Set(), new Set())}</div>`;
+      cEl.innerHTML =
+        block(A, document.getElementById('caSurname').value, document.getElementById('caGiven').value) +
+        block(B, document.getElementById('cbSurname').value, document.getElementById('cbGiven').value);
+    }
+    autoClean('cClean');
+  } catch (e) { console.error(e); }
+}
+
+// ── 3. 波動の並列表示 ──
+// 生年波動（出生起点）を幹として、改名（結婚などのイベント）の日から分岐する
+// 2つの波動――イベント日の年波動と、改名後の名前（屋号）の人名数波動――だけを、
+// 年ごとの表（年表）で並べる（命数波動と出生時の人名数波動は三波動の節で見る）。
+// 年の軸は3表共通（出生の起点年から90年・1年1行）で、同じ年が同じ行に来る。
+// 毎年波動（C波動）は出生の数理を起点に進む暦の数理で、幹では全行に出る。
+// 周期波動・補助波動は各表の起点年（幹＝生まれた年、分岐＝イベントの年）から始まり、
+// 分岐側ではイベント前の年の行そのものを置かず、表はイベント年から始める。
+// その代わり、イベント年の行が幹の同じ年の行と横にそろうよう、表の直上に
+// 「飛ばした年数 × 幹のデータ行の実高さ」のスペーサーを入れる（adjustParallelSpacers）。
+// 各波動のパラメータ（基数・支・主周期・補助周期・向き・破壊数✕・大クロス）は従来の
+// 決定どおり：幹は三波動の節の生年波動と同一、分岐はイベント日を起点日として
+// buildBase し、基数の支はその年盤の十二支を使う。
+// 人名数波動の基数・周期は改名後の名前の jinmeiParams（同数並列・合局特例を含む）。
+
+// calcYearlyWave の「起点ずらし」版：年の軸は axisSy から rangeYears 年で固定し、
+// 周期波動・補助波動は startSy（その列の起点年）から始まる。startSy より前の年は
+// 周期・補助が null（空欄）になる。毎年波動は軸の起点（生年の数理）から全行に出るが、
+// blankBeforeStart=true のときは startSy より前の年の毎年波動も null（空欄）になる。
+function calcYearlyWaveFrom(baseN, baseZ, axisYN, axisYZ, axisSy, startSy, cycle, auxCycle, mainDir, hakaiSet, rangeYears, currentSy, blankBeforeStart) {
+  const subDir = -mainDir;
+  const start = Math.max(startSy, axisSy);
+  let main = { n: axisYN, z: axisYZ };   // 毎年波動（表）＝その年の数理
+  let sub  = { n: axisYN, z: axisYZ };   // 毎年波動（裏）
+  let blk = { n: baseN, z: baseZ }, blkSub = { n: baseN, z: baseZ }; // 周期波動
+  let aux = { n: baseN, z: baseZ }, auxSub = { n: baseN, z: baseZ }; // 補助波動
+  const rows = [];
+  for (let i = 0; i < rangeYears; i++) {
+    const calYear = axisSy + i;
+    if (i > 0) main = tainaiStep(main, +1);
+    if (i > 0) sub  = tainaiStep(sub,  -1);
+    const j = calYear - start; // 起点年からの経過年（負なら未発動）
+    const active = j >= 0;
+    const blkStart = active && (j % cycle === 0);
+    if (active && j > 0 && blkStart) { blk = tainaiStep(blk, mainDir); blkSub = tainaiStep(blkSub, subDir); }
+    const auxStart = active && auxCycle > 0 && (j % auxCycle === 0);
+    if (active && j > 0 && auxStart) { aux = tainaiStep(aux, mainDir); auxSub = tainaiStep(auxSub, subDir); }
+    rows.push({
+      calYear, blkStart, auxStart,
+      main: (active || !blankBeforeStart) ? { ...main } : null, sub: (active || !blankBeforeStart) ? { ...sub } : null,
+      blk: active ? { ...blk } : null, blkSub: active ? { ...blkSub } : null,
+      aux: active ? { ...aux } : null, auxSub: active ? { ...auxSub } : null,
+      mainHakai: (active || !blankBeforeStart) && hakaiSet.has(main.n),
+      blkHakai: active && hakaiSet.has(blk.n), blkSubHakai: active && hakaiSet.has(blkSub.n),
+      auxHakai: active && hakaiSet.has(aux.n), auxSubHakai: active && hakaiSet.has(auxSub.n),
+      isNow: calYear === currentSy
+    });
+  }
+  return rows;
+}
+
+// 年波動（生年波動形式）の年表を1つ描く。base＝その波動の起点（基数の年数・支・起点年）、
+// axis＝年の軸の起点（出生の buildBase）。破壊数✕は base の年盤の破壊数で付ける。
+function fillParallelSeinenWave(descId, tblId, base, axis, sex, csy, blankBeforeStart) {
+  const hakaiSet = getBirthHakai(base.yN, base.yZ);
+  const RANGE = 90;
+  const sDir = tainaiMainDir(base.yN, base.yZ, sex), sCycle = TAINAI_CYCLE[base.yN] || 3, sAux = TAINAI_AUX[base.yN] || 0;
+  document.getElementById(descId).textContent =
+    `基数：生年数 ${NUMS[base.yN]}${base.yZ}　主周期：${sCycle}年　補助周期：${sAux ? sAux + '年' : 'なし'}　表の流れ：${sDir > 0 ? '順流' : '逆流'}　破壊数（年盤）✕：${hakaiStrOf(hakaiSet)}`;
+  let rows = calcYearlyWaveFrom(base.yN, base.yZ, axis.yN, axis.yZ, axis.sy, base.sy, sCycle, sAux, sDir, hakaiSet, RANGE, csy, blankBeforeStart);
+  if (blankBeforeStart) rows = rows.filter(r => r.calYear >= Math.max(base.sy, axis.sy)); // 分岐側：起点年より前の行は置かない
+  renderYearlyWave(document.getElementById(tblId), rows,
+    waveDirLabel(sDir), sAux, base.yN, base.sy);
+}
+
+// 人名数波動の年表を1つ描く。基数・周期は jinmeiParams（同数並列・合局特例を含む）、
+// 基数の支は base（起点日）の年盤の十二支。破壊数✕は base の年盤の破壊数で付ける。
+function fillParallelJinmeiWave(descId, tblId, base, axis, surname, given, csy, blankBeforeStart) {
+  const hakaiSet = getBirthHakai(base.yN, base.yZ);
+  const RANGE = 90;
+  const jp = jinmeiParams(surname, given);
+  const jDesc = document.getElementById(descId), jTbl = document.getElementById(tblId);
+  if (jp) {
+    jDesc.textContent =
+      `基数：人名数 ${NUMS[jp.jin]}（姓数 ${NUMS[jp.seiN]}・名数 ${NUMS[jp.meN]}、支は起点の年の${base.yZ}から）　主周期：${jp.cycle}年　補助周期：${jp.aux ? jp.aux + '年' : 'なし'}　表の流れ：順流（男女とも順流）` +
+      (jp.note ? '　※' + jp.note : '') + (jp.missing.length ? `　※画数が不明な文字：${jp.missing.join('・')}` : '');
+    let jRows = calcYearlyWaveFrom(jp.wBase, base.yZ, axis.yN, axis.yZ, axis.sy, base.sy, jp.cycle, jp.aux, +1, hakaiSet, RANGE, csy, blankBeforeStart);
+    if (blankBeforeStart) jRows = jRows.filter(r => r.calYear >= Math.max(base.sy, axis.sy)); // 分岐側：起点年より前の行は置かない
+    renderYearlyWave(jTbl, jRows,
+      waveDirLabel(+1), jp.aux, jp.wBase, base.sy);
+  } else {
+    jDesc.textContent = '姓名を入力すると人名数波動を表示します。';
+    jTbl.innerHTML = '';
+  }
+}
+
+function renderParallel() {
+  const alertEl = document.getElementById('pAlert');
+  // 出生側：主入力（姓名・生年月日・性別）
+  const bdVal = document.getElementById('bd').value;
+  if (!bdVal) { alertEl.textContent = '主入力の生年月日を入れてください。'; return; }
+  const [by, bm, bd] = bdVal.split('-').map(Number);
+  const bBase = buildBase(by, bm, bd);
+  if (!bBase) { alertEl.textContent = '主入力の生年月日は1907年〜2060年の範囲で入力してください。'; return; }
+  const sex = document.querySelector('input[name=sex]:checked')?.value || 'M';
+  const bSurname = document.getElementById('surname')?.value || '';
+  const bGiven = document.getElementById('givenName')?.value || '';
+  // 改名側：この節の入力（改名後の姓名・改名日）
+  const pVal = document.getElementById('pDate').value;
+  if (!pVal) { alertEl.textContent = '改名日を入れてください。'; return; }
+  const [ry, rm, rd] = pVal.split('-').map(Number);
+  const rBase = buildBase(ry, rm, rd);
+  if (!rBase) { alertEl.textContent = '改名日は1907年〜2060年の範囲で入力してください。'; return; }
+  const rSurname = document.getElementById('pSurname').value;
+  const rGiven = document.getElementById('pGiven').value;
+  if (!cleanName(rSurname) || !cleanName(rGiven)) { alertEl.textContent = '改名後の姓名（姓と名）を入力してください。'; return; }
+  alertEl.textContent = '';
+  const csy = currentSetsuYear();
+  document.getElementById('pResult').style.display = 'block';
+  const bName = (cleanName(bSurname) + ' ' + cleanName(bGiven)).trim();
+  const rName = `${cleanName(rSurname)} ${cleanName(rGiven)}`;
+  document.getElementById('pTrunkHead').textContent =
+    `生年波動（出生から${bName ? '・' + bName : ''}）`;
+  document.getElementById('pEventHead').textContent =
+    `改名（イベント）時の年波動（${rName}・${ry}年〜）`;
+  document.getElementById('pJinmeiHead').textContent =
+    `改称時の人名数波動（${rName}・${ry}年〜）`;
+  // 幹＝生年波動（出生起点）
+  fillParallelSeinenWave('pSeinenDesc', 'pSeinenTable', bBase, bBase, sex, csy, false);
+  // 分岐1＝イベント日の年波動（イベント日起点）
+  fillParallelSeinenWave('pEventDesc', 'pEventTable', rBase, bBase, sex, csy, true);
+  // 分岐2＝改称時の人名数波動（イベント日起点・改名後の名前）
+  fillParallelJinmeiWave('pJinmeiDesc', 'pJinmeiTable', rBase, bBase, rSurname, rGiven, csy, true);
+  // 改名日の数理盤（この節の「数理盤を表示」で開く盤）を、改名後の名前で作る
+  drawBaseBoards('p', rBase);
+  document.getElementById('pBoardHead').textContent =
+    `改名日の数理盤（${rName}・${ry}年${rm}月${rd}日）`;
+  document.getElementById('pBoardInfo').innerHTML =
+    `表面数理：${rBase.surface.map(v => NUMS[v]).join(' ')} → 命数 <b>${NUMS[rBase.life]}</b>　／　直霊の並び：${rBase.chok.map(v => NUMS[v]).join(' ')} → 潜在命数 <b>${NUMS[rBase.latent]}</b>　／　破壊数（年盤）✕：${hakaiStrOf(getBirthHakai(rBase.yN, rBase.yZ))}`;
+  // 出生の数理盤（この節の「出生の数理盤を表示」で開く盤）を、主入力の生年月日・出生の姓名で作る
+  // 主結果の盤と完全一致させるため、三角形マークも主結果と同じ付け方にする
+  applyBoardTriangles(bBase);
+  drawBaseBoards('pBirth', bBase);
+  document.getElementById('pBirthBoardHead').textContent =
+    `出生の数理盤（${bName ? bName + '・' : ''}${by}年${bm}月${bd}日生まれ）`;
+  document.getElementById('pBirthBoardInfo').innerHTML =
+    `表面数理：${bBase.surface.map(v => NUMS[v]).join(' ')} → 命数 <b>${NUMS[bBase.life]}</b>　／　直霊の並び：${bBase.chok.map(v => NUMS[v]).join(' ')} → 潜在命数 <b>${NUMS[bBase.latent]}</b>　／　破壊数（年盤）✕：${hakaiStrOf(getBirthHakai(bBase.yN, bBase.yZ))}`;
+  // 分岐側のスペーサー：飛ばした年数を記録し、幹の行高に合わせて位置をそろえる
+  const skipped = Math.max(0, rBase.sy - bBase.sy);
+  ['pEventSpacer', 'pJinmeiSpacer'].forEach(id => {
+    const sp = document.getElementById(id);
+    if (sp) sp.dataset.skipYears = String(skipped);
+  });
+  adjustParallelSpacers();
+  // すっきり表示の内容も更新（出生と改名後を上下に並べる）
+  try {
+    const pEl = document.getElementById('pClean');
+    if (pEl) {
+      const head = (t) => `<div style="font-size:15px;font-weight:700;margin:0 0 6px">${t}</div>`;
+      const block = (sn, gn, bdVal, bs) =>
+        cleanPanelHTML(sn, gn, (bdVal || '').replace(/-/g, '.'), bs, sectionHakaiSet(bs), new Set(), new Set());
+      pEl.innerHTML =
+        head('出生') + block(bSurname, bGiven, bdVal, bBase) +
+        '<div style="height:26px"></div>' + head('改名後') + block(rSurname, rGiven, pVal, rBase);
+    }
+    autoClean('pClean');
+  } catch (e) { console.error(e); }
+}
+
+// 分岐表の直上のスペーサーの高さを、幹（生年波動）のデータ行の実高さ ×
+// 飛ばした年数 で設定する。3表が縦積みになる幅（1000px以下）では 0 にする。
+function adjustParallelSpacers() {
+  const trunk = document.getElementById('pSeinenTable');
+  if (!trunk || !trunk.tBodies || !trunk.tBodies[0]) return;
+  let rowH = 0;
+  for (const tr of trunk.tBodies[0].rows) {
+    if (!tr.classList.contains('tc-blk-head')) { rowH = tr.offsetHeight || 0; break; }
+  }
+  const stacked = window.matchMedia && window.matchMedia('(max-width: 1000px)').matches;
+  ['pEventSpacer', 'pJinmeiSpacer'].forEach(id => {
+    const sp = document.getElementById(id);
+    if (!sp) return;
+    const skip = parseInt(sp.dataset.skipYears || '0', 10) || 0;
+    sp.dataset.rowHeight = String(rowH);
+    sp.style.height = (!stacked && skip > 0 && rowH > 0) ? (skip * rowH) + 'px' : '0px';
+  });
+}
+
+window.addEventListener('resize', () => {
+  const res = document.getElementById('pResult');
+  if (res && res.style.display !== 'none') adjustParallelSpacers();
+});
+
+
+document.getElementById('pBoardBtn').addEventListener('click', () => {
+  const b = document.getElementById('pBoards');
+  const on = b.style.display === 'none';
+  b.style.display = on ? 'block' : 'none';
+  document.getElementById('pBoardBtn').textContent = on ? '数理盤を閉じる' : '数理盤を表示';
+});
+document.getElementById('cBtn').addEventListener('click', renderCompat);
+document.getElementById('pBirthBoardBtn').addEventListener('click', () => {
+  const b = document.getElementById('pBirthBoards');
+  const on = b.style.display === 'none';
+  b.style.display = on ? 'block' : 'none';
+  document.getElementById('pBirthBoardBtn').textContent = on ? '出生の数理盤を閉じる' : '出生の数理盤を表示';
+});
+document.getElementById('pBtn').addEventListener('click', renderParallel);
+
 function render(){
   document.getElementById('adjY').textContent=state.adjY;
   document.getElementById('adjM').textContent=state.adjM;
@@ -1601,7 +2827,8 @@ function render(){
   const birthTaioYear = new Set();
   const birthHakai = new Set([...birthYearBoard.meta.hakai,...birthMonthBoard.meta.hakai]);
   bmFields.forEach(f=>{const yv=birthYearBoard.nums[f];if(!birthHakai.has(yv))birthTaioYear.add(yv);});
-  renderTainai(ymBirth.yN, ymBirth.yZ, ymBirth.sy, currentSy, sex, birthTaioYear, birthMonthBoard);
+  g_cover = computeCoverSet(birthYearBoard, birthMonthBoard);
+  renderTainai(ymBirth.yN, ymBirth.yZ, ymBirth.sy, currentSy, sex, birthTaioYear, birthMonthBoard, g_cover);
   const isPreSetsubun=(ym.sy<y)||(ym.sy===y&&ym.sm<m);
   const dp=chooseDay(sy,sm,sd);const day=dp.chosen;
   const base={yN:ym.yN,yZ:ym.yZ,mN:ym.mN,mZ:ym.mZ,dN:day.n,dZ:day.z,surface:[ym.yN,r9n(sm),r9n(sd)]};
@@ -1609,6 +2836,8 @@ function render(){
   base.life=r9n(base.surface[0]+base.surface[1]+base.surface[2]);
   base.chok=[base.yN,base.mN,base.dN];
   base.latent=r9n(base.chok[0]+base.chok[1]+base.chok[2]);
+  renderSanpa(ymBirth, base, sex, currentSy);
+  syncSide3();
   // base.yNはcalcYM内で節分前後を正しく計算済みのため上書き不要
   // base.chok[0]はbase.yNを使用しており正しい値
 
@@ -1651,34 +2880,40 @@ function render(){
   // 準破壊数 = 年でも月でも対応破壊になっている値（破壊数除外）
   const junHakai=new Set([...taioFromYear].filter(v=>taioFromMonth.has(v)));
 
+  // 合局カバー（吉数◎）：computeCoverSet で判定（2026-12-01 中尾の判断）
+  const cover=computeCoverSet(year, month);
+
   // グローバルに保存して姓名判断に反映
   g_hakai=hakai;
   g_taio=taio;
   g_junHakai=junHakai;
+  g_cover=cover;
 
   // 表面数理など
   const surfaceEl=document.getElementById('surfaceSeq');surfaceEl.innerHTML='';
   base.surface.forEach(v=>{
     const el=document.createElement('div');
-    el.className='chip surface-chip'+(hakai.has(v)?' hakai':taio.has(v)?' taio':'');
+    el.className='chip surface-chip'+(hakai.has(v)?' hakai':cover.has(v)?' cover':taio.has(v)?' taio':'');
     if(hakai.has(v)){const m=document.createElement('span');m.className='mark';m.textContent='✕';el.appendChild(m);}
+    else if(cover.has(v)){const m=document.createElement('span');m.className='mark';m.textContent='◎';el.appendChild(m);}
     else if(taio.has(v)){const m=document.createElement('span');m.className='mark';m.textContent='▲';el.appendChild(m);}
     el.appendChild(document.createTextNode(v));
     surfaceEl.appendChild(el);
   });
   const lifeEl=document.getElementById('lifeCode');lifeEl.innerHTML='';
-  {const c=document.createElement('div');c.className='chip surface-chip'+(hakai.has(base.life)?' hakai':taio.has(base.life)?' taio':'');if(hakai.has(base.life)){const m=document.createElement('span');m.className='mark';m.textContent='✕';c.appendChild(m);}else if(taio.has(base.life)){const m=document.createElement('span');m.className='mark';m.textContent='▲';c.appendChild(m);}c.appendChild(document.createTextNode(base.life));lifeEl.appendChild(c);}
+  {const c=document.createElement('div');c.className='chip surface-chip'+(hakai.has(base.life)?' hakai':cover.has(base.life)?' cover':taio.has(base.life)?' taio':'');if(hakai.has(base.life)){const m=document.createElement('span');m.className='mark';m.textContent='✕';c.appendChild(m);}else if(cover.has(base.life)){const m=document.createElement('span');m.className='mark';m.textContent='◎';c.appendChild(m);}else if(taio.has(base.life)){const m=document.createElement('span');m.className='mark';m.textContent='▲';c.appendChild(m);}c.appendChild(document.createTextNode(base.life));lifeEl.appendChild(c);}
   const chokEl=document.getElementById('chokureiSeq');chokEl.innerHTML='';
   base.chok.forEach(v=>{
     const el=document.createElement('div');
-    el.className='chip surface-chip'+(hakai.has(v)?' hakai':taio.has(v)?' taio':'');
+    el.className='chip surface-chip'+(hakai.has(v)?' hakai':cover.has(v)?' cover':taio.has(v)?' taio':'');
     if(hakai.has(v)){const m=document.createElement('span');m.className='mark';m.textContent='✕';el.appendChild(m);}
+    else if(cover.has(v)){const m=document.createElement('span');m.className='mark';m.textContent='◎';el.appendChild(m);}
     else if(taio.has(v)){const m=document.createElement('span');m.className='mark';m.textContent='▲';el.appendChild(m);}
     el.appendChild(document.createTextNode(v));
     chokEl.appendChild(el);
   });
   const latentEl=document.getElementById('latentCode');latentEl.innerHTML='';
-  {const c=document.createElement('div');c.className='chip surface-chip'+(hakai.has(base.latent)?' hakai':taio.has(base.latent)?' taio':'');if(hakai.has(base.latent)){const m=document.createElement('span');m.className='mark';m.textContent='✕';c.appendChild(m);}else if(taio.has(base.latent)){const m=document.createElement('span');m.className='mark';m.textContent='▲';c.appendChild(m);}c.appendChild(document.createTextNode(base.latent));latentEl.appendChild(c);}
+  {const c=document.createElement('div');c.className='chip surface-chip'+(hakai.has(base.latent)?' hakai':cover.has(base.latent)?' cover':taio.has(base.latent)?' taio':'');if(hakai.has(base.latent)){const m=document.createElement('span');m.className='mark';m.textContent='✕';c.appendChild(m);}else if(cover.has(base.latent)){const m=document.createElement('span');m.className='mark';m.textContent='◎';c.appendChild(m);}else if(taio.has(base.latent)){const m=document.createElement('span');m.className='mark';m.textContent='▲';c.appendChild(m);}c.appendChild(document.createTextNode(base.latent));latentEl.appendChild(c);}
   const yearLayerEl=document.getElementById('yearLayerSeq');yearLayerEl.innerHTML='';
   const yearLayerNote=document.getElementById('yearLayerNote');
   if(isPreSetsubun){yearLayerEl.appendChild(makeBadge(2));yearLayerEl.appendChild(makeBadge(8));yearLayerEl.appendChild(makeBadge(5));yearLayerNote.innerHTML='節分以前は13月=4として、天=②・地=⑧・人=⑤。';}
@@ -1692,7 +2927,7 @@ function render(){
   // 月盤破壊数リスト
   document.getElementById('hakaiMonthList').innerHTML=hakaiMonth.size?Array.from(hakaiMonth).sort((a,b)=>a-b).map(v=>`<span class="bchip red">✕ ${NUMS[v]||v}（月）</span>`).join(''):'<span class="bchip">なし</span>';
   // 対応破壊一覧
-  document.getElementById('destructList').innerHTML=des.length?des.map(x=>`<span class="bchip red">${x}</span>`).join(''):'<span class="bchip">該当なし</span>';
+  document.getElementById('destructList').innerHTML=(des.length?des.map(x=>`<span class="bchip red">${x}</span>`).join(''):'<span class="bchip">該当なし</span>')+(cover.size?[...cover].map(v=>`<span class="bchip" style="background:#fdf6e0;border-color:#d4a017;color:#8a6d00">◎ ${NUMS[v]||v}（合局でカバー・吉数）</span>`).join(''):'');
   // 準破壊数（年・月共通）
   document.getElementById('junHakaiList').innerHTML=junHakai.size?Array.from(junHakai).sort((a,b)=>a-b).map(v=>`<span class="bchip alert-chip">▲▲ ${NUMS[v]||v}（準破壊）</span>`).join(''):'<span class="bchip">なし</span>';
   // 準破壊一覧は削除
@@ -1726,6 +2961,11 @@ function render(){
 
   // 姓名も再描画（マーク更新のため）
   analyze();
+
+  // すっきり表示の内容も更新
+  try { buildCleanView({ base, ym, year, month, day: boards[2], hakai, taio, cover }); } catch (e) { console.error(e); }
+  // すっきり表示を基本にする（自分で切り替えた後はその選択を保つ）
+  if (!cleanTouched && !cleanOn) setClean(true);
 }
 
 function setAdj(k,v){if(k==='y')state.adjY=v;if(k==='m')state.adjM=v;if(k==='d')state.adjD=v;render();}
@@ -1738,6 +2978,43 @@ document.getElementById('setsuRegBtn').addEventListener('click',()=>{
   if(!t){alert('時刻を入力してください。');return;}
   BOUND_USER[key]=t;render();
 });
+
+// ── 三波動の並列表示（生年波動の横に命数波動・人名数波動） ──
+// 既存の各波動表（#tainaiTable／#meisuuTable／#jinmeiTable）の内容をそのまま複写して横並びにする。
+// 新しい計算は行わない。
+let side3On = false;
+function syncSide3() {
+  if (!side3On) return;
+  const cp = (dst, src, html) => {
+    const d = document.getElementById(dst), s = document.getElementById(src);
+    if (!d || !s) return;
+    if (html) d.innerHTML = s.innerHTML; else d.textContent = s.textContent;
+  };
+  cp('side3SeinenTable', 'tainaiTable', true);
+  cp('side3MeisuuTable', 'meisuuTable', true);
+  cp('side3JinmeiTable', 'jinmeiTable', true);
+  cp('side3MeisuuDesc', 'meisuuDesc', true);
+  cp('side3JinmeiDesc', 'jinmeiDesc', true);
+  cp('side3MeisuuAux', 'meisuuAux', false);
+  cp('side3JinmeiAux', 'jinmeiAux', false);
+}
+function toggleSide3() {
+  side3On = !side3On;
+  const area = document.getElementById('side3Area');
+  const split = document.querySelector('#tainaiBand .tainai-split');
+  const btn = document.getElementById('side3Btn');
+  if (side3On) {
+    syncSide3();
+    area.style.display = 'block';
+    if (split) split.style.display = 'none';
+    btn.textContent = '並列表示をやめる';
+  } else {
+    area.style.display = 'none';
+    if (split) split.style.display = '';
+    btn.textContent = '並列表示';
+  }
+}
+document.getElementById('side3Btn').addEventListener('click', toggleSide3);
 
 document.getElementById('runBtn').addEventListener('click',render);
 
@@ -2200,6 +3477,6 @@ window.addEventListener('DOMContentLoaded',()=>{
   </div>
   <div style="margin-top:8px">
     お問い合わせ：
-    <a href="/cdn-cgi/l/email-protection#52333933262127393b20373b39336312353f333b3e7c313d3f" style="color:#2E75B6;text-decoration:none"><span class="__cf_email__" data-cfemail="24454f455057514f4d56414d4f4515644349454d480a474b49">[email&#160;protected]</span></a>
+    <a href="/cdn-cgi/l/email-protection#07666c667374726c6e75626e6c663647606a666e6b2964686a" style="color:#2E75B6;text-decoration:none"><span class="__cf_email__" data-cfemail="0f6e646e7b7c7a64667d6a66646e3e4f68626e6663216c6062">[email&#160;protected]</span></a>
     ／
     <a href="https://akatsukireika.info/for
