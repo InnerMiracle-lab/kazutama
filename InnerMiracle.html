@@ -1139,13 +1139,14 @@ function calcTainai(birthYN, birthYZ, birthSy, currentSy, rangeYears, sex) {
 // ── すっきり表示（簡易表示） ──
 // 旧鑑定画面のように、姓名・生年月日・命数・潜在命数と三つの盤だけを白い画面で見せる。
 let cleanOn = false;
+let cleanTouched = false;
 function setClean(on) {
   cleanOn = on;
   const cv = document.getElementById('cleanView');
   const btn = document.getElementById('cleanBtn');
   if (!cv) return;
   cv.style.display = on ? 'block' : 'none';
-  if (btn) btn.textContent = on ? '通常表示' : 'すっきり表示';
+  if (btn) btn.textContent = on ? '詳細表示' : 'すっきり表示';
   const card = cv.parentElement;
   const header = card.firstElementChild;
   [...card.children].forEach(el => {
@@ -1154,7 +1155,7 @@ function setClean(on) {
   });
   if (on && !cv.innerHTML) cv.textContent = '「表示」を押すと、ここに表示されます。';
 }
-document.getElementById('cleanBtn').addEventListener('click', () => setClean(!cleanOn));
+document.getElementById('cleanBtn').addEventListener('click', () => { cleanTouched = true; setClean(!cleanOn); });
 
 // 盤の外側に置く印の位置。十二支は枠の線の上（その支が座る側）に置く。
 // ○はその盤の十二支の位置、×（十二支への破壊）は対抗する十二支の位置、
@@ -1249,20 +1250,26 @@ function buildSectionClean(panelId, surname, given, bdVal, base) {
   if (!el) return;
   el.innerHTML = cleanPanelHTML(surname, given, (bdVal || '').replace(/-/g, '.'), base, sectionHakaiSet(base), new Set());
 }
+const sectionCleanState = {};
 wireSectionClean('qCleanBtn', 'qClean', 'qResult');
 wireSectionClean('pCleanBtn', 'pClean', 'pResult');
 wireSectionClean('cCleanBtn', 'cClean', 'cResult');
 function wireSectionClean(btnId, panelId, resultId) {
   const btn = document.getElementById(btnId), panel = document.getElementById(panelId);
   if (!btn || !panel) return;
-  let on = false;
-  btn.addEventListener('click', () => {
-    on = !on;
-    panel.style.display = on ? 'block' : 'none';
-    btn.textContent = on ? '通常表示' : 'すっきり表示';
+  const st = sectionCleanState[panelId] = { on: false, touched: false };
+  st.apply = () => {
+    panel.style.display = st.on ? 'block' : 'none';
+    btn.textContent = st.on ? '詳細表示' : 'すっきり表示';
     const res = document.getElementById(resultId);
-    if (res) [...res.children].forEach(el => { if (el !== panel) el.classList.toggle('clean-hide', on); });
-  });
+    if (res) [...res.children].forEach(el => { if (el !== panel) el.classList.toggle('clean-hide', st.on); });
+  };
+  btn.addEventListener('click', () => { st.touched = true; st.on = !st.on; st.apply(); });
+}
+// 表示した直後は、すっきり表示を基本にする（自分で切り替えた後はその選択を保つ）
+function autoClean(panelId) {
+  const st = sectionCleanState[panelId];
+  if (st && !st.touched && !st.on) { st.on = true; st.apply(); }
 }
 
 // 波動図（試作）：生年波動を数字の流れ＋周期の括り＋クロスで描く（中尾の手書き式）
@@ -2382,7 +2389,7 @@ function renderQuick() {
     jTbl.innerHTML = '';
   }
   // すっきり表示の内容も更新
-  try { buildSectionClean('qClean', surname, given, val, base); } catch (e) { console.error(e); }
+  try { buildSectionClean('qClean', surname, given, val, base); autoClean('qClean'); } catch (e) { console.error(e); }
 }
 
 // ── 2. 相性表示 ──
@@ -2425,6 +2432,7 @@ function renderCompat() {
         block(A, document.getElementById('caSurname').value, document.getElementById('caGiven').value) +
         block(B, document.getElementById('cbSurname').value, document.getElementById('cbGiven').value);
     }
+    autoClean('cClean');
   } catch (e) { console.error(e); }
 }
 
@@ -2583,6 +2591,7 @@ function renderParallel() {
         head('出生') + block(bSurname, bGiven, bdVal, bBase) +
         '<div style="height:26px"></div>' + head('改名後') + block(rSurname, rGiven, pVal, rBase);
     }
+    autoClean('pClean');
   } catch (e) { console.error(e); }
 }
 
@@ -2805,6 +2814,8 @@ function render(){
 
   // すっきり表示の内容も更新
   try { buildCleanView({ base, ym, year, month, day: boards[2], hakai, taio }); } catch (e) { console.error(e); }
+  // すっきり表示を基本にする（自分で切り替えた後はその選択を保つ）
+  if (!cleanTouched && !cleanOn) setClean(true);
 }
 
 function setAdj(k,v){if(k==='y')state.adjY=v;if(k==='m')state.adjM=v;if(k==='d')state.adjD=v;render();}
