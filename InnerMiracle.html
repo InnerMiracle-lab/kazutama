@@ -304,7 +304,12 @@ hr{border:none;border-top:1px solid var(--line);margin:20px 0}
     <div id="cleanMain"></div>
     <div style="margin-top:28px">
       <div style="font-size:15px;font-weight:700;margin-bottom:6px">波動図</div>
+      <div style="font-size:13px;color:#444;margin-bottom:4px">生年波動</div>
       <div id="cleanWaveFigBox" style="overflow-x:auto"></div>
+      <div style="font-size:13px;color:#444;margin:12px 0 4px">命数波動</div>
+      <div id="cleanMeisuFigBox" style="overflow-x:auto"></div>
+      <div style="font-size:13px;color:#444;margin:12px 0 4px">人名数波動</div>
+      <div id="cleanJinmeiFigBox" style="overflow-x:auto"></div>
     </div>
     <div style="margin-top:28px">
       <div style="font-size:15px;font-weight:700;margin-bottom:6px">三つの波動（生年・命数・人名数）</div>
@@ -337,6 +342,11 @@ hr{border:none;border-top:1px solid var(--line);margin:20px 0}
         <h4 id="cvJinmeiHead" style="margin:16px 0 4px"></h4>
         <div id="cvJinmeiDesc" style="font-size:13px;color:#444;margin-bottom:4px"></div>
         <div style="overflow-x:auto"><table id="cvJinmeiTable" style="border-collapse:collapse;font-size:14px;white-space:nowrap"></table></div>
+        <h4 style="margin:16px 0 4px">波動図</h4>
+        <div style="font-size:13px;color:#444;margin-bottom:4px">改名時の年波動</div>
+        <div id="cleanPEventFigBox" style="overflow-x:auto"></div>
+        <div style="font-size:13px;color:#444;margin:12px 0 4px">改称時の人名数波動</div>
+        <div id="cleanPJinmeiFigBox" style="overflow-x:auto"></div>
       </div>
     </div>
     <div style="margin-top:28px">
@@ -1308,6 +1318,7 @@ function buildCleanView(o) {
   const bdStr = (document.getElementById('bd').value || '').replace(/-/g, '.');
   main.innerHTML = cleanPanelHTML(surname, given, bdStr, { surface: o.base.surface, chok: o.base.chok, life: o.base.life, latent: o.base.latent, yN: o.ym.yN, mN: o.ym.mN, dN: o.base.dN, boards: [o.year, o.month, o.day] }, o.hakai, o.taio);
   try { buildCleanWaves(o, surname, given); } catch (e) { console.error(e); }
+  try { buildCleanFigs(o, surname, given); } catch (e) { console.error(e); }
   // 相性の一人目が空なら、鑑定中の人を入れておく
   const caS = document.getElementById('cvCaSurname'), caBd = document.getElementById('cvCaBd');
   if (caS && !caS.value && !caBd.value) {
@@ -1339,6 +1350,24 @@ function buildCleanWaves(o, surname, given) {
   } else {
     jDesc.textContent = '人名数波動（姓名を入力すると表示します）';
     jTbl.innerHTML = '';
+  }
+}
+// すっきり画面の波動図（命数波動・人名数波動を、生年波動の図の下に並べる）
+function buildCleanFigs(o, surname, given) {
+  const sex = document.querySelector('input[name=sex]:checked')?.value || 'M';
+  const csy = currentSetsuYear();
+  const yN = o.ym.yN, yZ = o.ym.yZ, sy = o.ym.sy, life = o.base.life;
+  const hakaiSet = getBirthHakai(yN, yZ);
+  const empty = new Set();
+  const mCycle = TAINAI_CYCLE[life] || 3, mDir = tainaiMainDir(yN, yZ, sex);
+  const mRows = calcYearlyWaveFrom(life, yZ, yN, yZ, sy, sy, mCycle, TAINAI_AUX[life] || 0, mDir, hakaiSet, 90, csy, false);
+  setCleanFig('cleanMeisuFigBox', mRows, life, sy, empty);
+  const jp = jinmeiParams(surname, given);
+  if (jp) {
+    const jRows = calcYearlyWaveFrom(jp.wBase, yZ, yN, yZ, sy, sy, jp.cycle, jp.aux, +1, hakaiSet, 90, csy, false);
+    setCleanFig('cleanJinmeiFigBox', jRows, jp.wBase, sy, empty);
+  } else {
+    setCleanFig('cleanJinmeiFigBox', [], 0, sy, empty);
   }
 }
 // すっきり画面のボタン類（波動の並列表示・改名・相性。入力欄もこの画面に置く）
@@ -1378,6 +1407,19 @@ document.getElementById('cleanPBtn').addEventListener('click', () => {
       fillParallelSeinenWave('cvSeinenDesc', 'cvSeinenTable', bBase, bBase, sex, csy, false);
       fillParallelSeinenWave('cvEventDesc', 'cvEventTable', rBase, bBase, sex, csy, true);
       fillParallelJinmeiWave('cvJinmeiDesc', 'cvJinmeiTable', rBase, bBase, document.getElementById('cvPSurname').value, document.getElementById('cvPGiven').value, csy, true);
+      // 波動図も出す（改名時の年波動と、改称時の人名数波動）
+      const rHakai = getBirthHakai(rBase.yN, rBase.yZ);
+      const eRows = calcYearlyWaveFrom(rBase.yN, rBase.yZ, bBase.yN, bBase.yZ, bBase.sy, rBase.sy, TAINAI_CYCLE[rBase.yN] || 3, TAINAI_AUX[rBase.yN] || 0, tainaiMainDir(rBase.yN, rBase.yZ, sex), rHakai, 90, csy, true)
+        .filter(r => r.calYear >= Math.max(bBase.sy, rBase.sy));
+      setCleanFig('cleanPEventFigBox', eRows, rBase.yN, rBase.sy, new Set());
+      const jp2 = jinmeiParams(document.getElementById('cvPSurname').value, document.getElementById('cvPGiven').value);
+      if (jp2) {
+        const jjRows = calcYearlyWaveFrom(jp2.wBase, rBase.yZ, bBase.yN, bBase.yZ, bBase.sy, rBase.sy, jp2.cycle, jp2.aux, +1, rHakai, 90, csy, true)
+          .filter(r => r.calYear >= Math.max(bBase.sy, rBase.sy));
+        setCleanFig('cleanPJinmeiFigBox', jjRows, jp2.wBase, rBase.sy, new Set());
+      } else {
+        setCleanFig('cleanPJinmeiFigBox', [], 0, rBase.sy, new Set());
+      }
       wv.style.display = 'block';
     } else {
       wv.style.display = 'none';
@@ -1436,12 +1478,7 @@ function autoClean(panelId) {
 }
 
 // 波動図（試作）：生年波動を数字の流れ＋周期の括り＋クロスで描く（中尾の手書き式）
-function renderWaveFig(rows, baseN, baseStartYear, taioSet) {
-  const band = document.getElementById('waveFigBand');
-  const box = document.getElementById('waveFigScroll');
-  if (!band || !box) return;
-  if (!rows || !rows.length) { band.style.display = 'none'; return; }
-  band.style.display = 'block';
+function waveFigSVG(rows, baseN, baseStartYear, taioSet, showSmallX) {
   const W = 30, X0 = 16, DIGY = 66, H = 216;
   const totalW = X0 * 2 + rows.length * W;
   const cx = (i) => X0 + i * W + W / 2;
@@ -1478,7 +1515,7 @@ function renderWaveFig(rows, baseN, baseStartYear, taioSet) {
   let s = `<svg width="${totalW}" height="${H}" style="display:block" font-family="inherit">`;
   // 帯
   bigX.forEach(([x1, x2]) => { s += `<rect x="${x1 - 2}" y="24" width="${x2 - x1 + 4}" height="186" fill="#fde4ec"/>`; });
-  smallX.forEach(([x1, x2]) => { s += `<rect x="${x1 - 2}" y="24" width="${x2 - x1 + 4}" height="172" fill="#fdeef4"/>`; });
+  if (showSmallX) smallX.forEach(([x1, x2]) => { s += `<rect x="${x1 - 2}" y="24" width="${x2 - x1 + 4}" height="172" fill="#fdeef4"/>`; });
   // 年ラベル（5年ごと）と今
   rows.forEach((r, i) => {
     if (r.calYear % 5 === 0) s += `<text x="${cx(i)}" y="16" font-size="11" fill="#999" text-anchor="middle">${r.calYear}</text>`;
@@ -1509,20 +1546,40 @@ function renderWaveFig(rows, baseN, baseStartYear, taioSet) {
     s += `<line x1="${x1 + 8}" y1="176" x2="${x2 - 8}" y2="146" stroke="#c2185b" stroke-width="2.4"/>`;
     s += `<text x="${(x1 + x2) / 2}" y="198" font-size="14" font-weight="700" fill="#c2185b" text-anchor="middle">大クロス</text>`;
   });
-  smallX.forEach(([x1, x2]) => {
+  if (showSmallX) smallX.forEach(([x1, x2]) => {
     s += `<line x1="${x1 + 8}" y1="146" x2="${x2 - 8}" y2="170" stroke="#e75480" stroke-width="2"/>`;
     s += `<line x1="${x1 + 8}" y1="170" x2="${x2 - 8}" y2="146" stroke="#e75480" stroke-width="2"/>`;
     s += `<text x="${(x1 + x2) / 2}" y="190" font-size="13" font-weight="700" fill="#e75480" text-anchor="middle">小クロス</text>`;
   });
   s += '</svg>';
+  return s;
+}
+
+function renderWaveFig(rows, baseN, baseStartYear, taioSet) {
+  const band = document.getElementById('waveFigBand');
+  const box = document.getElementById('waveFigScroll');
+  if (!band || !box) return;
+  if (!rows || !rows.length) { band.style.display = 'none'; return; }
+  band.style.display = 'block';
+  const s = waveFigSVG(rows, baseN, baseStartYear, taioSet, true);
   box.innerHTML = s;
   // すっきり画面にも同じ波動図を出す（現在の年が見える位置まで寄せる）
   const cbox = document.getElementById('cleanWaveFigBox');
   if (cbox) {
     cbox.innerHTML = s;
     const nowIdx = rows.findIndex(r => r.isNow);
-    if (nowIdx >= 0) cbox.scrollLeft = Math.max(0, cx(nowIdx) - 120);
+    if (nowIdx >= 0) cbox.scrollLeft = Math.max(0, 16 + nowIdx * 30 + 15 - 120);
   }
+}
+
+// すっきり画面の波動図（命数・人名数・改名用）を描く。小クロスは生年（出生）の波動だけに出すので、ここでは出さない
+function setCleanFig(boxId, rows, baseN, startYear, taioSet) {
+  const box = document.getElementById(boxId);
+  if (!box) return;
+  if (!rows || !rows.length) { box.innerHTML = ''; return; }
+  box.innerHTML = waveFigSVG(rows, baseN, startYear, taioSet, false);
+  const nowIdx = rows.findIndex(r => r.isNow);
+  if (nowIdx >= 0) box.scrollLeft = Math.max(0, 16 + nowIdx * 30 + 15 - 120);
 }
 
 function renderTainai(birthYN, birthYZ, birthSy, currentSy, sex, birthTaio, birthMonthBoard) {
