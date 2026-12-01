@@ -168,6 +168,12 @@ button{border:none;background:var(--blue);color:#fff;border-radius:12px;padding:
 .chip .mark{position:absolute;top:-7px;right:-7px;font-size:13px;font-weight:900;line-height:1}
 .chip.hakai .mark{color:var(--hakai)}
 .chip.taio .mark{color:var(--taio)}
+.chip.cover{background:#fdf6e0;border-color:#d4a017;color:#8a6d00}
+.chip.cover .num{color:#8a6d00}
+.chip.cover .mark{color:#d4a017}
+.surface-chip.cover{background:#fdf6e0;border-color:#d4a017;color:#8a6d00}
+.chip.reduced-big.cover{background:#fdf6e0;border-color:#d4a017;color:#8a6d00}
+.tc-table .tc-cover{color:#b8860b;font-weight:700}
 /* 凡例 */
 .legend{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0 4px;font-size:13px}
 .leg-item{display:flex;align-items:center;gap:5px}
@@ -388,6 +394,7 @@ hr{border:none;border-top:1px solid var(--line);margin:20px 0}
   <div class="legend">
     <span class="leg-item"><span class="leg-dot" style="background:#fdecec;border-color:#d94d4d"></span>破壊数（✕）</span>
     <span class="leg-item"><span class="leg-dot" style="background:#fff4e8;border-color:#e67e22"></span>対応破壊数（▲）</span>
+    <span class="leg-item"><span class="leg-dot" style="background:#fdf6e0;border-color:#d4a017"></span>合局カバー（◎・吉数）</span>
     <span class="leg-item"><span class="leg-dot" style="background:#f3eeff;border-color:#c4a8f0"></span>通常の単数化</span>
   </div>
 
@@ -910,7 +917,7 @@ const FIELD=['J','E','G','H','A','C','D','F','B'];
 const state={adjY:0,adjM:0,adjD:0,sex:'M'};
 
 // 破壊数・対応破壊数を保持するグローバル
-let g_hakai=new Set(), g_taio=new Set(), g_junHakai=new Set();
+let g_hakai=new Set(), g_taio=new Set(), g_junHakai=new Set(), g_cover=new Set();
 
 // ════════════════════════════════
 // 画数オーバーライド（手動調整 + 漢字追加）
@@ -954,11 +961,13 @@ function calcPart(name){
 
 function chipClass(val){
   if(g_hakai.has(val)) return 'hakai';
+  if(g_cover.has(val)) return 'cover';
   if(g_taio.has(val)) return 'taio';
   return 'red';
 }
 function chipMark(val){
   if(g_hakai.has(val)) return '✕';
+  if(g_cover.has(val)) return '◎';
   if(g_taio.has(val)) return '▲';
   return '';
 }
@@ -1044,17 +1053,17 @@ function analyze(){
   const setT=(id,val)=>{const el=document.getElementById(id);el.innerHTML='';if(val!==null){el.appendChild(makeTotalChip(String(val)));}};
   setT('surnameTotal', cleanName(surname)?s.total:null);
   const sr=document.getElementById('surnameReduced');sr.innerHTML='';
-  if(cleanName(surname)){const c=document.createElement('div');c.className='chip reduced-big'+(g_hakai.has(s.reducedTotal)?' hakai':g_taio.has(s.reducedTotal)?' taio':'');if(g_hakai.has(s.reducedTotal)){const m=document.createElement('span');m.className='mark';m.textContent='✕';c.appendChild(m);}else if(g_taio.has(s.reducedTotal)){const m=document.createElement('span');m.className='mark';m.textContent='▲';c.appendChild(m);}c.appendChild(document.createTextNode(s.reducedTotal));sr.appendChild(c);}
+  if(cleanName(surname)){const c=document.createElement('div');c.className='chip reduced-big'+(g_hakai.has(s.reducedTotal)?' hakai':g_cover.has(s.reducedTotal)?' cover':g_taio.has(s.reducedTotal)?' taio':'');if(g_hakai.has(s.reducedTotal)){const m=document.createElement('span');m.className='mark';m.textContent='✕';c.appendChild(m);}else if(g_cover.has(s.reducedTotal)){const m=document.createElement('span');m.className='mark';m.textContent='◎';c.appendChild(m);}else if(g_taio.has(s.reducedTotal)){const m=document.createElement('span');m.className='mark';m.textContent='▲';c.appendChild(m);}c.appendChild(document.createTextNode(s.reducedTotal));sr.appendChild(c);}
 
   // 名合計・単数化
   setT('givenTotal', cleanName(given)?g.total:null);
   const gr=document.getElementById('givenReduced');gr.innerHTML='';
-  if(cleanName(given)){const c=document.createElement('div');c.className='chip reduced-big'+(g_hakai.has(g.reducedTotal)?' hakai':g_taio.has(g.reducedTotal)?' taio':'');if(g_hakai.has(g.reducedTotal)){const m=document.createElement('span');m.className='mark';m.textContent='✕';c.appendChild(m);}else if(g_taio.has(g.reducedTotal)){const m=document.createElement('span');m.className='mark';m.textContent='▲';c.appendChild(m);}c.appendChild(document.createTextNode(g.reducedTotal));gr.appendChild(c);}
+  if(cleanName(given)){const c=document.createElement('div');c.className='chip reduced-big'+(g_hakai.has(g.reducedTotal)?' hakai':g_cover.has(g.reducedTotal)?' cover':g_taio.has(g.reducedTotal)?' taio':'');if(g_hakai.has(g.reducedTotal)){const m=document.createElement('span');m.className='mark';m.textContent='✕';c.appendChild(m);}else if(g_cover.has(g.reducedTotal)){const m=document.createElement('span');m.className='mark';m.textContent='◎';c.appendChild(m);}else if(g_taio.has(g.reducedTotal)){const m=document.createElement('span');m.className='mark';m.textContent='▲';c.appendChild(m);}c.appendChild(document.createTextNode(g.reducedTotal));gr.appendChild(c);}
 
   // 人名数・単数化
   setT('fullTotal', cleanName(surname+given)?total:null);
   const fr=document.getElementById('fullReduced');fr.innerHTML='';
-  if(cleanName(surname+given)){const rv=r9name(total);const c=document.createElement('div');c.className='chip reduced-big'+(g_hakai.has(rv)?' hakai':g_taio.has(rv)?' taio':'');if(g_hakai.has(rv)){const m=document.createElement('span');m.className='mark';m.textContent='✕';c.appendChild(m);}else if(g_taio.has(rv)){const m=document.createElement('span');m.className='mark';m.textContent='▲';c.appendChild(m);}c.appendChild(document.createTextNode(rv));fr.appendChild(c);}
+  if(cleanName(surname+given)){const rv=r9name(total);const c=document.createElement('div');c.className='chip reduced-big'+(g_hakai.has(rv)?' hakai':g_cover.has(rv)?' cover':g_taio.has(rv)?' taio':'');if(g_hakai.has(rv)){const m=document.createElement('span');m.className='mark';m.textContent='✕';c.appendChild(m);}else if(g_cover.has(rv)){const m=document.createElement('span');m.className='mark';m.textContent='◎';c.appendChild(m);}else if(g_taio.has(rv)){const m=document.createElement('span');m.className='mark';m.textContent='▲';c.appendChild(m);}c.appendChild(document.createTextNode(rv));fr.appendChild(c);}
 
   // 各字単数化（内部用）
   const rd=document.getElementById('reducedDigits');rd.innerHTML='';
@@ -1078,9 +1087,10 @@ function analyze(){
     let marks='';
     const allReduced=[...s.detail,...g.detail].map(x=>r9name(x.n));
     const hitH=allReduced.filter(v=>g_hakai.has(v));
-    const hitT=allReduced.filter(v=>g_taio.has(v));
-    if(hitH.length||hitT.length){
-      marks=`　✕破壊:${hitH.join(',')}　▲対応破壊:${hitT.join(',')}`;
+    const hitT=allReduced.filter(v=>g_taio.has(v)&&!g_cover.has(v));
+    const hitC=allReduced.filter(v=>g_cover.has(v));
+    if(hitH.length||hitT.length||hitC.length){
+      marks=`　✕破壊:${hitH.join(',')}　▲対応破壊:${hitT.join(',')}`+(hitC.length?`　◎合局カバー（吉数）:${hitC.join(',')}`:'');
     }
     st.className='note ok';
     st.textContent=`分析完了。総画 ${total}画。単数化（姓${s.reducedTotal}／名${g.reducedTotal}／総${r9name(total)}）${marks}`;
@@ -1260,41 +1270,42 @@ function cleanBoardHTML(b, centerN, label) {
 }
 
 // 破壊数なら✕、対応破壊なら▲を付ける（鑑定アプリ本体の印と同じ）
-function cvMark(v, hSet, tSet) {
+function cvMark(v, hSet, tSet, cSet) {
   if (hSet && hSet.has(v)) return '<span style="color:#d32f2f;font-weight:700;font-size:15px">✕</span>';
+  if (cSet && cSet.has(v)) return '<span style="color:#d4a017;font-weight:700;font-size:15px">◎</span>';
   if (tSet && tSet.has(v)) return '<span style="color:#e67e22;font-weight:700;font-size:13px">▲</span>';
   return '';
 }
-function cleanNameGroup(label, part, hSet, tSet) {
+function cleanNameGroup(label, part, hSet, tSet, cSet) {
   if (!part || !part.detail.length) return '';
   const chars = part.detail.map(x => `<span class="cv-char" style="font-size:22px">${x.ch}</span>`).join('');
   const strokes = part.detail.map(x => `<span class="cv-char" style="font-size:16px">${x.n}</span>`).join('');
   const reduced = part.detail.map(x => {
     const rv = r9name(x.n);
-    return `<span class="cv-char" style="font-size:12px;color:#666">${cvMark(rv, hSet, tSet)}${rv}</span>`;
+    return `<span class="cv-char" style="font-size:12px;color:#666">${cvMark(rv, hSet, tSet, cSet)}${rv}</span>`;
   }).join('');
   return `<div style="display:inline-block;vertical-align:top">
     <div style="font-size:12px;color:#666">${label}</div>
     <div>${chars}</div><div>${strokes}</div><div>${reduced}</div>
     <div style="text-align:center;font-size:18px;margin-top:2px">${part.total}</div>
-    <div style="text-align:center;font-size:25px">${cvMark(part.reducedTotal, hSet, tSet)}${NUMS[part.reducedTotal]}</div>
+    <div style="text-align:center;font-size:25px">${cvMark(part.reducedTotal, hSet, tSet, cSet)}${NUMS[part.reducedTotal]}</div>
   </div>`;
 }
 // すっきり表示のパネル本体（姓名・生年月日・表面数理・命数・潜在命数・三つの盤）
-function cleanPanelHTML(surname, given, bdStr, base, hSet, tSet) {
+function cleanPanelHTML(surname, given, bdStr, base, hSet, tSet, cSet) {
   const s = calcPart(surname), g = calcPart(given);
   const total = s.total + g.total;
-  const circ = (arr) => arr.map(v => `<span style="position:relative;display:inline-block;width:34px;height:34px;line-height:34px;border:1.6px solid #111;border-radius:50%;text-align:center;font-size:19px">${v}<span style="position:absolute;left:-7px;top:-9px;line-height:1">${cvMark(v, hSet, tSet)}</span></span>`).join(' ');
+  const circ = (arr) => arr.map(v => `<span style="position:relative;display:inline-block;width:34px;height:34px;line-height:34px;border:1.6px solid #111;border-radius:50%;text-align:center;font-size:19px">${v}<span style="position:absolute;left:-7px;top:-9px;line-height:1">${cvMark(v, hSet, tSet, cSet)}</span></span>`).join(' ');
   const seqRow = (arr, code, label) =>
-    `<div style="display:flex;align-items:center;gap:12px;margin-top:8px">${circ(arr)}<span style="font-size:22px">→</span><span style="position:relative;display:inline-block;width:38px;height:38px;line-height:38px;border:1.8px solid #111;border-radius:50%;text-align:center;font-size:21px">${code}<span style="position:absolute;left:-7px;top:-9px;line-height:1">${cvMark(code, hSet, tSet)}</span></span><span style="font-size:16px">${label}</span></div>`;
+    `<div style="display:flex;align-items:center;gap:12px;margin-top:8px">${circ(arr)}<span style="font-size:22px">→</span><span style="position:relative;display:inline-block;width:38px;height:38px;line-height:38px;border:1.8px solid #111;border-radius:50%;text-align:center;font-size:21px">${code}<span style="position:absolute;left:-7px;top:-9px;line-height:1">${cvMark(code, hSet, tSet, cSet)}</span></span><span style="font-size:16px">${label}</span></div>`;
   return `<div style="display:flex;gap:44px;flex-wrap:wrap;align-items:flex-start">
-      <div>${cleanNameGroup('姓 名', s, hSet, tSet)}
-        <div style="display:inline-block;vertical-align:top;margin-left:26px">${cleanNameGroup('　', g, hSet, tSet)}</div>
+      <div>${cleanNameGroup('姓 名', s, hSet, tSet, cSet)}
+        <div style="display:inline-block;vertical-align:top;margin-left:26px">${cleanNameGroup('　', g, hSet, tSet, cSet)}</div>
         <div style="display:inline-block;vertical-align:top;margin-left:26px">
           <div style="font-size:12px;color:#666">人名数</div>
           <div style="height:22px"></div>
           <div style="text-align:center;font-size:18px;margin-top:26px">${(surname || given) ? total : ''}</div>
-          <div style="text-align:center;font-size:25px">${(surname || given) ? cvMark(r9name(total), hSet, tSet) + NUMS[r9name(total)] : ''}</div>
+          <div style="text-align:center;font-size:25px">${(surname || given) ? cvMark(r9name(total), hSet, tSet, cSet) + NUMS[r9name(total)] : ''}</div>
         </div>
       </div>
       <div>
@@ -1316,7 +1327,7 @@ function buildCleanView(o) {
   const surname = document.getElementById('surname').value;
   const given = document.getElementById('givenName').value;
   const bdStr = (document.getElementById('bd').value || '').replace(/-/g, '.');
-  main.innerHTML = cleanPanelHTML(surname, given, bdStr, { surface: o.base.surface, chok: o.base.chok, life: o.base.life, latent: o.base.latent, yN: o.ym.yN, mN: o.ym.mN, dN: o.base.dN, boards: [o.year, o.month, o.day] }, o.hakai, o.taio);
+  main.innerHTML = cleanPanelHTML(surname, given, bdStr, { surface: o.base.surface, chok: o.base.chok, life: o.base.life, latent: o.base.latent, yN: o.ym.yN, mN: o.ym.mN, dN: o.base.dN, boards: [o.year, o.month, o.day] }, o.hakai, o.taio, o.cover);
   try { buildCleanWaves(o, surname, given); } catch (e) { console.error(e); }
   try { buildCleanFigs(o, surname, given); } catch (e) { console.error(e); }
   // 相性の一人目が空なら、鑑定中の人を入れておく
@@ -1453,7 +1464,7 @@ function sectionHakaiSet(base) {
 function buildSectionClean(panelId, surname, given, bdVal, base) {
   const el = document.getElementById(panelId);
   if (!el) return;
-  el.innerHTML = cleanPanelHTML(surname, given, (bdVal || '').replace(/-/g, '.'), base, sectionHakaiSet(base), new Set());
+  el.innerHTML = cleanPanelHTML(surname, given, (bdVal || '').replace(/-/g, '.'), base, sectionHakaiSet(base), new Set(), new Set());
 }
 const sectionCleanState = {};
 wireSectionClean('qCleanBtn', 'qClean', 'qResult');
@@ -1478,7 +1489,7 @@ function autoClean(panelId) {
 }
 
 // 波動図（試作）：生年波動を数字の流れ＋周期の括り＋クロスで描く（中尾の手書き式）
-function waveFigSVG(rows, baseN, baseStartYear, taioSet, showSmallX) {
+function waveFigSVG(rows, baseN, baseStartYear, taioSet, showSmallX, coverSet) {
   const W = 30, X0 = 16, DIGY = 66, H = 216;
   const totalW = X0 * 2 + rows.length * W;
   const cx = (i) => X0 + i * W + W / 2;
@@ -1491,7 +1502,7 @@ function waveFigSVG(rows, baseN, baseStartYear, taioSet, showSmallX) {
     row: rows[s]
   }));
   const pSpan = (p) => [cx(p.from) - W / 2, cx(p.to) + W / 2];
-  const markOf = (n, z, hakai) => hakai ? '✕' : (taioSet && taioSet.has(n)) ? '▲'
+  const markOf = (n, z, hakai) => hakai ? '✕' : (coverSet && coverSet.has(n)) ? '◎' : (taioSet && taioSet.has(n)) ? '▲'
     : (getBirthHakai(n, z).has(baseN) ? '△' : '');
   const pairStr = (r) => {
     const a = markOf(r.blk.n, r.blk.z, r.blkHakai) + NUMS[r.blk.n] + r.blk.z;
@@ -1524,8 +1535,10 @@ function waveFigSVG(rows, baseN, baseStartYear, taioSet, showSmallX) {
   // 印と数字
   rows.forEach((r, i) => {
     const taio = !r.mainHakai && taioSet && taioSet.has(r.main.n);
-    const delta = !r.mainHakai && !taio && getBirthHakai(r.main.n, r.main.z).has(baseN);
+    const coverM = !r.mainHakai && coverSet && coverSet.has(r.main.n);
+    const delta = !r.mainHakai && !taio && !coverM && getBirthHakai(r.main.n, r.main.z).has(baseN);
     if (r.mainHakai) s += `<text x="${cx(i)}" y="42" font-size="14" font-weight="700" fill="#d32f2f" text-anchor="middle">×</text>`;
+    else if (coverM) s += `<text x="${cx(i)}" y="42" font-size="13" font-weight="700" fill="#d4a017" text-anchor="middle">◎</text>`;
     else if (taio) s += `<text x="${cx(i)}" y="42" font-size="12" fill="#e67e22" text-anchor="middle">▲</text>`;
     else if (delta) s += `<text x="${cx(i)}" y="42" font-size="12" fill="#f0a35e" text-anchor="middle">△</text>`;
     const col = r.mainHakai ? '#d32f2f' : '#222';
@@ -1555,13 +1568,13 @@ function waveFigSVG(rows, baseN, baseStartYear, taioSet, showSmallX) {
   return s;
 }
 
-function renderWaveFig(rows, baseN, baseStartYear, taioSet) {
+function renderWaveFig(rows, baseN, baseStartYear, taioSet, coverSet) {
   const band = document.getElementById('waveFigBand');
   const box = document.getElementById('waveFigScroll');
   if (!band || !box) return;
   if (!rows || !rows.length) { band.style.display = 'none'; return; }
   band.style.display = 'block';
-  const s = waveFigSVG(rows, baseN, baseStartYear, taioSet, true);
+  const s = waveFigSVG(rows, baseN, baseStartYear, taioSet, true, coverSet || g_cover);
   box.innerHTML = s;
   // すっきり画面にも同じ波動図を出す（現在の年が見える位置まで寄せる）
   const cbox = document.getElementById('cleanWaveFigBox');
@@ -1577,12 +1590,39 @@ function setCleanFig(boxId, rows, baseN, startYear, taioSet) {
   const box = document.getElementById(boxId);
   if (!box) return;
   if (!rows || !rows.length) { box.innerHTML = ''; return; }
-  box.innerHTML = waveFigSVG(rows, baseN, startYear, taioSet, true);
+  box.innerHTML = waveFigSVG(rows, baseN, startYear, taioSet, true, g_cover);
   const nowIdx = rows.findIndex(r => r.isNow);
   if (nowIdx >= 0) box.scrollLeft = Math.max(0, 16 + nowIdx * 30 + 15 - 120);
 }
 
-function renderTainai(birthYN, birthYZ, birthSy, currentSy, sex, birthTaio, birthMonthBoard) {
+// 合局カバー（吉数◎）：対応破壊（準破壊を除く）が一つだけで、その数が、
+// 同じ場の相手の盤の破壊数と合局（①⑥・②⑦・③⑧・④⑨）している場合は、
+// 対応破壊ではなく破壊をカバーする吉数として扱う（2026-12-01 中尾の判断。例：1969-11-01のJ場⑥-①）
+function computeCoverSet(yearB, monthB) {
+  const yF = new Set(), mF = new Set();
+  if (yearB.meta.opp5Pos != null) yF.add(yearB.meta.opp5Pos);
+  if (yearB.meta.oppZPos != null) yF.add(yearB.meta.oppZPos);
+  if (monthB.meta.opp5Pos != null) mF.add(monthB.meta.opp5Pos);
+  if (monthB.meta.oppZPos != null) mF.add(monthB.meta.oppZPos);
+  const hakai = new Set([...yearB.meta.hakai, ...monthB.meta.hakai]);
+  const taio = new Set(), tFromY = new Set(), tFromM = new Set();
+  yF.forEach(f => { const mv = monthB.nums[f]; if (!hakai.has(mv)) { taio.add(mv); tFromY.add(mv); } });
+  mF.forEach(f => { const yv = yearB.nums[f]; if (!hakai.has(yv)) { taio.add(yv); tFromM.add(yv); } });
+  const jun = new Set([...tFromY].filter(v => tFromM.has(v)));
+  const cover = new Set();
+  const plain = [...taio].filter(v => !jun.has(v));
+  if (plain.length === 1) {
+    const v = plain[0];
+    const partner = n => n === 5 ? 5 : (n < 5 ? n + 5 : n - 5);
+    let ok = false;
+    mF.forEach(f => { if (yearB.nums[f] === v && hakai.has(monthB.nums[f]) && partner(monthB.nums[f]) === v) ok = true; });
+    yF.forEach(f => { if (monthB.nums[f] === v && hakai.has(yearB.nums[f]) && partner(yearB.nums[f]) === v) ok = true; });
+    if (ok) cover.add(v);
+  }
+  return cover;
+}
+
+function renderTainai(birthYN, birthYZ, birthSy, currentSy, sex, birthTaio, birthMonthBoard, birthCover) {
   const band = document.getElementById('tainaiBand');
   const desc = document.getElementById('tainaiDesc');
   const tbl  = document.getElementById('tainaiTable');
@@ -1638,9 +1678,10 @@ function renderTainai(birthYN, birthYZ, birthSy, currentSy, sex, birthTaio, birt
     `破壊数（月）(✕): <span style="color:var(--hakai)">${hakaiArrMonth||'なし'}</span>　` +
     `準破壊数(▲▲): <span style="color:var(--taio);font-weight:700">${junHakaiArr||'なし'}</span>　` +
     `対応破壊(▲): <span style="color:var(--taio)">${taioArr||'なし'}</span>　` +
+    ((birthCover && birthCover.size) ? `合局カバー(◎・吉数): <span style="color:#b8860b;font-weight:700">${[...birthCover].map(v=>NUMS[v]||v).join('・')}</span>　` : '') +
     `性別: ${sex==='M'?'男性':'女性'}`;
-  function markStr(n, z, hakai, taio, delta) {
-    const m = hakai ? '✕' : taio ? '▲' : delta ? '△' : '';
+  function markStr(n, z, hakai, taio, delta, cover) {
+    const m = hakai ? '✕' : cover ? '◎' : taio ? '▲' : delta ? '△' : '';
     return m + (NUMS[n]||n) + z;
   }
 
@@ -1668,6 +1709,8 @@ function renderTainai(birthYN, birthYZ, birthSy, currentSy, sex, birthTaio, birt
     if (r.blkStart) {
       const blkTaio    = !r.blkHakai    && birthTaioLocal.has(r.blk.n);
       const blkSubTaio = !r.blkSubHakai && birthTaioLocal.has(r.blkSub.n);
+      const blkCover    = !r.blkHakai    && birthCover && birthCover.has(r.blk.n);
+      const blkSubCover = !r.blkSubHakai && birthCover && birthCover.has(r.blkSub.n);
       const blkDeltaT    = !r.blkHakai    && !blkTaio    && getBirthHakai(r.blk.n,    r.blk.z).has(birthYN);
       const blkSubDeltaT = !r.blkSubHakai && !blkSubTaio && getBirthHakai(r.blkSub.n, r.blkSub.z).has(birthYN);
       const trH = tbody.insertRow();
@@ -1679,15 +1722,15 @@ function renderTainai(birthYN, birthYZ, birthSy, currentSy, sex, birthTaio, birt
 
       // 顕在波動
       const tdHM = trH.insertCell();
-      const blkStr = markStr(r.blk.n, r.blk.z, r.blkHakai, blkTaio, blkDeltaT);
-      const blkSubStr = markStr(r.blkSub.n, r.blkSub.z, r.blkSubHakai, blkSubTaio, blkSubDeltaT);
+      const blkStr = markStr(r.blk.n, r.blk.z, r.blkHakai, blkTaio, blkDeltaT, blkCover);
+      const blkSubStr = markStr(r.blkSub.n, r.blkSub.z, r.blkSubHakai, blkSubTaio, blkSubDeltaT, blkSubCover);
       // 顕在－潜在 を1セルに表示
       if (auxCyc) { const tdHA = trH.insertCell(); }
       if (isBigX(r)) { trH.style.background = BIGX; trH.title = '主波動の大クロス（表裏とも生年数）'; }
       tdHM.innerHTML =
-        `<span style="color:${r.blkHakai?'var(--hakai)':blkTaio?'var(--taio)':blkDeltaT?'var(--taio)':'inherit'}">${blkStr}</span>` +
+        `<span style="color:${r.blkHakai?'var(--hakai)':blkCover?'#b8860b':blkTaio?'var(--taio)':blkDeltaT?'var(--taio)':'inherit'}">${blkStr}</span>` +
         `<span style="color:var(--muted)"> - </span>` +
-        `<span style="color:${r.blkSubHakai?'var(--hakai)':blkSubTaio?'var(--taio)':blkSubDeltaT?'var(--taio)':'inherit'}">${blkSubStr}</span>`;
+        `<span style="color:${r.blkSubHakai?'var(--hakai)':blkSubCover?'#b8860b':blkSubTaio?'var(--taio)':blkSubDeltaT?'var(--taio)':'inherit'}">${blkSubStr}</span>`;
     }
 
     // 通常行
@@ -1711,8 +1754,9 @@ function renderTainai(birthYN, birthYZ, birthSy, currentSy, sex, birthTaio, birt
     tdY.textContent = '　' + r.calYear + (r.isNow ? '★' : '');
 
     const tdM = tr.insertCell();
-    const mainDelta = !r.mainHakai && !taio && getBirthHakai(r.main.n, r.main.z).has(birthYN);
-    tdM.textContent = markStr(r.main.n, r.main.z, r.mainHakai, taio, mainDelta);
+    const mainCover = !r.mainHakai && birthCover && birthCover.has(r.main.n);
+    const mainDelta = !r.mainHakai && !taio && !mainCover && getBirthHakai(r.main.n, r.main.z).has(birthYN);
+    tdM.textContent = markStr(r.main.n, r.main.z, r.mainHakai, taio, mainDelta, mainCover);
     if (auxCyc) {
       const tdA = tr.insertCell();
       if (r.auxStart) { tdA.textContent = auxLabel(r); tdA.style.cssText = 'font-size:12px;color:#555;white-space:nowrap'; }
@@ -1720,12 +1764,13 @@ function renderTainai(birthYN, birthYZ, birthSy, currentSy, sex, birthTaio, birt
       if (auxFromRow && isBigXAux(auxFromRow)) { tdA.style.background = BIGX; tdA.title = '補助波動の大クロス（表裏とも生年数）'; }
     }
     if (r.mainHakai)     tdM.className = 'tc-hakai';
+    else if (mainCover)  tdM.className = 'tc-cover';
     else if (taio)       tdM.className = 'tc-taio';
     else if (mainDelta)  tdM.className = 'tc-taio';
   });
 
   // 波動図（試作）を描く
-  renderWaveFig(rows, birthYN, birthSy, birthTaioLocal);
+  renderWaveFig(rows, birthYN, birthSy, birthTaioLocal, birthCover);
 
   // サイドメモ欄を生成（波動テーブルの横）
   const sideMemo = document.getElementById('tainaiSideMemo');
@@ -2654,7 +2699,7 @@ function renderCompat() {
     const cEl = document.getElementById('cClean');
     if (cEl) {
       const block = (person, sn, gn) =>
-        `<div style="margin-bottom:28px">${cleanPanelHTML(sn, gn, `${person.y}.${String(person.m).padStart(2, '0')}.${String(person.d).padStart(2, '0')}`, person.base, sectionHakaiSet(person.base), new Set())}</div>`;
+        `<div style="margin-bottom:28px">${cleanPanelHTML(sn, gn, `${person.y}.${String(person.m).padStart(2, '0')}.${String(person.d).padStart(2, '0')}`, person.base, sectionHakaiSet(person.base), new Set(), new Set())}</div>`;
       cEl.innerHTML =
         block(A, document.getElementById('caSurname').value, document.getElementById('caGiven').value) +
         block(B, document.getElementById('cbSurname').value, document.getElementById('cbGiven').value);
@@ -2813,7 +2858,7 @@ function renderParallel() {
     if (pEl) {
       const head = (t) => `<div style="font-size:15px;font-weight:700;margin:0 0 6px">${t}</div>`;
       const block = (sn, gn, bdVal, bs) =>
-        cleanPanelHTML(sn, gn, (bdVal || '').replace(/-/g, '.'), bs, sectionHakaiSet(bs), new Set());
+        cleanPanelHTML(sn, gn, (bdVal || '').replace(/-/g, '.'), bs, sectionHakaiSet(bs), new Set(), new Set());
       pEl.innerHTML =
         head('出生') + block(bSurname, bGiven, bdVal, bBase) +
         '<div style="height:26px"></div>' + head('改名後') + block(rSurname, rGiven, pVal, rBase);
@@ -2911,7 +2956,8 @@ function render(){
   const birthTaioYear = new Set();
   const birthHakai = new Set([...birthYearBoard.meta.hakai,...birthMonthBoard.meta.hakai]);
   bmFields.forEach(f=>{const yv=birthYearBoard.nums[f];if(!birthHakai.has(yv))birthTaioYear.add(yv);});
-  renderTainai(ymBirth.yN, ymBirth.yZ, ymBirth.sy, currentSy, sex, birthTaioYear, birthMonthBoard);
+  g_cover = computeCoverSet(birthYearBoard, birthMonthBoard);
+  renderTainai(ymBirth.yN, ymBirth.yZ, ymBirth.sy, currentSy, sex, birthTaioYear, birthMonthBoard, g_cover);
   const isPreSetsubun=(ym.sy<y)||(ym.sy===y&&ym.sm<m);
   const dp=chooseDay(sy,sm,sd);const day=dp.chosen;
   const base={yN:ym.yN,yZ:ym.yZ,mN:ym.mN,mZ:ym.mZ,dN:day.n,dZ:day.z,surface:[ym.yN,r9n(sm),r9n(sd)]};
@@ -2963,34 +3009,40 @@ function render(){
   // 準破壊数 = 年でも月でも対応破壊になっている値（破壊数除外）
   const junHakai=new Set([...taioFromYear].filter(v=>taioFromMonth.has(v)));
 
+  // 合局カバー（吉数◎）：computeCoverSet で判定（2026-12-01 中尾の判断）
+  const cover=computeCoverSet(year, month);
+
   // グローバルに保存して姓名判断に反映
   g_hakai=hakai;
   g_taio=taio;
   g_junHakai=junHakai;
+  g_cover=cover;
 
   // 表面数理など
   const surfaceEl=document.getElementById('surfaceSeq');surfaceEl.innerHTML='';
   base.surface.forEach(v=>{
     const el=document.createElement('div');
-    el.className='chip surface-chip'+(hakai.has(v)?' hakai':taio.has(v)?' taio':'');
+    el.className='chip surface-chip'+(hakai.has(v)?' hakai':cover.has(v)?' cover':taio.has(v)?' taio':'');
     if(hakai.has(v)){const m=document.createElement('span');m.className='mark';m.textContent='✕';el.appendChild(m);}
+    else if(cover.has(v)){const m=document.createElement('span');m.className='mark';m.textContent='◎';el.appendChild(m);}
     else if(taio.has(v)){const m=document.createElement('span');m.className='mark';m.textContent='▲';el.appendChild(m);}
     el.appendChild(document.createTextNode(v));
     surfaceEl.appendChild(el);
   });
   const lifeEl=document.getElementById('lifeCode');lifeEl.innerHTML='';
-  {const c=document.createElement('div');c.className='chip surface-chip'+(hakai.has(base.life)?' hakai':taio.has(base.life)?' taio':'');if(hakai.has(base.life)){const m=document.createElement('span');m.className='mark';m.textContent='✕';c.appendChild(m);}else if(taio.has(base.life)){const m=document.createElement('span');m.className='mark';m.textContent='▲';c.appendChild(m);}c.appendChild(document.createTextNode(base.life));lifeEl.appendChild(c);}
+  {const c=document.createElement('div');c.className='chip surface-chip'+(hakai.has(base.life)?' hakai':cover.has(base.life)?' cover':taio.has(base.life)?' taio':'');if(hakai.has(base.life)){const m=document.createElement('span');m.className='mark';m.textContent='✕';c.appendChild(m);}else if(cover.has(base.life)){const m=document.createElement('span');m.className='mark';m.textContent='◎';c.appendChild(m);}else if(taio.has(base.life)){const m=document.createElement('span');m.className='mark';m.textContent='▲';c.appendChild(m);}c.appendChild(document.createTextNode(base.life));lifeEl.appendChild(c);}
   const chokEl=document.getElementById('chokureiSeq');chokEl.innerHTML='';
   base.chok.forEach(v=>{
     const el=document.createElement('div');
-    el.className='chip surface-chip'+(hakai.has(v)?' hakai':taio.has(v)?' taio':'');
+    el.className='chip surface-chip'+(hakai.has(v)?' hakai':cover.has(v)?' cover':taio.has(v)?' taio':'');
     if(hakai.has(v)){const m=document.createElement('span');m.className='mark';m.textContent='✕';el.appendChild(m);}
+    else if(cover.has(v)){const m=document.createElement('span');m.className='mark';m.textContent='◎';el.appendChild(m);}
     else if(taio.has(v)){const m=document.createElement('span');m.className='mark';m.textContent='▲';el.appendChild(m);}
     el.appendChild(document.createTextNode(v));
     chokEl.appendChild(el);
   });
   const latentEl=document.getElementById('latentCode');latentEl.innerHTML='';
-  {const c=document.createElement('div');c.className='chip surface-chip'+(hakai.has(base.latent)?' hakai':taio.has(base.latent)?' taio':'');if(hakai.has(base.latent)){const m=document.createElement('span');m.className='mark';m.textContent='✕';c.appendChild(m);}else if(taio.has(base.latent)){const m=document.createElement('span');m.className='mark';m.textContent='▲';c.appendChild(m);}c.appendChild(document.createTextNode(base.latent));latentEl.appendChild(c);}
+  {const c=document.createElement('div');c.className='chip surface-chip'+(hakai.has(base.latent)?' hakai':cover.has(base.latent)?' cover':taio.has(base.latent)?' taio':'');if(hakai.has(base.latent)){const m=document.createElement('span');m.className='mark';m.textContent='✕';c.appendChild(m);}else if(cover.has(base.latent)){const m=document.createElement('span');m.className='mark';m.textContent='◎';c.appendChild(m);}else if(taio.has(base.latent)){const m=document.createElement('span');m.className='mark';m.textContent='▲';c.appendChild(m);}c.appendChild(document.createTextNode(base.latent));latentEl.appendChild(c);}
   const yearLayerEl=document.getElementById('yearLayerSeq');yearLayerEl.innerHTML='';
   const yearLayerNote=document.getElementById('yearLayerNote');
   if(isPreSetsubun){yearLayerEl.appendChild(makeBadge(2));yearLayerEl.appendChild(makeBadge(8));yearLayerEl.appendChild(makeBadge(5));yearLayerNote.innerHTML='節分以前は13月=4として、天=②・地=⑧・人=⑤。';}
@@ -3004,7 +3056,7 @@ function render(){
   // 月盤破壊数リスト
   document.getElementById('hakaiMonthList').innerHTML=hakaiMonth.size?Array.from(hakaiMonth).sort((a,b)=>a-b).map(v=>`<span class="bchip red">✕ ${NUMS[v]||v}（月）</span>`).join(''):'<span class="bchip">なし</span>';
   // 対応破壊一覧
-  document.getElementById('destructList').innerHTML=des.length?des.map(x=>`<span class="bchip red">${x}</span>`).join(''):'<span class="bchip">該当なし</span>';
+  document.getElementById('destructList').innerHTML=(des.length?des.map(x=>`<span class="bchip red">${x}</span>`).join(''):'<span class="bchip">該当なし</span>')+(cover.size?[...cover].map(v=>`<span class="bchip" style="background:#fdf6e0;border-color:#d4a017;color:#8a6d00">◎ ${NUMS[v]||v}（合局でカバー・吉数）</span>`).join(''):'');
   // 準破壊数（年・月共通）
   document.getElementById('junHakaiList').innerHTML=junHakai.size?Array.from(junHakai).sort((a,b)=>a-b).map(v=>`<span class="bchip alert-chip">▲▲ ${NUMS[v]||v}（準破壊）</span>`).join(''):'<span class="bchip">なし</span>';
   // 準破壊一覧は削除
@@ -3040,7 +3092,7 @@ function render(){
   analyze();
 
   // すっきり表示の内容も更新
-  try { buildCleanView({ base, ym, year, month, day: boards[2], hakai, taio }); } catch (e) { console.error(e); }
+  try { buildCleanView({ base, ym, year, month, day: boards[2], hakai, taio, cover }); } catch (e) { console.error(e); }
   // すっきり表示を基本にする（自分で切り替えた後はその選択を保つ）
   if (!cleanTouched && !cleanOn) setClean(true);
 }
