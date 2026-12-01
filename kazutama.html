@@ -3478,5 +3478,50 @@ window.addEventListener('DOMContentLoaded',()=>{
   <div style="margin-top:8px">
     お問い合わせ：
     <a href="mailto:akatsukireika3@gmail.com" style="color:#2E75B6;text-decoration:none">akatsukireika3@gmail.com</a>
-    ／
-    <a href="https://akatsukireika.info/for
+<script>
+// 鑑定履歴（ブラウザ内に保存。選ぶと呼び出して表示する）
+(function(){
+  var KEY='kazutama_history';
+  function load(){ try{ return JSON.parse(localStorage.getItem(KEY)||'[]'); }catch(e){ return []; } }
+  function save(h){ try{ localStorage.setItem(KEY, JSON.stringify(h)); }catch(e){} }
+  var runBtn=document.getElementById('runBtn');
+  if(!runBtn) return;
+  var row=runBtn.closest('.input-row')||runBtn.parentElement;
+  var box=document.createElement('div');
+  box.className='input-row';
+  box.style.marginTop='6px';
+  box.innerHTML='<label style="font-size:13px;color:var(--muted)">履歴</label><select id="histSel" style="flex:1;min-width:160px"></select><button type="button" id="histClear" style="font-size:12px">履歴を消す</button>';
+  row.parentElement.insertBefore(box, row.nextSibling);
+  var sel=box.querySelector('#histSel');
+  function refresh(){
+    var h=load();
+    sel.innerHTML='<option value="">（選ぶと呼び出します）</option>';
+    h.forEach(function(e,i){ var o=document.createElement('option'); o.value=i; o.textContent=((e.surname+' '+e.given).trim()||'（名前なし）')+'（'+e.bd+'）'; sel.appendChild(o); });
+  }
+  runBtn.addEventListener('click', function(){
+    var sn=document.getElementById('surname').value.trim();
+    var gn=document.getElementById('givenName').value.trim();
+    var bd=document.getElementById('bd').value;
+    if(!bd && !sn && !gn) return;
+    var e={surname:sn, given:gn, bd:bd, bt:document.getElementById('bt').value||'', sex:(document.getElementById('sexM').checked?'M':'F')};
+    var h=load().filter(function(x){ return !(x.surname===e.surname&&x.given===e.given&&x.bd===e.bd&&x.bt===e.bt&&x.sex===e.sex); });
+    h.unshift(e); if(h.length>30) h=h.slice(0,30);
+    save(h); refresh();
+  });
+  sel.addEventListener('change', function(){
+    if(sel.value==='') return;
+    var e=load()[Number(sel.value)]; if(!e) return;
+    document.getElementById('surname').value=e.surname||'';
+    document.getElementById('givenName').value=e.given||'';
+    document.getElementById('bd').value=e.bd||'';
+    document.getElementById('bt').value=e.bt||'';
+    if(e.sex==='M') document.getElementById('sexM').checked=true; else document.getElementById('sexF').checked=true;
+    runBtn.click();
+    sel.value='';
+  });
+  box.querySelector('#histClear').addEventListener('click', function(){
+    if(confirm('履歴をすべて消しますか？')){ save([]); refresh(); }
+  });
+  refresh();
+})();
+</script>
