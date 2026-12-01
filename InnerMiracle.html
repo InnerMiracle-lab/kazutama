@@ -327,6 +327,17 @@ hr{border:none;border-top:1px solid var(--line);margin:20px 0}
         <button id="cleanPBtn" type="button" style="background:#888">表示する</button>
       </div>
       <div id="cleanPBody" style="margin-top:10px"></div>
+      <div id="cleanPWaves" style="margin-top:16px;display:none">
+        <h4 id="cvTrunkHead" style="margin:10px 0 4px"></h4>
+        <div id="cvSeinenDesc" style="font-size:13px;color:#444;margin-bottom:4px"></div>
+        <div style="overflow-x:auto"><table id="cvSeinenTable" style="border-collapse:collapse;font-size:14px;white-space:nowrap"></table></div>
+        <h4 id="cvEventHead" style="margin:16px 0 4px"></h4>
+        <div id="cvEventDesc" style="font-size:13px;color:#444;margin-bottom:4px"></div>
+        <div style="overflow-x:auto"><table id="cvEventTable" style="border-collapse:collapse;font-size:14px;white-space:nowrap"></table></div>
+        <h4 id="cvJinmeiHead" style="margin:16px 0 4px"></h4>
+        <div id="cvJinmeiDesc" style="font-size:13px;color:#444;margin-bottom:4px"></div>
+        <div style="overflow-x:auto"><table id="cvJinmeiTable" style="border-collapse:collapse;font-size:14px;white-space:nowrap"></table></div>
+      </div>
     </div>
     <div style="margin-top:28px">
       <div style="font-size:15px;font-weight:700;margin-bottom:6px">相性の数理盤</div>
@@ -1349,6 +1360,29 @@ document.getElementById('cleanPBtn').addEventListener('click', () => {
   body.innerHTML = (src && src.innerHTML && !alertTxt)
     ? src.innerHTML
     : `<div style="font-size:13px;color:#a33">${alertTxt || '改名後の姓名と改名日を入力してください。'}</div>`;
+  // 並列波動の年表も、すっきり画面に出す
+  const wv = document.getElementById('cleanPWaves');
+  try {
+    const [by, bm, bd] = (document.getElementById('bd').value || '').split('-').map(Number);
+    const [ry, rm, rd] = (document.getElementById('cvPDate').value || '').split('-').map(Number);
+    const bBase = by ? buildBase(by, bm, bd) : null;
+    const rBase = ry ? buildBase(ry, rm, rd) : null;
+    if (bBase && rBase && !alertTxt) {
+      const sex = document.querySelector('input[name=sex]:checked')?.value || 'M';
+      const csy = currentSetsuYear();
+      const bName = (cleanName(document.getElementById('surname').value) + ' ' + cleanName(document.getElementById('givenName').value)).trim();
+      const rName = `${cleanName(document.getElementById('cvPSurname').value)} ${cleanName(document.getElementById('cvPGiven').value)}`;
+      document.getElementById('cvTrunkHead').textContent = `生年波動（出生から${bName ? '・' + bName : ''}）`;
+      document.getElementById('cvEventHead').textContent = `改名（イベント）時の年波動（${rName}・${ry}年〜）`;
+      document.getElementById('cvJinmeiHead').textContent = `改称時の人名数波動（${rName}・${ry}年〜）`;
+      fillParallelSeinenWave('cvSeinenDesc', 'cvSeinenTable', bBase, bBase, sex, csy, false);
+      fillParallelSeinenWave('cvEventDesc', 'cvEventTable', rBase, bBase, sex, csy, true);
+      fillParallelJinmeiWave('cvJinmeiDesc', 'cvJinmeiTable', rBase, bBase, document.getElementById('cvPSurname').value, document.getElementById('cvPGiven').value, csy, true);
+      wv.style.display = 'block';
+    } else {
+      wv.style.display = 'none';
+    }
+  } catch (e) { console.error(e); wv.style.display = 'none'; }
 });
 document.getElementById('cleanCBtn').addEventListener('click', () => {
   const setSex = (srcName, dstName) => {
