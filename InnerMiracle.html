@@ -339,6 +339,7 @@ hr{border:none;border-top:1px solid var(--line);margin:20px 0}
       </div>
       <div id="cleanPBody" style="margin-top:10px"></div>
       <div id="cleanPWaves" style="margin-top:16px;display:none">
+        <div id="cleanPRenamePos" style="display:none;font-size:14px;font-weight:700;background:#eef3f9;border-radius:8px;padding:8px 10px;margin-bottom:8px"></div>
         <h4 id="cvTrunkHead" style="margin:10px 0 4px"></h4>
         <div id="cvSeinenDesc" style="font-size:13px;color:#444;margin-bottom:4px"></div>
         <div style="overflow-x:auto"><table id="cvSeinenTable" style="border-collapse:collapse;font-size:14px;white-space:nowrap"></table></div>
@@ -1418,16 +1419,31 @@ document.getElementById('cleanPBtn').addEventListener('click', () => {
       fillParallelSeinenWave('cvSeinenDesc', 'cvSeinenTable', bBase, bBase, sex, csy, false);
       fillParallelSeinenWave('cvEventDesc', 'cvEventTable', rBase, bBase, sex, csy, true);
       fillParallelJinmeiWave('cvJinmeiDesc', 'cvJinmeiTable', rBase, bBase, document.getElementById('cvPSurname').value, document.getElementById('cvPGiven').value, csy, true);
-      // 波動図も出す（改名時の年波動と、改称時の人名数波動）
+      // 改名が生年波動のどの周期に当たるかを表示する
+      try {
+        const bRows = calcTainai(bBase.yN, bBase.yZ, bBase.sy, csy, 90, sex).rows;
+        let pIdx = -1;
+        bRows.forEach((r, i) => { if (r.blkStart && r.calYear <= rBase.sy) pIdx = i; });
+        const posEl = document.getElementById('cleanPRenamePos');
+        if (pIdx >= 0) {
+          const pRow = bRows[pIdx];
+          let pEnd = bRows[bRows.length - 1].calYear;
+          for (let i = pIdx + 1; i < bRows.length; i++) { if (bRows[i].blkStart) { pEnd = bRows[i].calYear - 1; break; } }
+          const pair = `${pRow.blkHakai ? '✕' : ''}${NUMS[pRow.blk.n]}${pRow.blk.z}－${NUMS[pRow.blkSub.n]}${pRow.blkSub.z}`;
+          posEl.textContent = `改名（${ry}年）は、生年波動の周期「${pair}（${pRow.calYear}〜${pEnd}年）」の${rBase.sy - pRow.calYear + 1}年目にあたります。${pRow.blkHakai ? '表の波動が破壊の周期です。' : ''}`;
+          posEl.style.display = 'block';
+        } else posEl.style.display = 'none';
+      } catch (e) { console.error(e); }
+      // 波動図も出す（改名時の年波動と、改称時の人名数波動）。周期の括り（枠）は付けない
       const rHakai = getBirthHakai(rBase.yN, rBase.yZ);
       const eRows = calcYearlyWaveFrom(rBase.yN, rBase.yZ, bBase.yN, bBase.yZ, bBase.sy, rBase.sy, TAINAI_CYCLE[rBase.yN] || 3, TAINAI_AUX[rBase.yN] || 0, tainaiMainDir(rBase.yN, rBase.yZ, sex), rHakai, 90, csy, true)
         .filter(r => r.calYear >= Math.max(bBase.sy, rBase.sy));
-      setCleanFig('cleanPEventFigBox', eRows, rBase.yN, rBase.sy, new Set());
+      setCleanFig('cleanPEventFigBox', eRows, rBase.yN, rBase.sy, new Set(), true);
       const jp2 = jinmeiParams(document.getElementById('cvPSurname').value, document.getElementById('cvPGiven').value);
       if (jp2) {
         const jjRows = calcYearlyWaveFrom(jp2.wBase, rBase.yZ, bBase.yN, bBase.yZ, bBase.sy, rBase.sy, jp2.cycle, jp2.aux, +1, rHakai, 90, csy, true)
           .filter(r => r.calYear >= Math.max(bBase.sy, rBase.sy));
-        setCleanFig('cleanPJinmeiFigBox', jjRows, jp2.wBase, rBase.sy, new Set());
+        setCleanFig('cleanPJinmeiFigBox', jjRows, jp2.wBase, rBase.sy, new Set(), true);
       } else {
         setCleanFig('cleanPJinmeiFigBox', [], 0, rBase.sy, new Set());
       }
@@ -1489,7 +1505,7 @@ function autoClean(panelId) {
 }
 
 // 波動図（試作）：生年波動を数字の流れ＋周期の括り＋クロスで描く（中尾の手書き式）
-function waveFigSVG(rows, baseN, baseStartYear, taioSet, showSmallX, coverSet) {
+function waveFigSVG(rows, baseN, baseStartYear, taioSet, showSmallX, coverSet, noBracket) {
   const W = 30, X0 = 16, DIGY = 66, H = 216;
   const totalW = X0 * 2 + rows.length * W;
   const cx = (i) => X0 + i * W + W / 2;
@@ -1548,7 +1564,7 @@ function waveFigSVG(rows, baseN, baseStartYear, taioSet, showSmallX, coverSet) {
   // 周期の括りと表－裏
   periods.forEach((p) => {
     const [x1, x2] = pSpan(p);
-    s += `<path d="M ${x1 + 2} 88 L ${x1 + 2} 94 L ${x2 - 2} 94 L ${x2 - 2} 88" fill="none" stroke="#333" stroke-width="1.4"/>`;
+    if (!noBracket) s += `<path d="M ${x1 + 2} 88 L ${x1 + 2} 94 L ${x2 - 2} 94 L ${x2 - 2} 88" fill="none" stroke="#333" stroke-width="1.4"/>`;
     const hakaiP = p.row.blkHakai;
     s += `<text x="${(x1 + x2) / 2}" y="112" font-size="12.5" fill="${hakaiP ? '#b03a2e' : '#333'}" text-anchor="middle">${pairStr(p.row)}</text>`;
     if (hakaiP) s += `<text x="${(x1 + x2) / 2}" y="130" font-size="12" font-weight="700" fill="#b03a2e" text-anchor="middle">破壊期</text>`;
@@ -1586,11 +1602,11 @@ function renderWaveFig(rows, baseN, baseStartYear, taioSet, coverSet) {
 }
 
 // すっきり画面の波動図（命数・人名数・改名用）を描く。小クロスも出す
-function setCleanFig(boxId, rows, baseN, startYear, taioSet) {
+function setCleanFig(boxId, rows, baseN, startYear, taioSet, noBracket) {
   const box = document.getElementById(boxId);
   if (!box) return;
   if (!rows || !rows.length) { box.innerHTML = ''; return; }
-  box.innerHTML = waveFigSVG(rows, baseN, startYear, taioSet, true, g_cover);
+  box.innerHTML = waveFigSVG(rows, baseN, startYear, taioSet, true, g_cover, noBracket);
   const nowIdx = rows.findIndex(r => r.isNow);
   if (nowIdx >= 0) box.scrollLeft = Math.max(0, 16 + nowIdx * 30 + 15 - 120);
 }
