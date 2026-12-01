@@ -535,9 +535,11 @@ hr{border:none;border-top:1px solid var(--line);margin:20px 0}
       名 <input type="text" id="pGiven" placeholder="例：弘美" style="width:110px"/>
       改名日 <input type="date" id="pDate" min="1907-01-01" max="2060-12-31"/>
       <button id="pBtn" type="button">並列表示</button>
+      <button id="pCleanBtn" type="button" style="background:#888">すっきり表示</button>
     </div>
     <div class="small" id="pAlert" style="color:#a33"></div>
     <div id="pResult" style="display:none">
+      <div id="pClean" style="display:none;background:#fff;border:1px solid #bbb;border-radius:8px;padding:20px;margin:12px 0;color:#111"></div>
       <div style="margin-bottom:4px">
         <button id="pBoardBtn" type="button">数理盤を表示</button>
         <button id="pBirthBoardBtn" type="button">出生の数理盤を表示</button>
@@ -620,9 +622,11 @@ hr{border:none;border-top:1px solid var(--line);margin:20px 0}
       <label style="font-weight:normal"><input type="radio" name="qSex" value="M" checked> 男性</label>
       <label style="font-weight:normal"><input type="radio" name="qSex" value="F"> 女性</label>
       <button id="qBtn" type="button">表示</button>
+      <button id="qCleanBtn" type="button" style="background:#888">すっきり表示</button>
     </div>
     <div class="small" id="qAlert" style="color:#a33"></div>
     <div id="qResult" style="display:none">
+      <div id="qClean" style="display:none;background:#fff;border:1px solid #bbb;border-radius:8px;padding:20px;margin:12px 0;color:#111"></div>
       <h3 id="qHead" style="margin:10px 0 4px"></h3>
       <div class="boards">
         <div class="boardwrap"><div class="btitle">【生年盤】</div><div id="qYear" class="board"></div><div id="qYearLabel" class="board-label"></div></div>
@@ -660,9 +664,11 @@ hr{border:none;border-top:1px solid var(--line);margin:20px 0}
       <label style="font-weight:normal"><input type="radio" name="cbSex" value="M" checked> 男性</label>
       <label style="font-weight:normal"><input type="radio" name="cbSex" value="F"> 女性</label>
       <button id="cBtn" type="button">表示</button>
+      <button id="cCleanBtn" type="button" style="background:#888">すっきり表示</button>
     </div>
     <div class="small" id="cAlert" style="color:#a33"></div>
     <div id="cResult" style="display:none">
+      <div id="cClean" style="display:none;background:#fff;border:1px solid #bbb;border-radius:8px;padding:20px;margin:12px 0;color:#111"></div>
       <h3 id="caName" style="margin:12px 0 4px"></h3>
       <div class="boards">
         <div class="boardwrap"><div class="btitle">【年盤】</div><div id="caYear" class="board"></div><div id="caYearLabel" class="board-label"></div></div>
@@ -1181,53 +1187,82 @@ function cvMark(v, hSet, tSet) {
   if (tSet && tSet.has(v)) return '<span style="color:#e67e22;font-weight:700;font-size:13px">▲</span>';
   return '';
 }
-function cleanNameGroup(label, part) {
+function cleanNameGroup(label, part, hSet, tSet) {
   if (!part || !part.detail.length) return '';
   const chars = part.detail.map(x => `<span class="cv-char" style="font-size:22px">${x.ch}</span>`).join('');
   const strokes = part.detail.map(x => `<span class="cv-char" style="font-size:16px">${x.n}</span>`).join('');
-  const reduced = part.detail.map(x => `<span class="cv-char" style="font-size:12px;color:#666">${r9name(x.n)}</span>`).join('');
+  const reduced = part.detail.map(x => {
+    const rv = r9name(x.n);
+    return `<span class="cv-char" style="font-size:12px;color:#666">${cvMark(rv, hSet, tSet)}${rv}</span>`;
+  }).join('');
   return `<div style="display:inline-block;vertical-align:top">
     <div style="font-size:12px;color:#666">${label}</div>
     <div>${chars}</div><div>${strokes}</div><div>${reduced}</div>
     <div style="text-align:center;font-size:18px;margin-top:2px">${part.total}</div>
-    <div style="text-align:center;font-size:25px">${cvMark(part.reducedTotal, g_hakai, g_taio)}${NUMS[part.reducedTotal]}</div>
+    <div style="text-align:center;font-size:25px">${cvMark(part.reducedTotal, hSet, tSet)}${NUMS[part.reducedTotal]}</div>
   </div>`;
+}
+// すっきり表示のパネル本体（姓名・生年月日・表面数理・命数・潜在命数・三つの盤）
+function cleanPanelHTML(surname, given, bdStr, base, hSet, tSet) {
+  const s = calcPart(surname), g = calcPart(given);
+  const total = s.total + g.total;
+  const circ = (arr) => arr.map(v => `<span style="position:relative;display:inline-block;width:34px;height:34px;line-height:34px;border:1.6px solid #111;border-radius:50%;text-align:center;font-size:19px">${v}<span style="position:absolute;left:-7px;top:-9px;line-height:1">${cvMark(v, hSet, tSet)}</span></span>`).join(' ');
+  const seqRow = (arr, code, label) =>
+    `<div style="display:flex;align-items:center;gap:12px;margin-top:8px">${circ(arr)}<span style="font-size:22px">→</span><span style="position:relative;display:inline-block;width:38px;height:38px;line-height:38px;border:1.8px solid #111;border-radius:50%;text-align:center;font-size:21px">${code}<span style="position:absolute;left:-7px;top:-9px;line-height:1">${cvMark(code, hSet, tSet)}</span></span><span style="font-size:16px">${label}</span></div>`;
+  return `<div style="display:flex;gap:44px;flex-wrap:wrap;align-items:flex-start">
+      <div>${cleanNameGroup('姓 名', s, hSet, tSet)}
+        <div style="display:inline-block;vertical-align:top;margin-left:26px">${cleanNameGroup('　', g, hSet, tSet)}</div>
+        <div style="display:inline-block;vertical-align:top;margin-left:26px">
+          <div style="font-size:12px;color:#666">人名数</div>
+          <div style="height:22px"></div>
+          <div style="text-align:center;font-size:18px;margin-top:26px">${(surname || given) ? total : ''}</div>
+          <div style="text-align:center;font-size:25px">${(surname || given) ? cvMark(r9name(total), hSet, tSet) + NUMS[r9name(total)] : ''}</div>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:13px;color:#666">生年月日</div>
+        <div style="font-size:21px;letter-spacing:1px">${bdStr}</div>
+        ${seqRow(base.surface, base.life, '命数')}
+        ${seqRow(base.chok, base.latent, '潜在命数')}
+      </div>
+    </div>
+    <div style="display:flex;gap:30px;flex-wrap:wrap;margin-top:22px">
+      ${cleanBoardHTML(base.boards[0], base.yN, '年')}
+      ${cleanBoardHTML(base.boards[1], base.mN, '月')}
+      ${cleanBoardHTML(base.boards[2], base.dN, '日')}
+    </div>`;
 }
 function buildCleanView(o) {
   const cv = document.getElementById('cleanView');
   if (!cv) return;
   const surname = document.getElementById('surname').value;
   const given = document.getElementById('givenName').value;
-  const s = calcPart(surname), g = calcPart(given);
-  const total = s.total + g.total;
-  const bdVal = document.getElementById('bd').value || '';
-  const bdStr = bdVal.replace(/-/g, '.');
-  const circ = (arr) => arr.map(v => `<span style="position:relative;display:inline-block;width:34px;height:34px;line-height:34px;border:1.6px solid #111;border-radius:50%;text-align:center;font-size:19px">${v}<span style="position:absolute;left:-7px;top:-9px;line-height:1">${cvMark(v, o.hakai, o.taio)}</span></span>`).join(' ');
-  const seqRow = (arr, code, label) =>
-    `<div style="display:flex;align-items:center;gap:12px;margin-top:8px">${circ(arr)}<span style="font-size:22px">→</span><span style="position:relative;display:inline-block;width:38px;height:38px;line-height:38px;border:1.8px solid #111;border-radius:50%;text-align:center;font-size:21px">${code}<span style="position:absolute;left:-7px;top:-9px;line-height:1">${cvMark(code, o.hakai, o.taio)}</span></span><span style="font-size:16px">${label}</span></div>`;
-  cv.innerHTML =
-    `<div style="display:flex;gap:44px;flex-wrap:wrap;align-items:flex-start">
-      <div>${cleanNameGroup('姓 名', s)}
-        <div style="display:inline-block;vertical-align:top;margin-left:26px">${cleanNameGroup('　', g)}</div>
-        <div style="display:inline-block;vertical-align:top;margin-left:26px">
-          <div style="font-size:12px;color:#666">人名数</div>
-          <div style="height:22px"></div>
-          <div style="text-align:center;font-size:18px;margin-top:26px">${(surname || given) ? total : ''}</div>
-          <div style="text-align:center;font-size:25px">${(surname || given) ? cvMark(r9name(total), g_hakai, g_taio) + NUMS[r9name(total)] : ''}</div>
-        </div>
-      </div>
-      <div>
-        <div style="font-size:13px;color:#666">生年月日</div>
-        <div style="font-size:21px;letter-spacing:1px">${bdStr}</div>
-        ${seqRow(o.base.surface, o.base.life, '命数')}
-        ${seqRow(o.base.chok, o.base.latent, '潜在命数')}
-      </div>
-    </div>
-    <div style="display:flex;gap:30px;flex-wrap:wrap;margin-top:22px">
-      ${cleanBoardHTML(o.year, o.ym.yN, '年')}
-      ${cleanBoardHTML(o.month, o.ym.mN, '月')}
-      ${cleanBoardHTML(o.day, o.base.dN, '日')}
-    </div>`;
+  const bdStr = (document.getElementById('bd').value || '').replace(/-/g, '.');
+  cv.innerHTML = cleanPanelHTML(surname, given, bdStr, { surface: o.base.surface, chok: o.base.chok, life: o.base.life, latent: o.base.latent, yN: o.ym.yN, mN: o.ym.mN, dN: o.base.dN, boards: [o.year, o.month, o.day] }, o.hakai, o.taio);
+}
+// 下の方の節（ブログ用・改名・相性）用のすっきり表示
+function sectionHakaiSet(base) {
+  return new Set([...getBirthHakai(base.yN, base.yZ), ...getBirthHakai(base.mN, base.mZ)]);
+}
+function buildSectionClean(panelId, surname, given, bdVal, base) {
+  const el = document.getElementById(panelId);
+  if (!el) return;
+  el.innerHTML = cleanPanelHTML(surname, given, (bdVal || '').replace(/-/g, '.'), base, sectionHakaiSet(base), new Set());
+}
+wireSectionClean('qCleanBtn', 'qClean', 'qResult');
+wireSectionClean('pCleanBtn', 'pClean', 'pResult');
+wireSectionClean('cCleanBtn', 'cClean', 'cResult');
+function wireSectionClean(btnId, panelId, resultId) {
+  const btn = document.getElementById(btnId), panel = document.getElementById(panelId);
+  if (!btn || !panel) return;
+  let on = false;
+  btn.addEventListener('click', () => {
+    on = !on;
+    panel.style.display = on ? 'block' : 'none';
+    btn.textContent = on ? '通常表示' : 'すっきり表示';
+    const res = document.getElementById(resultId);
+    if (res) [...res.children].forEach(el => { if (el !== panel) el.classList.toggle('clean-hide', on); });
+  });
 }
 
 // 波動図（試作）：生年波動を数字の流れ＋周期の括り＋クロスで描く（中尾の手書き式）
@@ -2346,6 +2381,8 @@ function renderQuick() {
     jDesc.textContent = '姓名を入力すると人名数波動を表示します。';
     jTbl.innerHTML = '';
   }
+  // すっきり表示の内容も更新
+  try { buildSectionClean('qClean', surname, given, val, base); } catch (e) { console.error(e); }
 }
 
 // ── 2. 相性表示 ──
@@ -2378,6 +2415,17 @@ function renderCompat() {
     document.querySelector('input[name=caSex]:checked')?.value || 'M');
   fill('cb', B, document.getElementById('cbSurname').value, document.getElementById('cbGiven').value,
     document.querySelector('input[name=cbSex]:checked')?.value || 'M');
+  // すっきり表示の内容も更新（二人分を上下に並べる）
+  try {
+    const cEl = document.getElementById('cClean');
+    if (cEl) {
+      const block = (person, sn, gn) =>
+        `<div style="margin-bottom:28px">${cleanPanelHTML(sn, gn, `${person.y}.${String(person.m).padStart(2, '0')}.${String(person.d).padStart(2, '0')}`, person.base, sectionHakaiSet(person.base), new Set())}</div>`;
+      cEl.innerHTML =
+        block(A, document.getElementById('caSurname').value, document.getElementById('caGiven').value) +
+        block(B, document.getElementById('cbSurname').value, document.getElementById('cbGiven').value);
+    }
+  } catch (e) { console.error(e); }
 }
 
 // ── 3. 波動の並列表示 ──
@@ -2524,6 +2572,18 @@ function renderParallel() {
     if (sp) sp.dataset.skipYears = String(skipped);
   });
   adjustParallelSpacers();
+  // すっきり表示の内容も更新（出生と改名後を上下に並べる）
+  try {
+    const pEl = document.getElementById('pClean');
+    if (pEl) {
+      const head = (t) => `<div style="font-size:15px;font-weight:700;margin:0 0 6px">${t}</div>`;
+      const block = (sn, gn, bdVal, bs) =>
+        cleanPanelHTML(sn, gn, (bdVal || '').replace(/-/g, '.'), bs, sectionHakaiSet(bs), new Set());
+      pEl.innerHTML =
+        head('出生') + block(bSurname, bGiven, bdVal, bBase) +
+        '<div style="height:26px"></div>' + head('改名後') + block(rSurname, rGiven, pVal, rBase);
+    }
+  } catch (e) { console.error(e); }
 }
 
 // 分岐表の直上のスペーサーの高さを、幹（生年波動）のデータ行の実高さ ×
