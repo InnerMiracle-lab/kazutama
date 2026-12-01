@@ -1150,25 +1150,36 @@ function setClean(on) {
 }
 document.getElementById('cleanBtn').addEventListener('click', () => setClean(!cleanOn));
 
-// 盤の外側に置く印の位置（場の番号→座標）。○はその盤の十二支の場、×は破壊の場。
-const CV_POS = {0:[8,8], 1:[76,4], 2:[144,8], 3:[4,76], 5:[148,76], 6:[8,144], 7:[76,148], 8:[144,144]};
+// 盤の外側に置く印の位置。十二支は枠の線の上（その支が座る側）に置く。
+// ○はその盤の十二支の位置、×（十二支への破壊）は対抗する十二支の位置、
+// ×（5への破壊）は、対抗の場が角の場なら角「かど」に、辺の場ならその支の位置に置く。
+const CV_ZSPOT = {'巳':[36,6], '午':[76,6], '未':[116,6], '申':[146,36], '酉':[146,76], '戌':[146,116], '亥':[116,146], '子':[76,146], '丑':[36,146], '寅':[6,116], '卯':[6,76], '辰':[6,36]};
+const CV_CORNER = {0:[6,6], 2:[146,6], 6:[6,146], 8:[146,146]};
+const CV_EDGE_Z = {1:'午', 3:'卯', 5:'酉', 7:'子'};
 function cleanBoardHTML(b, centerN, label) {
   let cells = '';
   b.nums.forEach(v => { cells += `<div class="cv-cell">${v}</div>`; });
   let marks = '';
   const used = {};
-  const put = (pos, ch) => {
-    if (pos == null || !CV_POS[pos]) return;
-    let [x, y] = CV_POS[pos];
+  const put = (xy, ch) => {
+    if (!xy) return;
+    let [x, y] = xy;
     const key = x + ',' + y;
-    if (used[key]) x += 14;
+    if (used[key]) x += 15;
     used[key] = true;
     marks += `<span class="cv-mark" style="left:${x}px;top:${y}px">${ch}</span>`;
   };
-  put(ZPOS[b.z], '○');
-  put(b.meta.oppZPos, '×');
-  put(b.meta.opp5Pos, '×');
+  put(CV_ZSPOT[b.z], '○');
+  put(CV_ZSPOT[b.meta.oppZodiac], '×');
+  const p5 = b.meta.opp5Pos;
+  if (p5 != null) put(CV_CORNER[p5] || CV_ZSPOT[CV_EDGE_Z[p5]], '×');
   return `<div class="cv-board"><div class="cv-grid">${cells}</div>${marks}<div class="cv-blabel">${centerN}${b.z}　${label}</div></div>`;
+}
+// 破壊数なら✕、対応破壊なら▲を付ける（鑑定アプリ本体の印と同じ）
+function cvMark(v, hSet, tSet) {
+  if (hSet && hSet.has(v)) return '<span style="color:#d32f2f;font-weight:700;font-size:15px">✕</span>';
+  if (tSet && tSet.has(v)) return '<span style="color:#e67e22;font-weight:700;font-size:13px">▲</span>';
+  return '';
 }
 function cleanNameGroup(label, part) {
   if (!part || !part.detail.length) return '';
@@ -1179,7 +1190,7 @@ function cleanNameGroup(label, part) {
     <div style="font-size:12px;color:#666">${label}</div>
     <div>${chars}</div><div>${strokes}</div><div>${reduced}</div>
     <div style="text-align:center;font-size:18px;margin-top:2px">${part.total}</div>
-    <div style="text-align:center;font-size:25px">${NUMS[part.reducedTotal]}</div>
+    <div style="text-align:center;font-size:25px">${cvMark(part.reducedTotal, g_hakai, g_taio)}${NUMS[part.reducedTotal]}</div>
   </div>`;
 }
 function buildCleanView(o) {
@@ -1191,9 +1202,9 @@ function buildCleanView(o) {
   const total = s.total + g.total;
   const bdVal = document.getElementById('bd').value || '';
   const bdStr = bdVal.replace(/-/g, '.');
-  const circ = (arr) => arr.map(v => `<span style="display:inline-block;width:34px;height:34px;line-height:34px;border:1.6px solid #111;border-radius:50%;text-align:center;font-size:19px">${v}</span>`).join(' ');
+  const circ = (arr) => arr.map(v => `<span style="position:relative;display:inline-block;width:34px;height:34px;line-height:34px;border:1.6px solid #111;border-radius:50%;text-align:center;font-size:19px">${v}<span style="position:absolute;left:-7px;top:-9px;line-height:1">${cvMark(v, o.hakai, o.taio)}</span></span>`).join(' ');
   const seqRow = (arr, code, label) =>
-    `<div style="display:flex;align-items:center;gap:12px;margin-top:8px">${circ(arr)}<span style="font-size:22px">→</span><span style="display:inline-block;width:38px;height:38px;line-height:38px;border:1.8px solid #111;border-radius:50%;text-align:center;font-size:21px">${code}</span><span style="font-size:16px">${label}</span></div>`;
+    `<div style="display:flex;align-items:center;gap:12px;margin-top:8px">${circ(arr)}<span style="font-size:22px">→</span><span style="position:relative;display:inline-block;width:38px;height:38px;line-height:38px;border:1.8px solid #111;border-radius:50%;text-align:center;font-size:21px">${code}<span style="position:absolute;left:-7px;top:-9px;line-height:1">${cvMark(code, o.hakai, o.taio)}</span></span><span style="font-size:16px">${label}</span></div>`;
   cv.innerHTML =
     `<div style="display:flex;gap:44px;flex-wrap:wrap;align-items:flex-start">
       <div>${cleanNameGroup('姓 名', s)}
@@ -1202,7 +1213,7 @@ function buildCleanView(o) {
           <div style="font-size:12px;color:#666">人名数</div>
           <div style="height:22px"></div>
           <div style="text-align:center;font-size:18px;margin-top:26px">${(surname || given) ? total : ''}</div>
-          <div style="text-align:center;font-size:25px">${(surname || given) ? NUMS[r9name(total)] : ''}</div>
+          <div style="text-align:center;font-size:25px">${(surname || given) ? cvMark(r9name(total), g_hakai, g_taio) + NUMS[r9name(total)] : ''}</div>
         </div>
       </div>
       <div>
@@ -2733,7 +2744,7 @@ function render(){
   analyze();
 
   // すっきり表示の内容も更新
-  try { buildCleanView({ base, ym, year, month, day: boards[2] }); } catch (e) { console.error(e); }
+  try { buildCleanView({ base, ym, year, month, day: boards[2], hakai, taio }); } catch (e) { console.error(e); }
 }
 
 function setAdj(k,v){if(k==='y')state.adjY=v;if(k==='m')state.adjM=v;if(k==='d')state.adjD=v;render();}
