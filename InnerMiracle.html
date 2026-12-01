@@ -300,7 +300,23 @@ hr{border:none;border-top:1px solid var(--line);margin:20px 0}
     .cv-blabel{position:absolute;left:0;top:172px;width:152px;text-align:center;font-size:17px;font-weight:700;color:#111}
     .cv-char{display:inline-block;width:36px;text-align:center}
   </style>
-  <div id="cleanView" style="display:none;background:#fff;border:1px solid #bbb;border-radius:8px;padding:20px;margin:12px 0;color:#111"></div>
+  <div id="cleanView" style="display:none;background:#fff;border:1px solid #bbb;border-radius:8px;padding:20px;margin:12px 0;color:#111">
+    <div id="cleanMain"></div>
+    <div style="margin-top:28px">
+      <div style="font-size:15px;font-weight:700;margin-bottom:6px">波動図</div>
+      <div id="cleanWaveFigBox" style="overflow-x:auto"></div>
+    </div>
+    <div style="margin-top:28px">
+      <div style="font-size:15px;font-weight:700;margin-bottom:6px">改名の並列波動</div>
+      <button id="cleanPBtn" type="button" style="background:#888">表示する</button>
+      <div id="cleanPBody" style="margin-top:10px"></div>
+    </div>
+    <div style="margin-top:28px">
+      <div style="font-size:15px;font-weight:700;margin-bottom:6px">相性の数理盤</div>
+      <button id="cleanCBtn" type="button" style="background:#888">表示する</button>
+      <div id="cleanCBody" style="margin-top:10px"></div>
+    </div>
+  </div>
 
   <!-- ══ 漢字追加 ══ -->
   <div class="add-kanji-panel">
@@ -1155,7 +1171,8 @@ function setClean(on) {
     if (el === cv || el === header || el.classList.contains('input-row')) return;
     el.classList.toggle('clean-hide', on);
   });
-  if (on && !cv.innerHTML) cv.textContent = '「表示」を押すと、ここに表示されます。';
+  const cm = document.getElementById('cleanMain');
+  if (on && cm && !cm.innerHTML) cm.textContent = '「表示」を押すと、ここに表示されます。';
 }
 document.getElementById('cleanBtn').addEventListener('click', () => { cleanTouched = true; setClean(!cleanOn); });
 
@@ -1240,13 +1257,30 @@ function cleanPanelHTML(surname, given, bdStr, base, hSet, tSet) {
     </div>`;
 }
 function buildCleanView(o) {
-  const cv = document.getElementById('cleanView');
-  if (!cv) return;
+  const main = document.getElementById('cleanMain');
+  if (!main) return;
   const surname = document.getElementById('surname').value;
   const given = document.getElementById('givenName').value;
   const bdStr = (document.getElementById('bd').value || '').replace(/-/g, '.');
-  cv.innerHTML = cleanPanelHTML(surname, given, bdStr, { surface: o.base.surface, chok: o.base.chok, life: o.base.life, latent: o.base.latent, yN: o.ym.yN, mN: o.ym.mN, dN: o.base.dN, boards: [o.year, o.month, o.day] }, o.hakai, o.taio);
+  main.innerHTML = cleanPanelHTML(surname, given, bdStr, { surface: o.base.surface, chok: o.base.chok, life: o.base.life, latent: o.base.latent, yN: o.ym.yN, mN: o.ym.mN, dN: o.base.dN, boards: [o.year, o.month, o.day] }, o.hakai, o.taio);
 }
+// すっきり画面の「改名の並列波動」「相性の数理盤」の表示ボタン
+document.getElementById('cleanPBtn').addEventListener('click', () => {
+  try { renderParallel(); } catch (e) { console.error(e); }
+  const body = document.getElementById('cleanPBody');
+  const src = document.getElementById('pClean');
+  body.innerHTML = (src && src.innerHTML)
+    ? src.innerHTML
+    : '<div style="font-size:13px;color:#a33">詳細表示で、改名後の姓名と改名日を入力して「並列表示」を押してください。</div>';
+});
+document.getElementById('cleanCBtn').addEventListener('click', () => {
+  try { renderCompat(); } catch (e) { console.error(e); }
+  const body = document.getElementById('cleanCBody');
+  const src = document.getElementById('cClean');
+  body.innerHTML = (src && src.innerHTML)
+    ? src.innerHTML
+    : '<div style="font-size:13px;color:#a33">詳細表示で、二人の生年月日を入力して「表示」を押してください。</div>';
+});
 // 下の方の節（ブログ用・改名・相性）用のすっきり表示
 function sectionHakaiSet(base) {
   return new Set([...getBirthHakai(base.yN, base.yZ), ...getBirthHakai(base.mN, base.mZ)]);
@@ -1359,6 +1393,13 @@ function renderWaveFig(rows, baseN, baseStartYear, taioSet) {
   });
   s += '</svg>';
   box.innerHTML = s;
+  // すっきり画面にも同じ波動図を出す（現在の年が見える位置まで寄せる）
+  const cbox = document.getElementById('cleanWaveFigBox');
+  if (cbox) {
+    cbox.innerHTML = s;
+    const nowIdx = rows.findIndex(r => r.isNow);
+    if (nowIdx >= 0) cbox.scrollLeft = Math.max(0, cx(nowIdx) - 120);
+  }
 }
 
 function renderTainai(birthYN, birthYZ, birthSy, currentSy, sex, birthTaio, birthMonthBoard) {
@@ -1904,11 +1945,22 @@ function makeBadge(n,opt={}){
 }
 
 function drawBoard(id,board){
-  // 盤の表示は全体を「すっきり盤」（3×3＋外側に○×）に統一する
-  const el=document.getElementById(id);
-  if(!el||!board) return;
-  el.classList.add('board-clean');
-  el.innerHTML=cleanBoardInnerHTML(board);
+  const el=document.getElementById(id);el.innerHTML='';
+  for(let i=0;i<25;i++){
+    const d=document.createElement('div');d.className='cell';
+    for(const k in OUTER){
+      if(OUTER[k]===i){
+        d.className+=' eto';d.textContent=k;
+        if(k===board.z){const s=document.createElement('span');s.className='mark-eto';d.appendChild(s);}
+        if(k===board.meta.oppZodiac){const s=document.createElement('span');s.className='mark-hakai';s.textContent='✕';d.appendChild(s);}
+        if(board.meta.opp5Pos!=null&&CROSS[board.meta.opp5Pos]&&CROSS[board.meta.opp5Pos].includes(k)){const s=document.createElement('span');s.className='mark-hakai';s.textContent='✕';d.appendChild(s);}
+      }
+    }
+    if(CORNERS[i]){d.className+=' corner';if(board.meta.opp5Pos!=null&&POS_TO_CORNER[board.meta.opp5Pos]===i){const s=document.createElement('span');s.className='mark-hakai';s.textContent='✕';d.appendChild(s);}}
+    const idx=INN.indexOf(i);
+    if(idx!==-1){d.className+=' bnum';const v=board.nums[idx];d.textContent=String(v);if(board.meta.hakai.has(v))d.className+=' red';if(board.triangles.has(idx)){const t=document.createElement('span');t.className='mark-triangle';d.appendChild(t);}}
+    el.appendChild(d);
+  }
 }
 
 function updateSetsuPanel(ym){
