@@ -1288,12 +1288,12 @@ function cleanNameGroup(label, part, hSet, tSet, cSet) {
   </div>`;
 }
 // すっきり表示のパネル本体（姓名・生年月日・表面数理・命数・潜在命数・三つの盤）
-function cleanPanelHTML(surname, given, bdStr, base, hSet, tSet, cSet) {
+function cleanPanelHTML(surname, given, bdStr, base, hSet, tSet, cSet, hSetYear) {
   const s = calcPart(surname), g = calcPart(given);
   const total = s.total + g.total;
   const circ = (arr) => arr.map(v => `<span style="position:relative;display:inline-block;width:34px;height:34px;line-height:34px;border:1.6px solid #111;border-radius:50%;text-align:center;font-size:19px">${v}<span style="position:absolute;left:-7px;top:-9px;line-height:1">${cvMark(v, hSet, tSet, cSet)}</span></span>`).join(' ');
-  const seqRow = (arr, code, label) =>
-    `<div style="display:flex;align-items:center;gap:12px;margin-top:8px">${circ(arr)}<span style="font-size:22px">→</span><span style="position:relative;display:inline-block;width:38px;height:38px;line-height:38px;border:1.8px solid #111;border-radius:50%;text-align:center;font-size:21px">${code}<span style="position:absolute;left:-7px;top:-9px;line-height:1">${cvMark(code, hSet, tSet, cSet)}</span></span><span style="font-size:16px">${label}</span></div>`;
+  const seqRow = (arr, code, label, codeHSet) =>
+    `<div style="display:flex;align-items:center;gap:12px;margin-top:8px">${circ(arr)}<span style="font-size:22px">→</span><span style="position:relative;display:inline-block;width:38px;height:38px;line-height:38px;border:1.8px solid #111;border-radius:50%;text-align:center;font-size:21px">${code}<span style="position:absolute;left:-7px;top:-9px;line-height:1">${cvMark(code, codeHSet || hSet, tSet, cSet)}</span></span><span style="font-size:16px">${label}</span></div>`;
   return `<div style="display:flex;gap:44px;flex-wrap:wrap;align-items:flex-start">
       <div>${cleanNameGroup('姓 名', s, hSet, tSet, cSet)}
         <div style="display:inline-block;vertical-align:top;margin-left:26px">${cleanNameGroup('　', g, hSet, tSet, cSet)}</div>
@@ -1307,8 +1307,8 @@ function cleanPanelHTML(surname, given, bdStr, base, hSet, tSet, cSet) {
       <div>
         <div style="font-size:13px;color:#666">生年月日</div>
         <div style="font-size:21px;letter-spacing:1px">${bdStr}</div>
-        ${seqRow(base.surface, base.life, '命数')}
-        ${seqRow(base.chok, base.latent, '潜在命数')}
+        ${seqRow(base.surface, base.life, '命数', hSetYear)}
+        ${seqRow(base.chok, base.latent, '潜在命数', hSetYear)}
       </div>
     </div>
     <div style="display:flex;gap:30px;flex-wrap:wrap;margin-top:22px">
@@ -1323,7 +1323,7 @@ function buildCleanView(o) {
   const surname = document.getElementById('surname').value;
   const given = document.getElementById('givenName').value;
   const bdStr = (document.getElementById('bd').value || '').replace(/-/g, '.');
-  main.innerHTML = cleanPanelHTML(surname, given, bdStr, { surface: o.base.surface, chok: o.base.chok, life: o.base.life, latent: o.base.latent, yN: o.ym.yN, mN: o.ym.mN, dN: o.base.dN, boards: [o.year, o.month, o.day] }, o.hakai, o.taio, o.cover);
+  main.innerHTML = cleanPanelHTML(surname, given, bdStr, { surface: o.base.surface, chok: o.base.chok, life: o.base.life, latent: o.base.latent, yN: o.ym.yN, mN: o.ym.mN, dN: o.base.dN, boards: [o.year, o.month, o.day] }, o.hakai, o.taio, o.cover, o.hakaiYear);
   try { buildCleanFigs(o, surname, given); } catch (e) { console.error(e); }
   // 相性の一人目が空なら、鑑定中の人を入れておく
   const caS = document.getElementById('cvCaSurname'), caBd = document.getElementById('cvCaBd');
@@ -1436,10 +1436,13 @@ document.getElementById('cleanCBtn').addEventListener('click', () => {
 function sectionHakaiSet(base) {
   return new Set([...getBirthHakai(base.yN, base.yZ), ...getBirthHakai(base.mN, base.mZ)]);
 }
+function sectionHakaiYearSet(base) {
+  return new Set(getBirthHakai(base.yN, base.yZ));
+}
 function buildSectionClean(panelId, surname, given, bdVal, base) {
   const el = document.getElementById(panelId);
   if (!el) return;
-  el.innerHTML = cleanPanelHTML(surname, given, (bdVal || '').replace(/-/g, '.'), base, sectionHakaiSet(base), new Set(), new Set());
+  el.innerHTML = cleanPanelHTML(surname, given, (bdVal || '').replace(/-/g, '.'), base, sectionHakaiSet(base), new Set(), new Set(), sectionHakaiYearSet(base));
 }
 const sectionCleanState = {};
 wireSectionClean('qCleanBtn', 'qClean', 'qResult');
@@ -2687,7 +2690,7 @@ function renderCompat() {
     const cEl = document.getElementById('cClean');
     if (cEl) {
       const block = (person, sn, gn) =>
-        `<div style="margin-bottom:28px">${cleanPanelHTML(sn, gn, `${person.y}.${String(person.m).padStart(2, '0')}.${String(person.d).padStart(2, '0')}`, person.base, sectionHakaiSet(person.base), new Set(), new Set())}</div>`;
+        `<div style="margin-bottom:28px">${cleanPanelHTML(sn, gn, `${person.y}.${String(person.m).padStart(2, '0')}.${String(person.d).padStart(2, '0')}`, person.base, sectionHakaiSet(person.base), new Set(), new Set(), sectionHakaiYearSet(person.base))}</div>`;
       cEl.innerHTML =
         block(A, document.getElementById('caSurname').value, document.getElementById('caGiven').value) +
         block(B, document.getElementById('cbSurname').value, document.getElementById('cbGiven').value);
@@ -2851,7 +2854,7 @@ function renderParallel() {
     if (pEl) {
       const head = (t) => `<div style="font-size:15px;font-weight:700;margin:0 0 6px">${t}</div>`;
       const block = (sn, gn, bdVal, bs) =>
-        cleanPanelHTML(sn, gn, (bdVal || '').replace(/-/g, '.'), bs, sectionHakaiSet(bs), new Set(), new Set());
+        cleanPanelHTML(sn, gn, (bdVal || '').replace(/-/g, '.'), bs, sectionHakaiSet(bs), new Set(), new Set(), sectionHakaiYearSet(bs));
       pEl.innerHTML =
         head('出生') + block(bSurname, bGiven, bdVal, bBase) +
         '<div style="height:26px"></div>' + head('改名後') + block(rSurname, rGiven, pVal, rBase);
@@ -3023,7 +3026,7 @@ function render(){
     surfaceEl.appendChild(el);
   });
   const lifeEl=document.getElementById('lifeCode');lifeEl.innerHTML='';
-  {const c=document.createElement('div');c.className='chip surface-chip'+(hakai.has(base.life)?' hakai':cover.has(base.life)?' cover':taio.has(base.life)?' taio':'');if(hakai.has(base.life)){const m=document.createElement('span');m.className='mark';m.textContent='✕';c.appendChild(m);}else if(cover.has(base.life)){const m=document.createElement('span');m.className='mark';m.textContent='◎';c.appendChild(m);}else if(taio.has(base.life)){const m=document.createElement('span');m.className='mark';m.textContent='▲';c.appendChild(m);}c.appendChild(document.createTextNode(base.life));lifeEl.appendChild(c);}
+  {const c=document.createElement('div');c.className='chip surface-chip'+(hakaiYear.has(base.life)?' hakai':cover.has(base.life)?' cover':taio.has(base.life)?' taio':'');if(hakaiYear.has(base.life)){const m=document.createElement('span');m.className='mark';m.textContent='✕';c.appendChild(m);}else if(cover.has(base.life)){const m=document.createElement('span');m.className='mark';m.textContent='◎';c.appendChild(m);}else if(taio.has(base.life)){const m=document.createElement('span');m.className='mark';m.textContent='▲';c.appendChild(m);}c.appendChild(document.createTextNode(base.life));lifeEl.appendChild(c);}
   const chokEl=document.getElementById('chokureiSeq');chokEl.innerHTML='';
   base.chok.forEach(v=>{
     const el=document.createElement('div');
@@ -3035,7 +3038,7 @@ function render(){
     chokEl.appendChild(el);
   });
   const latentEl=document.getElementById('latentCode');latentEl.innerHTML='';
-  {const c=document.createElement('div');c.className='chip surface-chip'+(hakai.has(base.latent)?' hakai':cover.has(base.latent)?' cover':taio.has(base.latent)?' taio':'');if(hakai.has(base.latent)){const m=document.createElement('span');m.className='mark';m.textContent='✕';c.appendChild(m);}else if(cover.has(base.latent)){const m=document.createElement('span');m.className='mark';m.textContent='◎';c.appendChild(m);}else if(taio.has(base.latent)){const m=document.createElement('span');m.className='mark';m.textContent='▲';c.appendChild(m);}c.appendChild(document.createTextNode(base.latent));latentEl.appendChild(c);}
+  {const c=document.createElement('div');c.className='chip surface-chip'+(hakaiYear.has(base.latent)?' hakai':cover.has(base.latent)?' cover':taio.has(base.latent)?' taio':'');if(hakaiYear.has(base.latent)){const m=document.createElement('span');m.className='mark';m.textContent='✕';c.appendChild(m);}else if(cover.has(base.latent)){const m=document.createElement('span');m.className='mark';m.textContent='◎';c.appendChild(m);}else if(taio.has(base.latent)){const m=document.createElement('span');m.className='mark';m.textContent='▲';c.appendChild(m);}c.appendChild(document.createTextNode(base.latent));latentEl.appendChild(c);}
   const yearLayerEl=document.getElementById('yearLayerSeq');yearLayerEl.innerHTML='';
   const yearLayerNote=document.getElementById('yearLayerNote');
   if(isPreSetsubun){yearLayerEl.appendChild(makeBadge(2));yearLayerEl.appendChild(makeBadge(8));yearLayerEl.appendChild(makeBadge(5));yearLayerNote.innerHTML='節分以前は13月=4として、天=②・地=⑧・人=⑤。';}
@@ -3085,7 +3088,7 @@ function render(){
   analyze();
 
   // すっきり表示の内容も更新
-  try { buildCleanView({ base, ym, year, month, day: boards[2], hakai, taio, cover }); } catch (e) { console.error(e); }
+  try { buildCleanView({ base, ym, year, month, day: boards[2], hakai, taio, cover, hakaiYear }); } catch (e) { console.error(e); }
   // すっきり表示を基本にする（自分で切り替えた後はその選択を保つ）
   if (!cleanTouched && !cleanOn) setClean(true);
 }
