@@ -3565,7 +3565,7 @@ window.addEventListener('DOMContentLoaded',()=>{
   var box=document.createElement('div');
   box.className='input-row';
   box.style.marginTop='6px';
-  box.innerHTML='<label style="font-size:13px;color:var(--muted)">履歴</label><select id="histSel" style="flex:1;min-width:160px"></select><button type="button" id="histClear" style="font-size:12px">履歴を消す</button>';
+  box.innerHTML='<label style="font-size:13px;color:var(--muted)">履歴</label><select id="histSel" style="flex:1;min-width:160px"></select><button type="button" id="histDel" style="font-size:12px">選んだものを消す</button><button type="button" id="histClear" style="font-size:12px">履歴を消す</button>';
   row.parentElement.insertBefore(box, row.nextSibling);
   var sel=box.querySelector('#histSel');
   function refresh(){
@@ -3596,6 +3596,13 @@ window.addEventListener('DOMContentLoaded',()=>{
   });
   box.querySelector('#histClear').addEventListener('click', function(){
     if(confirm('履歴をすべて消しますか？')){ save([]); refresh(); }
+  });
+  box.querySelector('#histDel').addEventListener('click', function(){
+    if(sel.value===''){ alert('消したい履歴を先に選んでください。'); return; }
+    var h=load(); var idx=Number(sel.value); var e=h[idx]; if(!e) return;
+    if(confirm('この履歴を消しますか？\n'+(((e.surname+' '+e.given).trim())||'（名前なし）')+'（'+e.bd+'）')){
+      h.splice(idx,1); save(h); refresh();
+    }
   });
   // 最後に鑑定した人が残っていれば、履歴の最初の一件として取り込む
   if(load().length===0){
