@@ -1467,7 +1467,7 @@ function autoClean(panelId) {
 }
 
 // 波動図（試作）：生年波動を数字の流れ＋周期の括り＋クロスで描く（中尾の手書き式）
-function waveFigSVG(rows, baseN, baseStartYear, taioSet, showSmallX, coverSet, noBracket, mSet) {
+function waveFigSVG(rows, baseN, baseStartYear, taioSet, showSmallX, coverSet, noBracket, mSet, junSet) {
   const W = 30, X0 = 16, DIGY = 66, H = 216;
   const totalW = X0 * 2 + rows.length * W;
   const cx = (i) => X0 + i * W + W / 2;
@@ -1481,7 +1481,7 @@ function waveFigSVG(rows, baseN, baseStartYear, taioSet, showSmallX, coverSet, n
   }));
   const pSpan = (p) => [cx(p.from) - W / 2, cx(p.to) + W / 2];
   const markOf = (n, z, hakai) => hakai ? '✕' : (coverSet && coverSet.has(n)) ? '◎'
-    : ((mSet && mSet.has(n)) ? '(✕)' : '') + ((taioSet && taioSet.has(n)) ? '▲' : (getBirthHakai(n, z).has(baseN) ? '△' : ''));
+    : ((mSet && mSet.has(n)) ? '(✕)' : '') + ((junSet && junSet.has(n)) ? '▲▲' : (taioSet && taioSet.has(n)) ? '▲' : (getBirthHakai(n, z).has(baseN) ? '△' : ''));
   const pairStr = (r) => {
     const a = markOf(r.blk.n, r.blk.z, r.blkHakai) + NUMS[r.blk.n] + r.blk.z;
     const b = markOf(r.blkSub.n, r.blkSub.z, r.blkSubHakai) + NUMS[r.blkSub.n] + r.blkSub.z;
@@ -1513,11 +1513,13 @@ function waveFigSVG(rows, baseN, baseStartYear, taioSet, showSmallX, coverSet, n
   // 印と数字
   rows.forEach((r, i) => {
     const taio = !r.mainHakai && taioSet && taioSet.has(r.main.n);
+    const junM = !r.mainHakai && junSet && junSet.has(r.main.n);
     const coverM = !r.mainHakai && coverSet && coverSet.has(r.main.n);
     const delta = !r.mainHakai && !taio && !coverM && getBirthHakai(r.main.n, r.main.z).has(baseN);
     if (r.mainHakai) s += `<text x="${cx(i)}" y="42" font-size="14" font-weight="700" fill="#d32f2f" text-anchor="middle">×</text>`;
     else if (coverM) s += `<text x="${cx(i)}" y="42" font-size="13" font-weight="700" fill="#d4a017" text-anchor="middle">◎</text>`;
     else if (r.mainMHakai) s += `<text x="${cx(i)}" y="42" font-size="${delta ? 12 : 14}" font-weight="700" fill="#8e24aa" text-anchor="middle">${delta ? '×△' : '×'}</text>`;
+    else if (junM) s += `<text x="${cx(i)}" y="42" font-size="10" font-weight="700" fill="#e67e22" text-anchor="middle">▲▲</text>`;
     else if (taio) s += `<text x="${cx(i)}" y="42" font-size="12" fill="#e67e22" text-anchor="middle">▲</text>`;
     else if (delta) s += `<text x="${cx(i)}" y="42" font-size="12" fill="#f0a35e" text-anchor="middle">△</text>`;
     const col = r.mainHakai ? '#d32f2f' : r.mainMHakai ? '#8e24aa' : '#222';
@@ -1547,13 +1549,13 @@ function waveFigSVG(rows, baseN, baseStartYear, taioSet, showSmallX, coverSet, n
   return s;
 }
 
-function renderWaveFig(rows, baseN, baseStartYear, taioSet, coverSet, mSet) {
+function renderWaveFig(rows, baseN, baseStartYear, taioSet, coverSet, mSet, junSet) {
   const band = document.getElementById('waveFigBand');
   const box = document.getElementById('waveFigScroll');
   if (!band || !box) return;
   if (!rows || !rows.length) { band.style.display = 'none'; return; }
   band.style.display = 'block';
-  const s = waveFigSVG(rows, baseN, baseStartYear, taioSet, true, coverSet || g_cover, false, mSet);
+  const s = waveFigSVG(rows, baseN, baseStartYear, taioSet, true, coverSet || g_cover, false, mSet, junSet);
   box.innerHTML = s;
   // すっきり画面にも同じ波動図を出す（現在の年が見える位置まで寄せる）
   const cbox = document.getElementById('cleanWaveFigBox');
@@ -1660,8 +1662,8 @@ function renderTainai(birthYN, birthYZ, birthSy, currentSy, sex, birthTaio, birt
     `対応破壊(▲): <span style="color:var(--taio)">${taioArr||'なし'}</span>　` +
     ((birthCover && birthCover.size) ? `合局カバー(◎・吉数): <span style="color:#b8860b;font-weight:700">${[...birthCover].map(v=>NUMS[v]||v).join('・')}</span>　` : '') +
     `性別: ${sex==='M'?'男性':'女性'}`;
-  function markStr(n, z, hakai, taio, delta, cover, mHakai) {
-    const m = hakai ? '✕' : cover ? '◎' : ((mHakai ? '(✕)' : '') + (taio ? '▲' : delta ? '△' : ''));
+  function markStr(n, z, hakai, taio, delta, cover, mHakai, jun) {
+    const m = hakai ? '✕' : cover ? '◎' : ((mHakai ? '(✕)' : '') + (jun ? '▲▲' : taio ? '▲' : delta ? '△' : ''));
     return m + (NUMS[n]||n) + z;
   }
 
@@ -1689,6 +1691,8 @@ function renderTainai(birthYN, birthYZ, birthSy, currentSy, sex, birthTaio, birt
     if (r.blkStart) {
       const blkTaio    = !r.blkHakai    && birthTaioLocal.has(r.blk.n);
       const blkSubTaio = !r.blkSubHakai && birthTaioLocal.has(r.blkSub.n);
+      const blkJun    = !r.blkHakai    && junHakaiLocal.has(r.blk.n);
+      const blkSubJun = !r.blkSubHakai && junHakaiLocal.has(r.blkSub.n);
       const blkCover    = !r.blkHakai    && birthCover && birthCover.has(r.blk.n);
       const blkSubCover = !r.blkSubHakai && birthCover && birthCover.has(r.blkSub.n);
       const blkDeltaT    = !r.blkHakai    && !blkTaio    && getBirthHakai(r.blk.n,    r.blk.z).has(birthYN);
@@ -1702,8 +1706,8 @@ function renderTainai(birthYN, birthYZ, birthSy, currentSy, sex, birthTaio, birt
 
       // 顕在波動
       const tdHM = trH.insertCell();
-      const blkStr = markStr(r.blk.n, r.blk.z, r.blkHakai, blkTaio, blkDeltaT, blkCover, r.blkMHakai);
-      const blkSubStr = markStr(r.blkSub.n, r.blkSub.z, r.blkSubHakai, blkSubTaio, blkSubDeltaT, blkSubCover, r.blkSubMHakai);
+      const blkStr = markStr(r.blk.n, r.blk.z, r.blkHakai, blkTaio, blkDeltaT, blkCover, r.blkMHakai, blkJun);
+      const blkSubStr = markStr(r.blkSub.n, r.blkSub.z, r.blkSubHakai, blkSubTaio, blkSubDeltaT, blkSubCover, r.blkSubMHakai, blkSubJun);
       // 顕在－潜在 を1セルに表示
       if (auxCyc) { const tdHA = trH.insertCell(); }
       if (isBigX(r)) { trH.style.background = BIGX; trH.title = '主波動の大クロス（表裏とも生年数）'; }
@@ -1735,8 +1739,9 @@ function renderTainai(birthYN, birthYZ, birthSy, currentSy, sex, birthTaio, birt
 
     const tdM = tr.insertCell();
     const mainCover = !r.mainHakai && birthCover && birthCover.has(r.main.n);
+    const mainJun = !r.mainHakai && junHakaiLocal.has(r.main.n);
     const mainDelta = !r.mainHakai && !taio && !mainCover && getBirthHakai(r.main.n, r.main.z).has(birthYN);
-    tdM.textContent = markStr(r.main.n, r.main.z, r.mainHakai, taio, mainDelta, mainCover, r.mainMHakai);
+    tdM.textContent = markStr(r.main.n, r.main.z, r.mainHakai, taio, mainDelta, mainCover, r.mainMHakai, mainJun);
     if (auxCyc) {
       const tdA = tr.insertCell();
       if (r.auxStart) { tdA.textContent = auxLabel(r); tdA.style.cssText = 'font-size:12px;color:#555;white-space:nowrap'; }
@@ -1746,12 +1751,13 @@ function renderTainai(birthYN, birthYZ, birthSy, currentSy, sex, birthTaio, birt
     if (r.mainHakai)     tdM.className = 'tc-hakai';
     else if (mainCover)  tdM.className = 'tc-cover';
     else if (r.mainMHakai) tdM.className = 'tc-mhakai';
+    else if (mainJun)    tdM.className = 'tc-taio';
     else if (taio)       tdM.className = 'tc-taio';
     else if (mainDelta)  tdM.className = 'tc-taio';
   });
 
   // 波動図（試作）を描く
-  renderWaveFig(rows, birthYN, birthSy, birthTaioLocal, birthCover, mHakaiSet);
+  renderWaveFig(rows, birthYN, birthSy, birthTaioLocal, birthCover, mHakaiSet, junHakaiLocal);
 
   // サイドメモ欄を生成（波動テーブルの横）
   const sideMemo = document.getElementById('tainaiSideMemo');
@@ -1815,11 +1821,13 @@ function renderTainai(birthYN, birthYZ, birthSy, currentSy, sex, birthTaio, birt
       head.className = 'tainai-side-blk-head';
       const blkTaio    = !r.blkHakai    && birthTaioLocal.has(r.blk.n);
       const blkSubTaio2 = !r.blkSubHakai && birthTaioLocal.has(r.blkSub.n);
+      const blkJunS    = !r.blkHakai    && junHakaiLocal.has(r.blk.n);
+      const blkSubJunS = !r.blkSubHakai && junHakaiLocal.has(r.blkSub.n);
       const birthParaKey = String(birthYN) + birthYZ;
       const blkDelta    = !r.blkHakai    && !blkTaio    && getBirthHakai(r.blk.n,    r.blk.z).has(birthYN);
       const blkSubDelta = !r.blkSubHakai && !blkSubTaio2 && getBirthHakai(r.blkSub.n, r.blkSub.z).has(birthYN);
-      const blkStr    = (r.blkHakai?'✕':blkTaio?'▲':blkDelta?'△':'')       + (NUMS[r.blk.n]   ||r.blk.n)    + r.blk.z;
-      const blkSubStr2= (r.blkSubHakai?'✕':blkSubTaio2?'▲':blkSubDelta?'△':'') + (NUMS[r.blkSub.n]||r.blkSub.n) + r.blkSub.z;
+      const blkStr    = (r.blkHakai?'✕':blkJunS?'▲▲':blkTaio?'▲':blkDelta?'△':'')       + (NUMS[r.blk.n]   ||r.blk.n)    + r.blk.z;
+      const blkSubStr2= (r.blkSubHakai?'✕':blkSubJunS?'▲▲':blkSubTaio2?'▲':blkSubDelta?'△':'') + (NUMS[r.blkSub.n]||r.blkSub.n) + r.blkSub.z;
       head.textContent = `${r.calYear}〜 ${blkStr}－${blkSubStr2}`;
       if (isBigX(r)) head.style.background = BIGX;
 
@@ -1932,10 +1940,12 @@ function renderTainai(birthYN, birthYZ, birthSy, currentSy, sex, birthTaio, birt
       head.className = 'tainai-memo-head';
       const blkTaio    = !r.blkHakai    && birthTaioLocal.has(r.blk.n);
       const blkSubTaioM = !r.blkSubHakai && birthTaioLocal.has(r.blkSub.n);
+      const blkJunM    = !r.blkHakai    && junHakaiLocal.has(r.blk.n);
+      const blkSubJunM = !r.blkSubHakai && junHakaiLocal.has(r.blkSub.n);
       const blkDeltaM    = !r.blkHakai    && !blkTaio    && getBirthHakai(r.blk.n,    r.blk.z).has(birthYN);
       const blkSubDeltaM = !r.blkSubHakai && !blkSubTaioM && getBirthHakai(r.blkSub.n, r.blkSub.z).has(birthYN);
-      const blkStr    = (r.blkHakai?'✕':blkTaio?'▲':blkDeltaM?'△':'')       + (NUMS[r.blk.n]||r.blk.n)    + r.blk.z;
-      const blkSubStrM = (r.blkSubHakai?'✕':blkSubTaioM?'▲':blkSubDeltaM?'△':'') + (NUMS[r.blkSub.n]||r.blkSub.n) + r.blkSub.z;
+      const blkStr    = (r.blkHakai?'✕':blkJunM?'▲▲':blkTaio?'▲':blkDeltaM?'△':'')       + (NUMS[r.blk.n]||r.blk.n)    + r.blk.z;
+      const blkSubStrM = (r.blkSubHakai?'✕':blkSubJunM?'▲▲':blkSubTaioM?'▲':blkSubDeltaM?'△':'') + (NUMS[r.blkSub.n]||r.blkSub.n) + r.blkSub.z;
       head.innerHTML = `<span>${r.calYear}〜　${blkStr}－${blkSubStrM}</span><span>▼</span>`;
       head.onclick = () => { body.classList.toggle('open'); head.querySelector('span:last-child').textContent = body.classList.contains('open') ? '▲' : '▼'; };
 
@@ -1966,12 +1976,12 @@ function renderTainai(birthYN, birthYZ, birthSy, currentSy, sex, birthTaio, birt
       yearLabel.textContent = '注目年のメモ（✕▲の年など）';
       body.appendChild(yearLabel);
 
-      yearRows.filter(rr => rr.mainHakai || (!rr.mainHakai && birthTaioLocal.has(rr.main.n))).forEach(rr => {
+      yearRows.filter(rr => rr.mainHakai || (!rr.mainHakai && (birthTaioLocal.has(rr.main.n) || junHakaiLocal.has(rr.main.n)))).forEach(rr => {
         const row = document.createElement('div');
         row.className = 'tainai-year-memo';
         const lbl = document.createElement('span');
         lbl.className = 'tainai-year-label';
-        const mark = rr.mainHakai ? '✕' : '▲';
+        const mark = rr.mainHakai ? '✕' : (junHakaiLocal.has(rr.main.n) ? '▲▲' : '▲');
         lbl.textContent = `${rr.calYear} ${mark}${NUMS[rr.main.n]}${rr.main.z}`;
         if (rr.mainHakai) lbl.style.color = 'var(--hakai)';
         else lbl.style.color = 'var(--taio)';
