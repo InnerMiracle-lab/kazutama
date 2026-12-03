@@ -1482,7 +1482,7 @@ function waveFigSVG(rows, baseN, baseStartYear, taioSet, showSmallX, coverSet, n
     const delta = !r.mainHakai && !taio && !coverM && getBirthHakai(r.main.n, r.main.z).has(baseN);
     if (r.mainHakai) s += `<text x="${cx(i)}" y="42" font-size="14" font-weight="700" fill="#d32f2f" text-anchor="middle">×</text>`;
     else if (coverM) s += `<text x="${cx(i)}" y="42" font-size="13" font-weight="700" fill="#d4a017" text-anchor="middle">◎</text>`;
-    else if (r.mainMHakai) s += `<text x="${cx(i)}" y="42" font-size="${delta ? 12 : 14}" font-weight="700" fill="#8e24aa" text-anchor="middle">${delta ? '×△' : '×'}</text>`;
+    else if (r.mainMHakai) s += `<text x="${cx(i)}" y="42" font-size="${delta ? 10 : 11}" font-weight="700" fill="#8e24aa" text-anchor="middle">${delta ? '(×)△' : '(×)'}</text>`;
     else if (junM) s += `<text x="${cx(i)}" y="42" font-size="10" font-weight="700" fill="#e67e22" text-anchor="middle">▲▲</text>`;
     else if (taio) s += `<text x="${cx(i)}" y="42" font-size="12" fill="#e67e22" text-anchor="middle">▲</text>`;
     else if (delta) s += `<text x="${cx(i)}" y="42" font-size="12" fill="#f0a35e" text-anchor="middle">△</text>`;
