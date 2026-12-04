@@ -2479,10 +2479,11 @@ function renderSenzaiYearly(tbl, rows, periods, mainLabel, kuui) {
       const tdHY = trH.insertCell();
       tdHY.textContent = r.calYear + '〜';
       const tdHM = trH.insertCell();
+      const kuuiMark = (n) => (kuui && (n === kuui.year || n === kuui.month)) ? '<span style="color:#c62828;font-weight:bold" title="空位数が回る周期">☒</span>' : '';
       tdHM.innerHTML =
-        `<span style="color:${r.blkHakai ? 'var(--hakai)' : r.blkMHakai ? '#8e24aa' : 'inherit'}">${waveMark(r.blk.n, r.blk.z, r.blkHakai, r.blkMHakai)}</span>` +
+        `<span style="color:${r.blkHakai ? 'var(--hakai)' : r.blkMHakai ? '#8e24aa' : 'inherit'}">${waveMark(r.blk.n, r.blk.z, r.blkHakai, r.blkMHakai)}</span>${kuuiMark(r.blk.n)}` +
         `<span style="color:var(--muted)"> - </span>` +
-        `<span style="color:${r.blkSubHakai ? 'var(--hakai)' : r.blkSubMHakai ? '#8e24aa' : 'inherit'}">${waveMark(r.blkSub.n, r.blkSub.z, r.blkSubHakai, r.blkSubMHakai)}</span>`;
+        `<span style="color:${r.blkSubHakai ? 'var(--hakai)' : r.blkSubMHakai ? '#8e24aa' : 'inherit'}">${waveMark(r.blkSub.n, r.blkSub.z, r.blkSubHakai, r.blkSubMHakai)}</span>${kuuiMark(r.blkSub.n)}`;
       const tdHN = trH.insertCell();
       if (p) {
         const parts = [];
@@ -2667,7 +2668,7 @@ function calcYearlyWave(baseN, baseZ, birthYN, birthYZ, originSy, cycle, auxCycl
 // calcYearlyWave の行を #tainaiTable と同じ見た目（年度／表の波動－裏の波動／補助波動）で描く
 // baseN・originSy を渡すと、生年波動と同じ規則・色で大クロス（周期波動の表裏がそろって
 // 基数に戻るところ。起点年の最初の周期は除く）をピンクで示す
-function renderYearlyWave(tbl, rows, mainLabel, auxCycle, baseN, originSy) {
+function renderYearlyWave(tbl, rows, mainLabel, auxCycle, baseN, originSy, kuui) {
   tbl.innerHTML = '';
   tbl.className = 'tc-table';
   const ZCHU = {子:'午',丑:'未',寅:'申',卯:'酉',辰:'戌',巳:'亥',午:'子',未:'丑',申:'寅',酉:'卯',戌:'辰',亥:'巳'};
@@ -2690,10 +2691,11 @@ function renderYearlyWave(tbl, rows, mainLabel, auxCycle, baseN, originSy) {
       const tdHY = trH.insertCell();
       tdHY.textContent = r.calYear + '〜';
       const tdHM = trH.insertCell();
+      const kuuiMark = (n) => (kuui && (n === kuui.year || n === kuui.month)) ? '<span style="color:#c62828;font-weight:bold" title="空位数が回る周期">☒</span>' : '';
       tdHM.innerHTML =
-        `<span style="color:${r.blkHakai ? 'var(--hakai)' : r.blkMHakai ? '#8e24aa' : 'inherit'}">${waveMark(r.blk.n, r.blk.z, r.blkHakai, r.blkMHakai)}</span>` +
+        `<span style="color:${r.blkHakai ? 'var(--hakai)' : r.blkMHakai ? '#8e24aa' : 'inherit'}">${waveMark(r.blk.n, r.blk.z, r.blkHakai, r.blkMHakai)}</span>${kuuiMark(r.blk.n)}` +
         `<span style="color:var(--muted)"> - </span>` +
-        `<span style="color:${r.blkSubHakai ? 'var(--hakai)' : r.blkSubMHakai ? '#8e24aa' : 'inherit'}">${waveMark(r.blkSub.n, r.blkSub.z, r.blkSubHakai, r.blkSubMHakai)}</span>`;
+        `<span style="color:${r.blkSubHakai ? 'var(--hakai)' : r.blkSubMHakai ? '#8e24aa' : 'inherit'}">${waveMark(r.blkSub.n, r.blkSub.z, r.blkSubHakai, r.blkSubMHakai)}</span>${kuuiMark(r.blkSub.n)}`;
       if (auxCycle) trH.insertCell();
       if (isBigX(r)) { trH.style.background = BIGX; trH.title = '主波動の大クロス（表裏とも基数）'; }
     }
@@ -2745,15 +2747,19 @@ function renderSanpa(ymBirth, base, sex, currentSy) {
   const mCycle = TAINAI_CYCLE[life] || 3;
   const mAux = TAINAI_AUX[life] || 0;
   const mDir = tainaiMainDir(ymBirth.yN, ymBirth.yZ, sex);
+  const kuuiY = meisuuBan({ n: base.yN, z: base.yZ, nums: numsArr(base.yN) });
+  const kuuiM = meisuuBan({ n: base.mN, z: base.mZ, nums: numsArr(base.mN) });
   document.getElementById('meisuuDesc').innerHTML =
     `基数：命数 <b>${NUMS[life]}</b>（支は生年の${baseZ}から）　主周期：<b>${mCycle}年</b>　補助周期：${mAux ? mAux + '年' : 'なし'}　` +
-    `表の流れ：${mDir > 0 ? '順流' : '逆流'}（性別と生年の地数で決定＝生年波動と共通）　破壊数（年盤）✕：${hakaiStr}　破壊数（月盤）(✕)：${mHakaiStr}`;
+    `表の流れ：${mDir > 0 ? '順流' : '逆流'}（性別と生年の地数で決定＝生年波動と共通）　破壊数（年盤）✕：${hakaiStr}　破壊数（月盤）(✕)：${mHakaiStr}　` +
+    `空位数：年 A${NUMS[kuuiY.K]}☒・月 ${NUMS[kuuiM.K]}☒（区切りの波動数に☒で表示）`;
   // 命数波動は生年波動と同じ年ごとの表で表示（毎年波動は生年の数理で共通、
   // 周期波動・補助波動だけが命数の基数・周期で進む）。補助波動は年表の列に入るため
   // 一行テキスト（auxSummary）は出さない（二重表示の回避）。
   renderYearlyWave(document.getElementById('meisuuTable'),
     calcYearlyWave(life, baseZ, ymBirth.yN, ymBirth.yZ, origin, mCycle, mAux, mDir, hakaiSet, RANGE, currentSy, mHakaiSet),
-    mDir > 0 ? '表の波動（順流）－裏の波動（逆流）' : '表の波動（逆流）－裏の波動（順流）', mAux, life, origin);
+    mDir > 0 ? '表の波動（順流）－裏の波動（逆流）' : '表の波動（逆流）－裏の波動（順流）', mAux, life, origin,
+    { year: kuuiY.K, month: kuuiM.K });
   document.getElementById('meisuuAux').textContent = '';
 
   // ── 人名数波動 ──
@@ -2804,8 +2810,6 @@ function renderSanpa(ymBirth, base, sex, currentSy) {
     `基数：潜在命数 <b>${NUMS[latent]}</b>（支は生年の${baseZ}から）　主周期：<b>${sCycle}年</b>　` +
     `表の流れ：${mDir > 0 ? '順流' : '逆流'}（性別と生年の地数で決定＝生年波動と共通）　破壊数（年盤）✕：${hakaiStr}　破壊数（月盤）(✕)：${mHakaiStr}<br>` +
     `並列の周期は変位、沖の周期は反転します（『数霊波動論奥義（中）』本p.199基本理）。変位・反転が起きる周期の盤は、並列表示の潜在命数波動の節の下段に表示します。変位・反転後の盤の破壊数は、⑤数の反対にある数だけです（本p.175）。`;
-  const kuuiY = meisuuBan({ n: base.yN, z: base.yZ, nums: numsArr(base.yN) });
-  const kuuiM = meisuuBan({ n: base.mN, z: base.mZ, nums: numsArr(base.mN) });
   renderSenzaiYearly(document.getElementById('senmeiTable'), sRows, sPeriods,
     mDir > 0 ? '表の波動（順流）－裏の波動（逆流）' : '表の波動（逆流）－裏の波動（順流）',
     { year: kuuiY.K, month: kuuiM.K });
