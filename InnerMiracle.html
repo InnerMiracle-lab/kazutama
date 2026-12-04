@@ -1366,12 +1366,17 @@ function buildCleanView(o) {
 // 「表示」ボタンを押したときに、その場にすっきり仕様で表示する（2026-12-05 中尾の決定）。
 // 行データは鑑定のたびに計算して控えておき、ボタンで描く。
 let cleanFigPending = { meisu: null, jinmei: null };
+// 表示／非表示のトグル状態と、描画済みかどうか（カズタマ鑑定書の setCleanWaveFig と同じ動き）
+let cleanWaveOn = { meisu: false, jinmei: false };
+let cleanFigDrawn = { meisu: false, jinmei: false };
 function resetCleanWaveButtons() {
+  cleanWaveOn = { meisu: false, jinmei: false };
+  cleanFigDrawn = { meisu: false, jinmei: false };
   const mb = document.getElementById('cleanMeisuBtn'), mw = document.getElementById('cleanMeisuWrap');
   const jb = document.getElementById('cleanJinmeiBtn'), jw = document.getElementById('cleanJinmeiWrap');
-  if (mb) mb.style.display = '';
+  if (mb) { mb.style.display = ''; mb.textContent = '命数波動を表示'; }
   if (mw) mw.style.display = 'none';
-  if (jb) jb.style.display = '';
+  if (jb) { jb.style.display = ''; jb.textContent = '人名数波動を表示'; }
   if (jw) jw.style.display = 'none';
 }
 function buildCleanFigs(o, surname, given) {
@@ -1395,16 +1400,33 @@ function buildCleanFigs(o, surname, given) {
   }
   resetCleanWaveButtons();
 }
-function showCleanWaveFig(key, btnId, wrapId) {
-  const p = cleanFigPending[key];
-  if (p && p[1] && p[1].length) setCleanFig(...p);
-  const w = document.getElementById(wrapId);
-  if (w) w.style.display = 'block';
+function setCleanWaveFig(key, btnId, wrapId, boxId, label) {
+  const on = !cleanWaveOn[key];
+  cleanWaveOn[key] = on;
   const b = document.getElementById(btnId);
-  if (b) b.style.display = 'none';
+  const w = document.getElementById(wrapId);
+  if (on) {
+    // 初回だけ描く（行データは buildCleanFigs が cleanFigPending に控えてある）
+    if (!cleanFigDrawn[key]) {
+      const p = cleanFigPending[key];
+      if (p && p[1] && p[1].length) setCleanFig(...p);
+      cleanFigDrawn[key] = true;
+    }
+    if (w) w.style.display = 'block';
+    // 出したときに、現在の年が見える位置まで寄せる（setCleanFig と同じ計算）
+    const p = cleanFigPending[key];
+    const box = document.getElementById(boxId);
+    if (box && p && p[1] && p[1].length) {
+      const nowIdx = p[1].findIndex(r => r.isNow);
+      if (nowIdx >= 0) box.scrollLeft = Math.max(0, 16 + nowIdx * 30 + 15 - 120);
+    }
+  } else {
+    if (w) w.style.display = 'none';
+  }
+  if (b) b.textContent = on ? label + 'を隠す' : label + 'を表示';
 }
-document.getElementById('cleanMeisuBtn').addEventListener('click', () => showCleanWaveFig('meisu', 'cleanMeisuBtn', 'cleanMeisuWrap'));
-document.getElementById('cleanJinmeiBtn').addEventListener('click', () => showCleanWaveFig('jinmei', 'cleanJinmeiBtn', 'cleanJinmeiWrap'));
+document.getElementById('cleanMeisuBtn').addEventListener('click', () => setCleanWaveFig('meisu', 'cleanMeisuBtn', 'cleanMeisuWrap', 'cleanMeisuFigBox', '命数波動'));
+document.getElementById('cleanJinmeiBtn').addEventListener('click', () => setCleanWaveFig('jinmei', 'cleanJinmeiBtn', 'cleanJinmeiWrap', 'cleanJinmeiFigBox', '人名数波動'));
 // すっきり画面のボタン類（改名・相性。入力欄もこの画面に置く）
 document.getElementById('cleanPBtn').addEventListener('click', () => {
   document.getElementById('pSurname').value = document.getElementById('cvPSurname').value;
