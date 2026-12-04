@@ -313,10 +313,20 @@ hr{border:none;border-top:1px solid var(--line);margin:20px 0}
       <div style="font-size:15px;font-weight:700;margin-bottom:6px">波動図</div>
       <div style="font-size:13px;color:#444;margin-bottom:4px">生年波動</div>
       <div id="cleanWaveFigBox" style="overflow-x:auto"></div>
-      <div style="font-size:13px;color:#444;margin:12px 0 4px">命数波動</div>
-      <div id="cleanMeisuFigBox" style="overflow-x:auto"></div>
-      <div style="font-size:13px;color:#444;margin:12px 0 4px">人名数波動</div>
-      <div id="cleanJinmeiFigBox" style="overflow-x:auto"></div>
+      <div style="margin-top:12px">
+        <button id="cleanMeisuBtn" type="button" style="background:#888">命数波動を表示</button>
+      </div>
+      <div id="cleanMeisuWrap" style="display:none">
+        <div style="font-size:13px;color:#444;margin:12px 0 4px">命数波動</div>
+        <div id="cleanMeisuFigBox" style="overflow-x:auto"></div>
+      </div>
+      <div style="margin-top:12px">
+        <button id="cleanJinmeiBtn" type="button" style="background:#888">人名数波動を表示</button>
+      </div>
+      <div id="cleanJinmeiWrap" style="display:none">
+        <div style="font-size:13px;color:#444;margin:12px 0 4px">人名数波動</div>
+        <div id="cleanJinmeiFigBox" style="overflow-x:auto"></div>
+      </div>
     </div>
     <div style="margin-top:28px">
       <div style="font-size:15px;font-weight:700;margin-bottom:6px">改名の並列波動</div>
@@ -1201,6 +1211,25 @@ function setClean(on) {
 }
 document.getElementById('cleanBtn').addEventListener('click', () => { cleanTouched = true; setClean(!cleanOn); });
 
+// すっきり画面の波動は、最初は生年波動だけ。命数波動・人名数波動はボタンで出す（2026-12-05 中尾の決定）
+let cleanMeisuOn = false, cleanJinmeiOn = false;
+function setCleanWaveFig(kind, on) {
+  const isM = kind === 'meisu';
+  const wrap = document.getElementById(isM ? 'cleanMeisuWrap' : 'cleanJinmeiWrap');
+  const btn = document.getElementById(isM ? 'cleanMeisuBtn' : 'cleanJinmeiBtn');
+  const box = document.getElementById(isM ? 'cleanMeisuFigBox' : 'cleanJinmeiFigBox');
+  if (isM) cleanMeisuOn = on; else cleanJinmeiOn = on;
+  if (wrap) wrap.style.display = on ? 'block' : 'none';
+  if (btn) btn.textContent = on ? (isM ? '命数波動を隠す' : '人名数波動を隠す') : (isM ? '命数波動を表示' : '人名数波動を表示');
+  // 出したときに、現在の年が見える位置まで寄せる
+  if (on && box && box.dataset.nowIdx != null && box.dataset.nowIdx !== '') {
+    const i = Number(box.dataset.nowIdx);
+    if (i >= 0) box.scrollLeft = Math.max(0, 16 + i * 30 + 15 - 120);
+  }
+}
+document.getElementById('cleanMeisuBtn').addEventListener('click', () => setCleanWaveFig('meisu', !cleanMeisuOn));
+document.getElementById('cleanJinmeiBtn').addEventListener('click', () => setCleanWaveFig('jinmei', !cleanJinmeiOn));
+
 // 盤の外側に置く印の位置。十二支は枠の線の上（その支が座る側）に置く。
 // ○はその盤の十二支の位置、×（十二支への破壊）は対抗する十二支の位置、
 // ×（5への破壊）は、対抗の場が角の場なら角「かど」に、辺の場ならその支の位置に置く。
@@ -1285,6 +1314,9 @@ function cleanPanelHTML(surname, given, bdStr, base, hSet, tSet, cSet, hSetYear)
 function buildCleanView(o) {
   const main = document.getElementById('cleanMain');
   if (!main) return;
+  // 波動は最初は生年波動だけにする（命数・人名数はボタンで出す）
+  setCleanWaveFig('meisu', false);
+  setCleanWaveFig('jinmei', false);
   const surname = document.getElementById('surname').value;
   const given = document.getElementById('givenName').value;
   const bdStr = (document.getElementById('bd').value || '').replace(/-/g, '.');
@@ -1534,9 +1566,10 @@ function renderWaveFig(rows, baseN, baseStartYear, taioSet, coverSet, mSet, junS
 function setCleanFig(boxId, rows, baseN, startYear, taioSet, noBracket, mSet) {
   const box = document.getElementById(boxId);
   if (!box) return;
-  if (!rows || !rows.length) { box.innerHTML = ''; return; }
+  if (!rows || !rows.length) { box.innerHTML = ''; box.dataset.nowIdx = -1; return; }
   box.innerHTML = waveFigSVG(rows, baseN, startYear, taioSet, true, g_cover, noBracket, mSet);
   const nowIdx = rows.findIndex(r => r.isNow);
+  box.dataset.nowIdx = nowIdx;
   if (nowIdx >= 0) box.scrollLeft = Math.max(0, 16 + nowIdx * 30 + 15 - 120);
 }
 

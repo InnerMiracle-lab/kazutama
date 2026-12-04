@@ -313,10 +313,20 @@ hr{border:none;border-top:1px solid var(--line);margin:20px 0}
       <div style="font-size:15px;font-weight:700;margin-bottom:6px">波動図</div>
       <div style="font-size:13px;color:#444;margin-bottom:4px">生年波動</div>
       <div id="cleanWaveFigBox" style="overflow-x:auto"></div>
-      <div style="font-size:13px;color:#444;margin:12px 0 4px">命数波動</div>
-      <div id="cleanMeisuFigBox" style="overflow-x:auto"></div>
-      <div style="font-size:13px;color:#444;margin:12px 0 4px">人名数波動</div>
-      <div id="cleanJinmeiFigBox" style="overflow-x:auto"></div>
+      <div style="margin-top:12px">
+        <button id="cleanMeisuBtn" type="button" style="background:#888">命数波動を表示</button>
+        <div id="cleanMeisuWrap" style="display:none">
+          <div style="font-size:13px;color:#444;margin-bottom:4px">命数波動</div>
+          <div id="cleanMeisuFigBox" style="overflow-x:auto"></div>
+        </div>
+      </div>
+      <div style="margin-top:12px">
+        <button id="cleanJinmeiBtn" type="button" style="background:#888">人名数波動を表示</button>
+        <div id="cleanJinmeiWrap" style="display:none">
+          <div style="font-size:13px;color:#444;margin-bottom:4px">人名数波動</div>
+          <div id="cleanJinmeiFigBox" style="overflow-x:auto"></div>
+        </div>
+      </div>
     </div>
     <div style="margin-top:28px">
       <div style="font-size:15px;font-weight:700;margin-bottom:6px">改名の並列波動</div>
@@ -939,6 +949,9 @@ function getStroke(ch){
 }
 
 function r9n(n){let v=Number(n);while(v>9)v=String(v).split('').reduce((a,b)=>a+parseInt(b,10),0);return v===0?9:v;}
+// 同数一字（『数霊波動論奥義（中）』第一章・各数年の〔例〕）：年・月・日の数がすべて同じ数なら、
+// 命数・潜在命数は合計の単数化ではなく、その数そのものになる（例：⑤⑤⑤なら命数は⑤）。
+function sumSame3(a,b,c){return (a===b&&b===c)?a:r9n(a+b+c);}
 function r9name(n){let v=Number(n)||0;while(v>9)v=String(v).split('').reduce((a,b)=>a+Number(b),0);return v;}
 function zidx(z){return ZOD.indexOf(z);}
 function shiftNum(base,diff){return((base-1+diff)%9+9)%9+1;}
@@ -1349,7 +1362,18 @@ function buildCleanView(o) {
     if (r) r.checked = true;
   }
 }
-// すっきり画面の波動図（命数波動・人名数波動を、生年波動の図の下に並べる）
+// すっきり画面の波動図：最初は生年波動だけを表示し、命数波動・人名数波動は
+// 「表示」ボタンを押したときに、その場にすっきり仕様で表示する（2026-12-05 中尾の決定）。
+// 行データは鑑定のたびに計算して控えておき、ボタンで描く。
+let cleanFigPending = { meisu: null, jinmei: null };
+function resetCleanWaveButtons() {
+  const mb = document.getElementById('cleanMeisuBtn'), mw = document.getElementById('cleanMeisuWrap');
+  const jb = document.getElementById('cleanJinmeiBtn'), jw = document.getElementById('cleanJinmeiWrap');
+  if (mb) mb.style.display = '';
+  if (mw) mw.style.display = 'none';
+  if (jb) jb.style.display = '';
+  if (jw) jw.style.display = 'none';
+}
 function buildCleanFigs(o, surname, given) {
   const sex = document.querySelector('input[name=sex]:checked')?.value || 'M';
   const csy = currentSetsuYear();
@@ -1359,15 +1383,28 @@ function buildCleanFigs(o, surname, given) {
   const empty = new Set();
   const mCycle = TAINAI_CYCLE[life] || 3, mDir = tainaiMainDir(yN, yZ, sex);
   const mRows = calcYearlyWaveFrom(life, yZ, yN, yZ, sy, sy, mCycle, TAINAI_AUX[life] || 0, mDir, hakaiSet, 90, csy, false, mHakaiSetCF);
-  setCleanFig('cleanMeisuFigBox', mRows, life, sy, empty, false, mHakaiSetCF);
+  cleanFigPending.meisu = ['cleanMeisuFigBox', mRows, life, sy, empty, false, mHakaiSetCF];
   const jp = jinmeiParams(surname, given);
   if (jp) {
     const jRows = calcYearlyWaveFrom(jp.wBase, yZ, yN, yZ, sy, sy, jp.cycle, jp.aux, +1, hakaiSet, 90, csy, false, mHakaiSetCF);
-    setCleanFig('cleanJinmeiFigBox', jRows, jp.wBase, sy, empty, false, mHakaiSetCF);
+    cleanFigPending.jinmei = ['cleanJinmeiFigBox', jRows, jp.wBase, sy, empty, false, mHakaiSetCF];
   } else {
-    setCleanFig('cleanJinmeiFigBox', [], 0, sy, empty);
+    cleanFigPending.jinmei = ['cleanJinmeiFigBox', [], 0, sy, empty];
+    const jbox = document.getElementById('cleanJinmeiFigBox');
+    if (jbox) jbox.innerHTML = '<div style="font-size:13px;color:#444">姓名を入力すると人名数波動を表示します。</div>';
   }
+  resetCleanWaveButtons();
 }
+function showCleanWaveFig(key, btnId, wrapId) {
+  const p = cleanFigPending[key];
+  if (p && p[1] && p[1].length) setCleanFig(...p);
+  const w = document.getElementById(wrapId);
+  if (w) w.style.display = 'block';
+  const b = document.getElementById(btnId);
+  if (b) b.style.display = 'none';
+}
+document.getElementById('cleanMeisuBtn').addEventListener('click', () => showCleanWaveFig('meisu', 'cleanMeisuBtn', 'cleanMeisuWrap'));
+document.getElementById('cleanJinmeiBtn').addEventListener('click', () => showCleanWaveFig('jinmei', 'cleanJinmeiBtn', 'cleanJinmeiWrap'));
 // すっきり画面のボタン類（改名・相性。入力欄もこの画面に置く）
 document.getElementById('cleanPBtn').addEventListener('click', () => {
   document.getElementById('pSurname').value = document.getElementById('cvPSurname').value;
@@ -2292,16 +2329,28 @@ const SENMEI_HENI = {
 // 外周8場の時計回りの順（場インデックス。FIELD順では J0 E1 G2 C5 B8 F7 D6 H3）
 const SENMEI_RING = [0, 1, 2, 5, 8, 7, 6, 3];
 
-// 盤を変位させる：中心（A場）は不動、外周8場が順序を保って2場分（90度）回る回転。
-// 男性＝反時計回り（左回り）、女性＝時計回り（右回り）。中１本p.153の図で確認済みの方向。
-function senzaiHeniNums(nums, sex) {
+// 盤を変位させる：中心（A場）は不動、外周8場が順序を保って shift 場分（90度＝2場）回る回転。
+function senzaiRotateNums(nums, shift) {
   const out = nums.slice();
-  const dir = sex === 'M' ? -1 : 1; // SENMEI_RING 上の移動（時計回りが+）
   SENMEI_RING.forEach((pos, i) => {
-    const j = ((i + 2 * dir) % 8 + 8) % 8;
+    const j = ((i + shift) % 8 + 8) % 8;
     out[SENMEI_RING[j]] = nums[pos];
   });
   return out;
+}
+// 支の座所の SENMEI_RING 上の位置と、座所から座所への移動量（変位では±2になる）
+function senzaiRingPos(z) { return SENMEI_RING.indexOf(ZPOS[z]); }
+function senzaiShiftTo(fromZ, toZ) {
+  let s = senzaiRingPos(toZ) - senzaiRingPos(fromZ);
+  s = ((s % 8) + 8) % 8;
+  if (s > 4) s -= 8;
+  return s;
+}
+// 支の数群（人数・天数・地数）。変位の到着先は同じ数群の中で排他に決まる。
+const SENMEI_GROUP = {子:'人数',卯:'人数',午:'人数',酉:'人数',寅:'天数',巳:'天数',申:'天数',亥:'天数',丑:'地数',辰:'地数',未:'地数',戌:'地数'};
+// 指定した場（FIELDインデックス）にある、group の支
+function senzaiZodiacAtSeat(fieldIdx, group) {
+  return ZOD.find(z => ZPOS[z] === fieldIdx && SENMEI_GROUP[z] === group);
 }
 
 // 変換後の盤オブジェクトを作る。破壊数は「⑤数の反対にある数だけ」（本p.175）。
@@ -2393,45 +2442,56 @@ function calcSenzaiPeriods(latent, baseZ, birthYN, birthYZ, origin, sex, mainDir
       // 表示は赤の網と注意書きのみで、盤の変換はしない。
       p.kind = 'roku';
       p.kindLabel = '⑥・⑥並列';
-    } else if (omote.n === 1 && ura.n === 1) {
-      // ①・①並列の特殊変換（本p.177・179）：表のみ、通常盤（順流）で中心は男性⑥・女性⑤。
+    } else if (omote.n === 1 && ura.n === 1 && dz === 6) {
+      // ①・①並列の特殊変換（本p.177・179）：表裏の支が互いに沖のとき（第10段）だけ。
+      // 支が並列して生年と沖になる第19段は、特殊変換ではなく下の反転（池波型）になる。
+      // 表のみ、通常盤で中心は男性⑥・女性⑤。ただし地数年（②⑤⑧）生まれは逆で
+      // 男性⑤・女性⑥（本p.177に明記。判定は生年数＝実効年）。
       p.kind = 'special';
       p.kindLabel = '特殊変換';
-      const cn = sex === 'M' ? 6 : 5;
+      const chisuuNen = birthYN === 2 || birthYN === 5 || birthYN === 8;
+      const cn = chisuuNen ? (sex === 'M' ? 5 : 6) : (sex === 'M' ? 6 : 5);
       p.boardOmote = senzaiBoard(cn, omote.z, numsArr(cn));
       p.boardOmoteLabel = '表の盤（特殊変換後）';
       p.boardUra = senzaiBoard(ura.n, ura.z, numsArr(ura.n));
       p.boardUraLabel = '裏の盤';
     } else if (sameZ && omote.z === birthYZ) {
       // 表裏の支が並列し、生年と同じ支 → 変位（本p.199第一・二項）
+      // 裏の盤は、到着先一覧（本p.167〜169）の座所への移動で回す（全数群共通。本p.191の裏盤・中１本p.153で確認）。
+      // 表の盤も人数・天数は同じだが、地数年は基本理・第八項により「表のみ」方向が逆転し、
+      // 性別で決まる向き（男性＝反時計回り・女性＝時計回り）へ2場分回る（本p.191の表盤・中１本p.153で確認）。
       p.kind = 'heni';
       p.kindLabel = '変位';
       const dest = (SENMEI_HENI[sex] || {})[omote.z] || omote.z;
-      p.boardOmote = senzaiBoard(omote.n, dest, senzaiHeniNums(numsArr(omote.n), sex));
-      p.boardOmoteLabel = '表の盤（変位後）';
-      p.boardUra = senzaiBoard(ura.n, dest, senzaiHeniNums(numsArr(ura.n), sex));
+      const shiftUra = senzaiShiftTo(omote.z, dest);
+      p.boardUra = senzaiBoard(ura.n, dest, senzaiRotateNums(numsArr(ura.n), shiftUra));
       p.boardUraLabel = '裏の盤（変位後）';
+      if (SENMEI_GROUP[omote.z] === '地数') {
+        const shiftO = sex === 'M' ? -2 : 2;
+        const destSeat = SENMEI_RING[((senzaiRingPos(omote.z) + shiftO) % 8 + 8) % 8];
+        const destO = senzaiZodiacAtSeat(destSeat, '地数') || dest;
+        p.boardOmote = senzaiBoard(omote.n, destO, senzaiRotateNums(numsArr(omote.n), shiftO));
+      } else {
+        p.boardOmote = senzaiBoard(omote.n, dest, senzaiRotateNums(numsArr(omote.n), shiftUra));
+      }
+      p.boardOmoteLabel = '表の盤（変位後）';
     } else if (sameZ && omote.z === oppZ) {
       // 表裏の支が並列し、生年と沖 → 変位しないで反転（本p.199第一項ただし書き。池波の型）。
-      // 表の数理のみ反転し、反転後の数を中心にした通常盤（順流）を描く。
+      // 盤は補数盤（各マスを11－数、1は1のまま。本p.170・172・174・中１本p.180例2の図で確認）。
       p.kind = 'hantenB';
       p.kindLabel = '反転';
       const cn = senzaiComp(omote.n);
-      p.boardOmote = senzaiBoard(cn, omote.z, numsArr(cn));
+      p.boardOmote = senzaiBoard(cn, omote.z, numsArr(omote.n).map(v => senzaiComp(v)));
       p.boardOmoteLabel = '表の盤（反転後）';
       p.boardUra = senzaiBoard(ura.n, ura.z, numsArr(ura.n));
       p.boardUraLabel = '裏の盤';
     } else if (dz === 6) {
       // 表裏の支が沖 → 表の数理のみ反転（本p.199第四項）。
-      // 盤は、表が順流なら通常盤（順流）、逆流なら補数盤（逆流）。
+      // 盤は通常盤（本p.188の図、中１本p.258に「反転数理の回転が逆流ではなく、順流になる」と明記）。
       p.kind = 'hanten';
       p.kindLabel = '反転';
       const cn = senzaiComp(omote.n);
-      if (mainDir > 0) {
-        p.boardOmote = senzaiBoard(cn, omote.z, numsArr(cn));
-      } else {
-        p.boardOmote = senzaiBoard(cn, omote.z, numsArr(omote.n).map(v => senzaiComp(v)));
-      }
+      p.boardOmote = senzaiBoard(cn, omote.z, numsArr(cn));
       p.boardOmoteLabel = '表の盤（反転後）';
       p.boardUra = senzaiBoard(ura.n, ura.z, numsArr(ura.n));
       p.boardUraLabel = '裏の盤';
@@ -2809,7 +2869,7 @@ function renderSanpa(ymBirth, base, sex, currentSy) {
   document.getElementById('senmeiDesc').innerHTML =
     `基数：潜在命数 <b>${NUMS[latent]}</b>（支は生年の${baseZ}から）　主周期：<b>${sCycle}年</b>　` +
     `表の流れ：${mDir > 0 ? '順流' : '逆流'}（性別と生年の地数で決定＝生年波動と共通）　破壊数（年盤）✕：${hakaiStr}　破壊数（月盤）(✕)：${mHakaiStr}<br>` +
-    `並列の周期は変位、沖の周期は反転します（『数霊波動論奥義（中）』本p.199基本理）。変位・反転が起きる周期の盤は、並列表示の潜在命数波動の節の下段に表示します。変位・反転後の盤の破壊数は、⑤数の反対にある数だけです（本p.175）。`;
+    `並列の周期は変位、沖の周期は反転します（『数霊波動論奥義（中）』本p.199基本理）。変位・反転が起きる周期の盤は、並列表示の潜在命数波動の節の下段に表示します。変位・反転後の盤の破壊数は、⑤数の反対にある数だけです（本p.175）。なお、反転の解消条件（C波動との沖・合局で反転しない場合の判定）は原典に一般則がないため、現在の判定は暫定です。`;
   renderSenzaiYearly(document.getElementById('senmeiTable'), sRows, sPeriods,
     mDir > 0 ? '表の波動（順流）－裏の波動（逆流）' : '表の波動（逆流）－裏の波動（順流）',
     { year: kuuiY.K, month: kuuiM.K });
@@ -2869,9 +2929,9 @@ function buildBase(y, m, d) {
   const day = chooseDay(y, m, d).chosen;
   const base = { yN: ym.yN, yZ: ym.yZ, mN: ym.mN, mZ: ym.mZ, dN: day.n, dZ: day.z, sy: ym.sy,
     surface: [ym.yN, r9n(m), r9n(d)] };
-  base.life = r9n(base.surface[0] + base.surface[1] + base.surface[2]);
+  base.life = sumSame3(base.surface[0], base.surface[1], base.surface[2]);
   base.chok = [base.yN, base.mN, base.dN];
-  base.latent = r9n(base.chok[0] + base.chok[1] + base.chok[2]);
+  base.latent = sumSame3(base.chok[0], base.chok[1], base.chok[2]);
   base.boards = [{ n: base.yN, z: base.yZ }, { n: base.mN, z: base.mZ }, { n: base.dN, z: base.dZ }];
   base.boards.forEach(b => { b.nums = numsArr(b.n); b.meta = meta(b.nums, b.z); b.triangles = new Set(); });
   return base;
@@ -3290,9 +3350,9 @@ function render(){
   const dp=chooseDay(sy,sm,sd);const day=dp.chosen;
   const base={yN:ym.yN,yZ:ym.yZ,mN:ym.mN,mZ:ym.mZ,dN:day.n,dZ:day.z,surface:[ym.yN,r9n(sm),r9n(sd)]};
   base_dN_global = day.n; // NotebookLM用データ生成に使用
-  base.life=r9n(base.surface[0]+base.surface[1]+base.surface[2]);
+  base.life=sumSame3(base.surface[0],base.surface[1],base.surface[2]);
   base.chok=[base.yN,base.mN,base.dN];
-  base.latent=r9n(base.chok[0]+base.chok[1]+base.chok[2]);
+  base.latent=sumSame3(base.chok[0],base.chok[1],base.chok[2]);
   renderSanpa(ymBirth, base, sex, currentSy);
   syncSide3();
   // base.yNはcalcYM内で節分前後を正しく計算済みのため上書き不要
@@ -3504,9 +3564,9 @@ function generateNbData() {
   const surfDate = new Date(Date.UTC(y,m-1,d+((time&&time>='23:00')?1:0))); // 23時以降は翌日
   const sm=surfDate.getUTCMonth()+1,sd=surfDate.getUTCDate();
   const surface = [ym.yN, r9n(sm), r9n(sd)];
-  const lifeNum = r9n(surface[0]+surface[1]+surface[2]);
+  const lifeNum = sumSame3(surface[0], surface[1], surface[2]);
   const chok    = [ym.yN, ym.mN, base_dN_global||surface[2]];
-  const latent  = r9n(chok[0]+chok[1]+chok[2]);
+  const latent  = sumSame3(chok[0], chok[1], chok[2]);
 
   // 破壊数・対応破壊数（準破壊数も対応破壊数に含める）
   const hakaiArr  = Array.from(g_hakai).sort((a,b)=>a-b).map(v=>NUMS[v]).join('・') || 'なし';
