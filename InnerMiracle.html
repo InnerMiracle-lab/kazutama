@@ -327,6 +327,14 @@ hr{border:none;border-top:1px solid var(--line);margin:20px 0}
           <div id="cleanJinmeiFigBox" style="overflow-x:auto"></div>
         </div>
       </div>
+      <div style="margin-top:12px">
+        <button id="cleanSenmeiBtn" type="button" style="background:#888">潜在命数波動を表示</button>
+        <div id="cleanSenmeiWrap" style="display:none">
+          <div style="font-size:13px;color:#444;margin-bottom:4px">潜在命数波動</div>
+          <div id="cleanSenmeiFigBox" style="overflow-x:auto"></div>
+          <div id="cleanSenmeiKuui" style="font-size:12px;color:#444;margin-top:4px"></div>
+        </div>
+      </div>
     </div>
     <div style="margin-top:28px">
       <div style="font-size:15px;font-weight:700;margin-bottom:6px">改名の並列波動</div>
@@ -1365,19 +1373,24 @@ function buildCleanView(o) {
 // すっきり画面の波動図：最初は生年波動だけを表示し、命数波動・人名数波動は
 // 「表示」ボタンを押したときに、その場にすっきり仕様で表示する（2026-12-05 中尾の決定）。
 // 行データは鑑定のたびに計算して控えておき、ボタンで描く。
-let cleanFigPending = { meisu: null, jinmei: null };
+let cleanFigPending = { meisu: null, jinmei: null, senmei: null };
+// 潜在命数波動のすっきり図用データ（詳細表示の renderSanpa で計算済みのものを控える）
+let g_senmeiClean = null;
 // 表示／非表示のトグル状態と、描画済みかどうか（カズタマ鑑定書の setCleanWaveFig と同じ動き）
-let cleanWaveOn = { meisu: false, jinmei: false };
-let cleanFigDrawn = { meisu: false, jinmei: false };
+let cleanWaveOn = { meisu: false, jinmei: false, senmei: false };
+let cleanFigDrawn = { meisu: false, jinmei: false, senmei: false };
 function resetCleanWaveButtons() {
-  cleanWaveOn = { meisu: false, jinmei: false };
-  cleanFigDrawn = { meisu: false, jinmei: false };
+  cleanWaveOn = { meisu: false, jinmei: false, senmei: false };
+  cleanFigDrawn = { meisu: false, jinmei: false, senmei: false };
   const mb = document.getElementById('cleanMeisuBtn'), mw = document.getElementById('cleanMeisuWrap');
   const jb = document.getElementById('cleanJinmeiBtn'), jw = document.getElementById('cleanJinmeiWrap');
+  const sb = document.getElementById('cleanSenmeiBtn'), sw = document.getElementById('cleanSenmeiWrap');
   if (mb) { mb.style.display = ''; mb.textContent = '命数波動を表示'; }
   if (mw) mw.style.display = 'none';
   if (jb) { jb.style.display = ''; jb.textContent = '人名数波動を表示'; }
   if (jw) jw.style.display = 'none';
+  if (sb) { sb.style.display = ''; sb.textContent = '潜在命数波動を表示'; }
+  if (sw) sw.style.display = 'none';
 }
 function buildCleanFigs(o, surname, given) {
   const sex = document.querySelector('input[name=sex]:checked')?.value || 'M';
@@ -1397,6 +1410,18 @@ function buildCleanFigs(o, surname, given) {
     cleanFigPending.jinmei = ['cleanJinmeiFigBox', [], 0, sy, empty];
     const jbox = document.getElementById('cleanJinmeiFigBox');
     if (jbox) jbox.innerHTML = '<div style="font-size:13px;color:#444">姓名を入力すると人名数波動を表示します。</div>';
+  }
+  // 潜在命数波動：詳細表示（renderSanpa）で計算済みの周期データをそのまま使う。
+  // 空位数・命数破壊の一行も、詳細表示の「命数盤と空位数」の要約と同じ文面で出す。
+  cleanFigPending.senmei = g_senmeiClean;
+  const kq = document.getElementById('cleanSenmeiKuui');
+  if (kq) {
+    if (g_senmeiClean) {
+      const fmtH = h => h ? `${h.field}${NUMS[h.n]}×` : '無し';
+      kq.textContent = `空位数：年 A${NUMS[g_senmeiClean.kuuiY.K]}☒・月 ${NUMS[g_senmeiClean.kuuiM.K]}☒　命数破壊：年 ${fmtH(g_senmeiClean.kuuiY.hakai)}・月 ${fmtH(g_senmeiClean.kuuiM.hakai)}`;
+    } else {
+      kq.textContent = '';
+    }
   }
   resetCleanWaveButtons();
 }
@@ -1427,6 +1452,119 @@ function setCleanWaveFig(key, btnId, wrapId, boxId, label) {
 }
 document.getElementById('cleanMeisuBtn').addEventListener('click', () => setCleanWaveFig('meisu', 'cleanMeisuBtn', 'cleanMeisuWrap', 'cleanMeisuFigBox', '命数波動'));
 document.getElementById('cleanJinmeiBtn').addEventListener('click', () => setCleanWaveFig('jinmei', 'cleanJinmeiBtn', 'cleanJinmeiWrap', 'cleanJinmeiFigBox', '人名数波動'));
+// すっきり画面の潜在命数波動図：waveFigSVG と同じ体裁（一年ずつ流れる一本の線、
+// 周期の括りと支のペア）に、周期ごとの変換の注記（変位・反転・特殊変換・要注意）と、
+// ⑥・⑥並列の周期への赤い網を足したもの。周期データは詳細表示の calcSenzaiPeriods の結果を使う。
+function senmeiFigSVG(rows, periods, baseN, startYear, mSet) {
+  const W = 30, X0 = 16, DIGY = 66, H = 234;
+  const totalW = X0 * 2 + rows.length * W;
+  const cx = (i) => X0 + i * W + W / 2;
+  const starts = [];
+  rows.forEach((r, i) => { if (r.blkStart) starts.push(i); });
+  if (!starts.length || starts[0] !== 0) starts.unshift(0);
+  const spans = starts.map((s, k) => ({
+    from: s, to: (k + 1 < starts.length ? starts[k + 1] : rows.length) - 1,
+    row: rows[s]
+  }));
+  const pSpan = (p) => [cx(p.from) - W / 2, cx(p.to) + W / 2];
+  const periodByStart = new Map((periods || []).map(p => [p.start, p]));
+  const noteOf = (p) => {
+    if (!p) return '';
+    let lab = '';
+    if (p.kind === 'heni') lab = '変位';
+    else if (p.kind === 'special') lab = '特殊変換';
+    else if (p.kind === 'roku') lab = '⑥・⑥並列';
+    else if (p.kind === 'hanten' || p.kind === 'hantenB') lab = (p.kindLabel && p.kindLabel.indexOf('反転なし') === 0) ? '反転なし' : '反転';
+    if (p.notes && p.notes.some(t => t.indexOf('要注意') >= 0)) lab = lab ? lab + '・要注意' : '要注意';
+    return lab;
+  };
+  // 印は詳細表示の潜在命数波動表と同じく、年盤の破壊✕と月盤の破壊(✕)だけを使う
+  const pairStr = (r) => {
+    const a = (r.blkHakai ? '✕' : r.blkMHakai ? '(✕)' : '') + NUMS[r.blk.n] + r.blk.z;
+    const b = (r.blkSubHakai ? '✕' : r.blkSubMHakai ? '(✕)' : '') + NUMS[r.blkSub.n] + r.blkSub.z;
+    return a + ' - ' + b;
+  };
+  const bigX = [], smallX = [];
+  spans.forEach((p, k) => {
+    const r = p.row;
+    if (r.calYear !== startYear && r.blk.n === baseN && r.blkSub.n === baseN) {
+      const from = spans[Math.max(0, k - 1)], to = spans[Math.min(spans.length - 1, k + 1)];
+      bigX.push([pSpan(from)[0], pSpan(to)[1]]);
+    }
+    if (k + 1 < spans.length) {
+      const q = spans[k + 1].row;
+      if (r.blk.n === q.blkSub.n && r.blkSub.n === q.blk.n && r.blk.n !== r.blkSub.n)
+        smallX.push([pSpan(p)[0], pSpan(spans[k + 1])[1]]);
+    }
+  });
+  let s = `<svg width="${totalW}" height="${H}" style="display:block" font-family="inherit">`;
+  s += `<defs><pattern id="senmeiRokuNet" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="rgba(198,40,40,.45)" stroke-width="3"/></pattern></defs>`;
+  bigX.forEach(([x1, x2]) => { s += `<rect x="${x1 - 2}" y="24" width="${x2 - x1 + 4}" height="204" fill="#fde4ec"/>`; });
+  smallX.forEach(([x1, x2]) => { s += `<rect x="${x1 - 2}" y="24" width="${x2 - x1 + 4}" height="190" fill="#fdeef4"/>`; });
+  // ⑥・⑥並列の周期には赤い網をかける（詳細表示の表と同じ）
+  spans.forEach((p) => {
+    const per = periodByStart.get(p.row.calYear);
+    if (per && per.kind === 'roku') {
+      const [x1, x2] = pSpan(p);
+      s += `<rect x="${x1 - 2}" y="24" width="${x2 - x1 + 4}" height="126" fill="url(#senmeiRokuNet)"/>`;
+    }
+  });
+  rows.forEach((r, i) => {
+    if (r.calYear % 5 === 0) s += `<text x="${cx(i)}" y="16" font-size="11" fill="#999" text-anchor="middle">${r.calYear}</text>`;
+    if (r.isNow) s += `<text x="${cx(i)}" y="16" font-size="11" font-weight="700" fill="#c2185b" text-anchor="middle">${r.calYear}★</text>`;
+  });
+  rows.forEach((r, i) => {
+    if (r.mainHakai) s += `<text x="${cx(i)}" y="42" font-size="14" font-weight="700" fill="#d32f2f" text-anchor="middle">×</text>`;
+    else if (r.mainMHakai) s += `<text x="${cx(i)}" y="42" font-size="11" font-weight="700" fill="#8e24aa" text-anchor="middle">(×)</text>`;
+    const col = r.mainHakai ? '#d32f2f' : r.mainMHakai ? '#8e24aa' : '#222';
+    s += `<circle cx="${cx(i)}" cy="${DIGY}" r="12" fill="white" stroke="${r.isNow ? '#c2185b' : '#555'}" stroke-width="${r.isNow ? 2.4 : 1.2}"/>`;
+    s += `<text x="${cx(i)}" y="${DIGY + 5}" font-size="14" font-weight="${r.mainHakai || r.mainMHakai || r.isNow ? 700 : 400}" fill="${col}" text-anchor="middle">${r.main.n}</text>`;
+  });
+  spans.forEach((p) => {
+    const [x1, x2] = pSpan(p);
+    s += `<path d="M ${x1 + 2} 88 L ${x1 + 2} 94 L ${x2 - 2} 94 L ${x2 - 2} 88" fill="none" stroke="#333" stroke-width="1.4"/>`;
+    const hakaiP = p.row.blkHakai;
+    s += `<text x="${(x1 + x2) / 2}" y="112" font-size="12.5" fill="${hakaiP ? '#b03a2e' : '#333'}" text-anchor="middle">${pairStr(p.row)}</text>`;
+    const note = noteOf(periodByStart.get(p.row.calYear));
+    if (note) s += `<text x="${(x1 + x2) / 2}" y="130" font-size="11.5" fill="#a33" text-anchor="middle">${note}</text>`;
+    if (hakaiP) s += `<text x="${(x1 + x2) / 2}" y="148" font-size="12" font-weight="700" fill="#b03a2e" text-anchor="middle">破壊期</text>`;
+  });
+  bigX.forEach(([x1, x2]) => {
+    s += `<line x1="${x1 + 8}" y1="164" x2="${x2 - 8}" y2="194" stroke="#c2185b" stroke-width="2.4"/>`;
+    s += `<line x1="${x1 + 8}" y1="194" x2="${x2 - 8}" y2="164" stroke="#c2185b" stroke-width="2.4"/>`;
+    s += `<text x="${(x1 + x2) / 2}" y="216" font-size="14" font-weight="700" fill="#c2185b" text-anchor="middle">大クロス</text>`;
+  });
+  smallX.forEach(([x1, x2]) => {
+    s += `<line x1="${x1 + 8}" y1="164" x2="${x2 - 8}" y2="188" stroke="#e75480" stroke-width="2"/>`;
+    s += `<line x1="${x1 + 8}" y1="188" x2="${x2 - 8}" y2="164" stroke="#e75480" stroke-width="2"/>`;
+    s += `<text x="${(x1 + x2) / 2}" y="208" font-size="13" font-weight="700" fill="#e75480" text-anchor="middle">小クロス</text>`;
+  });
+  s += '</svg>';
+  return s;
+}
+function setCleanSenmeiFig() {
+  const on = !cleanWaveOn.senmei;
+  cleanWaveOn.senmei = on;
+  const b = document.getElementById('cleanSenmeiBtn');
+  const w = document.getElementById('cleanSenmeiWrap');
+  const box = document.getElementById('cleanSenmeiFigBox');
+  const d = cleanFigPending.senmei;
+  if (on) {
+    if (!cleanFigDrawn.senmei) {
+      if (box && d && d.rows && d.rows.length) box.innerHTML = senmeiFigSVG(d.rows, d.periods, d.latent, d.origin, d.mHakaiSet);
+      cleanFigDrawn.senmei = true;
+    }
+    if (w) w.style.display = 'block';
+    if (box && d && d.rows && d.rows.length) {
+      const nowIdx = d.rows.findIndex(r => r.isNow);
+      if (nowIdx >= 0) box.scrollLeft = Math.max(0, 16 + nowIdx * 30 + 15 - 120);
+    }
+  } else {
+    if (w) w.style.display = 'none';
+  }
+  if (b) b.textContent = on ? '潜在命数波動を隠す' : '潜在命数波動を表示';
+}
+document.getElementById('cleanSenmeiBtn').addEventListener('click', setCleanSenmeiFig);
 // すっきり画面のボタン類（改名・相性。入力欄もこの画面に置く）
 document.getElementById('cleanPBtn').addEventListener('click', () => {
   document.getElementById('pSurname').value = document.getElementById('cvPSurname').value;
@@ -2888,6 +3026,8 @@ function renderSanpa(ymBirth, base, sex, currentSy) {
   const sRows = calcYearlyWave(latent, baseZ, ymBirth.yN, ymBirth.yZ, origin, sCycle, 0, mDir, hakaiSet, RANGE, currentSy, mHakaiSet);
   const cMap = new Map(sRows.map(r => [r.calYear, r.main]));
   const sPeriods = calcSenzaiPeriods(latent, baseZ, ymBirth.yN, ymBirth.yZ, origin, sex, mDir, RANGE, y => cMap.get(y));
+  // すっきり画面の潜在命数波動図用に、計算済みの周期データをそのまま控える
+  g_senmeiClean = { rows: sRows, periods: sPeriods, latent, origin, kuuiY, kuuiM, mHakaiSet };
   document.getElementById('senmeiDesc').innerHTML =
     `基数：潜在命数 <b>${NUMS[latent]}</b>（支は生年の${baseZ}から）　主周期：<b>${sCycle}年</b>　` +
     `表の流れ：${mDir > 0 ? '順流' : '逆流'}（性別と生年の地数で決定＝生年波動と共通）　破壊数（年盤）✕：${hakaiStr}　破壊数（月盤）(✕)：${mHakaiStr}<br>` +
