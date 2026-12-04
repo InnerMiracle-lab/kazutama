@@ -599,6 +599,7 @@ hr{border:none;border-top:1px solid var(--line);margin:20px 0}
         <div style="overflow-x:auto"><table id="side3SenmeiTable" style="border-collapse:collapse;white-space:nowrap"></table></div>
         <div class="small" id="side3SenmeiAux" style="margin-top:6px"></div>
         <div id="side3SenmeiBoards" style="margin-top:10px"></div>
+        <div id="side3SenmeiKuui" style="margin-top:10px"></div>
       </div>
     </div>
   </div>
@@ -690,6 +691,7 @@ hr{border:none;border-top:1px solid var(--line);margin:20px 0}
     <table id="senmeiTable" style="border-collapse:collapse;font-size:14px;white-space:nowrap"></table>
     <div class="small" id="senmeiAux"></div>
     <div id="senmeiBoards"></div>
+    <div id="senmeiKuui"></div>
   </div>
 
   <!-- ブログ用クイック表示（テスト版3機能） -->
@@ -2312,6 +2314,56 @@ function senzaiBoard(n, z, nums) {
   return { n, z, nums, meta: { hakai, opp5Pos, oppZPos: null, oppZodiac: '' }, triangles: new Set() };
 }
 
+// 命数盤と空位数（『数霊波動論奥義（中）』第四章「命数破壊と空位数の解読法」）。
+// 命数盤は、元の盤の中央の数が生年の十二支の座所へ来るように置いた通常の数霊盤。
+// その中央（A場）の数が「空位数」（☒）。命数盤で⑤数の反対にある数が「命数破壊」。
+// ⑤数が中央にあるときは命数破壊は無し。第四章の全表（生年数①〜⑨×年・月）で検算済み。
+function meisuuBan(board) {
+  const seat = ZPOS[board.z];
+  const K = board.nums[OPP[seat]];
+  const nums = numsArr(K);
+  const pos5 = nums.indexOf(5);
+  let hakai = null;
+  if (pos5 !== 4) { const hp = OPP[pos5]; hakai = { field: FIELD[hp], n: nums[hp] }; }
+  return { K, nums, hakai, z: board.z, srcN: board.n };
+}
+
+// 命数盤（年・月）を空位数☒・命数破壊つきで描く。
+function renderSenmeiKuui(container, kuuiY, kuuiM) {
+  container.innerHTML = '';
+  const fmtH = h => h ? `${h.field}${NUMS[h.n]}×` : '無し';
+  const head = document.createElement('div');
+  head.className = 'small';
+  head.style.cssText = 'margin:14px 0 4px';
+  head.innerHTML = `<b>命数盤と空位数</b>（『数霊波動論奥義（中）』第四章）<br>` +
+    `空位数：年 A${NUMS[kuuiY.K]}☒・月 ${NUMS[kuuiM.K]}☒　命数破壊：年 ${fmtH(kuuiY.hakai)}・月 ${fmtH(kuuiM.hakai)}<br>` +
+    `<span style="color:var(--muted)">空位数は、合局すると吉数化し、沖となる場合は反転して吉性化しやすい（第四章・各表の注）。波動に空位数が回る周期は、破壊数がなくても破壊性が生じやすい（本p.151）。</span>`;
+  container.appendChild(head);
+  const grid = document.createElement('div');
+  grid.className = 'boards';
+  grid.style.cssText = 'grid-template-columns:repeat(2,minmax(0,1fr));margin-top:4px;max-width:760px';
+  container.appendChild(grid);
+  const mk = (kuui, label, id) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'boardwrap';
+    const t = document.createElement('div');
+    t.className = 'btitle';
+    t.textContent = `${label}（空位数 A${NUMS[kuui.K]}☒・命数破壊 ${fmtH(kuui.hakai)}）`;
+    const bd = document.createElement('div');
+    bd.className = 'board'; bd.id = id;
+    const lb = document.createElement('div');
+    lb.className = 'board-label'; lb.textContent = NUMS[kuui.K] + kuui.z;
+    wrap.appendChild(t); wrap.appendChild(bd); wrap.appendChild(lb);
+    grid.appendChild(wrap);
+    const board = { n: kuui.K, z: kuui.z, nums: kuui.nums,
+      meta: { hakai: new Set(kuui.hakai ? [kuui.hakai.n] : []), opp5Pos: null, oppZPos: null, oppZodiac: '' },
+      triangles: new Set() };
+    drawBoard(id, board);
+  };
+  mk(kuuiY, '命数盤（年）', 'kuuiYB');
+  mk(kuuiM, '命数盤（月）', 'kuuiMB');
+}
+
 // 潜在命数波動の段（周期）列と、変換の判定を作る。
 // cwaveOf(year) は、その年のC波動（毎年の数理）{n, z} を返す関数。
 function calcSenzaiPeriods(latent, baseZ, birthYN, birthYZ, origin, sex, mainDir, rangeYears, cwaveOf) {
@@ -2409,7 +2461,7 @@ function calcSenzaiPeriods(latent, baseZ, birthYN, birthYZ, origin, sex, mainDir
 
 // 潜在命数波動の年表を描く。calcYearlyWave の rows を使い、周期の先頭行に変換の記入を足す。
 // 6・6並列の周期は赤の網をかける。
-function renderSenzaiYearly(tbl, rows, periods, mainLabel) {
+function renderSenzaiYearly(tbl, rows, periods, mainLabel, kuui) {
   tbl.innerHTML = '';
   tbl.className = 'tc-table';
   const byStart = new Map(periods.map(p => [p.start, p]));
@@ -2435,6 +2487,10 @@ function renderSenzaiYearly(tbl, rows, periods, mainLabel) {
       if (p) {
         const parts = [];
         if (p.kindLabel) parts.push(p.kindLabel + (p.boardOmote ? '（下段に盤）' : ''));
+        if (kuui) {
+          if (r.blk.n === kuui.year || r.blkSub.n === kuui.year) parts.push(`空位数（年）${NUMS[kuui.year]}☒が回る周期（破壊性が生じやすい）`);
+          if (r.blk.n === kuui.month || r.blkSub.n === kuui.month) parts.push(`空位数（月）${NUMS[kuui.month]}☒が回る周期（破壊性が生じやすい）`);
+        }
         p.notes.forEach(nt => parts.push(nt));
         tdHN.textContent = parts.join('　');
         tdHN.style.cssText = 'font-size:12px;color:#a33;white-space:normal;min-width:180px';
@@ -2748,10 +2804,14 @@ function renderSanpa(ymBirth, base, sex, currentSy) {
     `基数：潜在命数 <b>${NUMS[latent]}</b>（支は生年の${baseZ}から）　主周期：<b>${sCycle}年</b>　` +
     `表の流れ：${mDir > 0 ? '順流' : '逆流'}（性別と生年の地数で決定＝生年波動と共通）　破壊数（年盤）✕：${hakaiStr}　破壊数（月盤）(✕)：${mHakaiStr}<br>` +
     `並列の周期は変位、沖の周期は反転します（『数霊波動論奥義（中）』本p.199基本理）。変位・反転が起きる周期の盤は、並列表示の潜在命数波動の節の下段に表示します。変位・反転後の盤の破壊数は、⑤数の反対にある数だけです（本p.175）。`;
+  const kuuiY = meisuuBan({ n: base.yN, z: base.yZ, nums: numsArr(base.yN) });
+  const kuuiM = meisuuBan({ n: base.mN, z: base.mZ, nums: numsArr(base.mN) });
   renderSenzaiYearly(document.getElementById('senmeiTable'), sRows, sPeriods,
-    mDir > 0 ? '表の波動（順流）－裏の波動（逆流）' : '表の波動（逆流）－裏の波動（順流）');
+    mDir > 0 ? '表の波動（順流）－裏の波動（逆流）' : '表の波動（逆流）－裏の波動（順流）',
+    { year: kuuiY.K, month: kuuiM.K });
   document.getElementById('senmeiAux').textContent = '補助波動：なし（奥義（中）に定めなし）';
   renderSenzaiBoards(document.getElementById('senmeiBoards'), sPeriods);
+  renderSenmeiKuui(document.getElementById('senmeiKuui'), kuuiY, kuuiM);
 
   // ── 特殊波動（初期値の投入とボタン） ──
   const spN = document.getElementById('spBaseN'), spZ = document.getElementById('spBaseZ');
@@ -3394,6 +3454,7 @@ function syncSide3() {
   cp('side3SenmeiDesc', 'senmeiDesc', true);
   cp('side3SenmeiAux', 'senmeiAux', false);
   cp('side3SenmeiBoards', 'senmeiBoards', true);
+  cp('side3SenmeiKuui', 'senmeiKuui', true);
 }
 function toggleSide3() {
   side3On = !side3On;
