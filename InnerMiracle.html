@@ -593,6 +593,13 @@ hr{border:none;border-top:1px solid var(--line);margin:20px 0}
           <div class="small" id="side3JinmeiAux" style="margin-top:6px"></div>
         </div>
       </div>
+      <div style="margin-top:16px">
+        <h3>潜在命数波動</h3>
+        <div class="small" id="side3SenmeiDesc" style="margin-bottom:6px"></div>
+        <div style="overflow-x:auto"><table id="side3SenmeiTable" style="border-collapse:collapse;white-space:nowrap"></table></div>
+        <div class="small" id="side3SenmeiAux" style="margin-top:6px"></div>
+        <div id="side3SenmeiBoards" style="margin-top:10px"></div>
+      </div>
     </div>
   </div>
 
@@ -679,6 +686,10 @@ hr{border:none;border-top:1px solid var(--line);margin:20px 0}
     <div class="small" id="jinmeiDesc"></div>
     <table id="jinmeiTable" style="border-collapse:collapse;font-size:14px;white-space:nowrap"></table>
     <div class="small" id="jinmeiAux"></div>
+    <div class="small" id="senmeiDesc"></div>
+    <table id="senmeiTable" style="border-collapse:collapse;font-size:14px;white-space:nowrap"></table>
+    <div class="small" id="senmeiAux"></div>
+    <div id="senmeiBoards"></div>
   </div>
 
   <!-- ブログ用クイック表示（テスト版3機能） -->
@@ -2259,6 +2270,238 @@ function renderHoi(yN,yZ,mN,mZ){
 }
 
 // ════════════════════════════════
+// 潜在命数波動（『数霊波動論奥義（中）』）
+// 基数＝潜在命数、基数の支＝生年の十二支、起点＝生年（実効年）。
+// 一段の年数は奥義（中）の表（①5・②6・③3・④4・⑤5・⑥6・⑦7・⑧8・⑨9）で、
+// TAINAI_CYCLE と同じ値。表裏の決め方は生年波動・命数波動と共通（tainaiMainDir）。
+// 変換の骨格（本p.199基本理と中尾の整理）：並列→変位、沖→反転、合局があれば解消。
+// 変位・反転後の盤の破壊数は「⑤数の反対にある数だけ」（本p.175、中尾の決定）。
+// ════════════════════════════════
+
+// 反転で数が変わる相手（11－数。1は1のまま。9数循環）
+function senzaiComp(n) { return ((10 - n) % 9) + 1; }
+
+// 変位の到着先（基本一覧・本p.173型を既定とする）。
+// 支は数群（人数＝子卯午酉／天数＝寅巳申亥／地数＝丑辰未戌）ごとに排他なので、性別だけで引ける。
+const SENMEI_HENI = {
+  M: {子:'酉',午:'酉',卯:'子',酉:'子', 寅:'亥',申:'亥',巳:'申',亥:'申', 丑:'辰',未:'辰',辰:'丑',戌:'丑'},
+  F: {子:'卯',午:'卯',卯:'午',酉:'午', 寅:'巳',申:'巳',巳:'寅',亥:'寅', 丑:'戌',未:'戌',辰:'未',戌:'未'}
+};
+// 外周8場の時計回りの順（場インデックス。FIELD順では J0 E1 G2 C5 B8 F7 D6 H3）
+const SENMEI_RING = [0, 1, 2, 5, 8, 7, 6, 3];
+
+// 盤を変位させる：中心（A場）は不動、外周8場が順序を保って2場分（90度）回る回転。
+// 男性＝反時計回り（左回り）、女性＝時計回り（右回り）。中１本p.153の図で確認済みの方向。
+function senzaiHeniNums(nums, sex) {
+  const out = nums.slice();
+  const dir = sex === 'M' ? -1 : 1; // SENMEI_RING 上の移動（時計回りが+）
+  SENMEI_RING.forEach((pos, i) => {
+    const j = ((i + 2 * dir) % 8 + 8) % 8;
+    out[SENMEI_RING[j]] = nums[pos];
+  });
+  return out;
+}
+
+// 変換後の盤オブジェクトを作る。破壊数は「⑤数の反対にある数だけ」（本p.175）。
+// 十二支の対向による破壊数は付けない（meta の oppZodiac は空にして drawBoard に描かせない）。
+function senzaiBoard(n, z, nums) {
+  const pos5 = nums.indexOf(5);
+  const hakai = new Set();
+  let opp5Pos = null;
+  if (pos5 !== -1 && OPP[pos5] != null) { opp5Pos = OPP[pos5]; hakai.add(nums[opp5Pos]); }
+  return { n, z, nums, meta: { hakai, opp5Pos, oppZPos: null, oppZodiac: '' }, triangles: new Set() };
+}
+
+// 潜在命数波動の段（周期）列と、変換の判定を作る。
+// cwaveOf(year) は、その年のC波動（毎年の数理）{n, z} を返す関数。
+function calcSenzaiPeriods(latent, baseZ, birthYN, birthYZ, origin, sex, mainDir, rangeYears, cwaveOf) {
+  const cycle = TAINAI_CYCLE[latent] || 3;
+  const nP = Math.ceil(rangeYears / cycle);
+  const oppZ = ZOD_OPP[birthYZ];
+  const is35 = (a, b) => (a === 3 && b === 5) || (a === 5 && b === 3);
+  const zDist = (a, b) => ((ZOD.indexOf(a) - ZOD.indexOf(b)) % 12 + 12) % 12;
+  const periods = [];
+  let omote = { n: latent, z: baseZ }, ura = { n: latent, z: baseZ };
+  for (let k = 0; k < nP; k++) {
+    if (k > 0) { omote = tainaiStep(omote, mainDir); ura = tainaiStep(ura, -mainDir); }
+    const start = origin + k * cycle;
+    const end = Math.min(origin + (k + 1) * cycle - 1, origin + rangeYears - 1);
+    const p = { k, start, end, omote: { ...omote }, ura: { ...ura }, kind: 'normal', kindLabel: '', notes: [], boardOmote: null, boardUra: null, boardOmoteLabel: '', boardUraLabel: '' };
+    const sameZ = omote.z === ura.z;
+    const dz = zDist(omote.z, ura.z);
+    // ── C波動（年ごと）の材料 ──
+    const cYears = [];
+    for (let y = start; y <= end; y++) { const c = cwaveOf(y); if (c) cYears.push({ year: y, n: c.n, z: c.z }); }
+    const pair35 = is35(omote.n, ura.n);
+    const c35Years = cYears.filter(c => is35(c.n, omote.n) || is35(c.n, ura.n));
+    const c5Years = cYears.filter(c => c.n === 5);
+    // ── 変換の判定 ──
+    if (omote.n === 6 && ura.n === 6) {
+      // 6・6並列：裏の⑥が⑤に反転するイレギュラーの反転（本p.154・178、中尾の決定）。
+      // 表示は赤の網と注意書きのみで、盤の変換はしない。
+      p.kind = 'roku';
+      p.kindLabel = '⑥・⑥並列';
+    } else if (omote.n === 1 && ura.n === 1) {
+      // ①・①並列の特殊変換（本p.177・179）：表のみ、通常盤（順流）で中心は男性⑥・女性⑤。
+      p.kind = 'special';
+      p.kindLabel = '特殊変換';
+      const cn = sex === 'M' ? 6 : 5;
+      p.boardOmote = senzaiBoard(cn, omote.z, numsArr(cn));
+      p.boardOmoteLabel = '表の盤（特殊変換後）';
+      p.boardUra = senzaiBoard(ura.n, ura.z, numsArr(ura.n));
+      p.boardUraLabel = '裏の盤';
+    } else if (sameZ && omote.z === birthYZ) {
+      // 表裏の支が並列し、生年と同じ支 → 変位（本p.199第一・二項）
+      p.kind = 'heni';
+      p.kindLabel = '変位';
+      const dest = (SENMEI_HENI[sex] || {})[omote.z] || omote.z;
+      p.boardOmote = senzaiBoard(omote.n, dest, senzaiHeniNums(numsArr(omote.n), sex));
+      p.boardOmoteLabel = '表の盤（変位後）';
+      p.boardUra = senzaiBoard(ura.n, dest, senzaiHeniNums(numsArr(ura.n), sex));
+      p.boardUraLabel = '裏の盤（変位後）';
+    } else if (sameZ && omote.z === oppZ) {
+      // 表裏の支が並列し、生年と沖 → 変位しないで反転（本p.199第一項ただし書き。池波の型）。
+      // 表の数理のみ反転し、反転後の数を中心にした通常盤（順流）を描く。
+      p.kind = 'hantenB';
+      p.kindLabel = '反転';
+      const cn = senzaiComp(omote.n);
+      p.boardOmote = senzaiBoard(cn, omote.z, numsArr(cn));
+      p.boardOmoteLabel = '表の盤（反転後）';
+      p.boardUra = senzaiBoard(ura.n, ura.z, numsArr(ura.n));
+      p.boardUraLabel = '裏の盤';
+    } else if (dz === 6) {
+      // 表裏の支が沖 → 表の数理のみ反転（本p.199第四項）。
+      // 盤は、表が順流なら通常盤（順流）、逆流なら補数盤（逆流）。
+      p.kind = 'hanten';
+      p.kindLabel = '反転';
+      const cn = senzaiComp(omote.n);
+      if (mainDir > 0) {
+        p.boardOmote = senzaiBoard(cn, omote.z, numsArr(cn));
+      } else {
+        p.boardOmote = senzaiBoard(cn, omote.z, numsArr(omote.n).map(v => senzaiComp(v)));
+      }
+      p.boardOmoteLabel = '表の盤（反転後）';
+      p.boardUra = senzaiBoard(ura.n, ura.z, numsArr(ura.n));
+      p.boardUraLabel = '裏の盤';
+      // C波動との沖・合局がある年は反転しない（第五項・第六項・補記）
+      const chuYears = cYears.filter(c => zDist(c.z, omote.z) === 6);
+      const gokYears = cYears.filter(c => { const d = zDist(c.z, omote.z); return d === 4 || d === 8; });
+      const gokNYears = cYears.filter(c => KYOKU_PAIR[Math.min(c.n, omote.n) + ',' + Math.max(c.n, omote.n)]);
+      if (chuYears.length) p.notes.push(`${chuYears.map(c => c.year).join('・')}年は、C波動の支と表の支が沖のため反転しない（基本理・第五項）`);
+      if (gokYears.length) p.notes.push(`${gokYears.map(c => c.year).join('・')}年は、C波動の支と表の支が合局のため反転しない（基本理・第六項）`);
+      if (gokNYears.length) p.notes.push(`${gokNYears.map(c => c.year).join('・')}年は、C波動の数と表の数が合局する年`);
+      const cancelYears = new Set([...chuYears, ...gokYears].map(c => c.year));
+      if (cancelYears.size > 0 && cancelYears.size >= cYears.length && cYears.length > 0) {
+        p.kindLabel = '反転なし（合局・沖の解消）';
+        p.boardOmote = null; p.boardUra = null;
+      }
+    }
+    // ── 五・三の変化（③-⑤）は「要注意」の表示のみ（盤の変換はしない。中尾の決定） ──
+    if (pair35) p.notes.push('表裏が③-⑤の変化（五・三）：要注意');
+    if (c35Years.length) p.notes.push(`${c35Years.map(c => c.year).join('・')}年は、C波動と③-⑤の変化（五・三）を作る年：要注意`);
+    if ((pair35 || c35Years.length) && c5Years.length) {
+      p.notes.push(`${c5Years.map(c => c.year).join('・')}年はC波動が⑤：要注意（⑥-③の変化の可能性）`);
+    }
+    periods.push(p);
+  }
+  return periods;
+}
+
+// 潜在命数波動の年表を描く。calcYearlyWave の rows を使い、周期の先頭行に変換の記入を足す。
+// 6・6並列の周期は赤の網をかける。
+function renderSenzaiYearly(tbl, rows, periods, mainLabel) {
+  tbl.innerHTML = '';
+  tbl.className = 'tc-table';
+  const byStart = new Map(periods.map(p => [p.start, p]));
+  const thead = tbl.createTHead();
+  const hrow = thead.insertRow();
+  ['年度', mainLabel, '変換・注意'].forEach(t => {
+    const th = document.createElement('th'); th.textContent = t; hrow.appendChild(th);
+  });
+  const tbody = tbl.createTBody();
+  rows.forEach(r => {
+    if (r.blkStart) {
+      const p = byStart.get(r.calYear);
+      const trH = tbody.insertRow();
+      trH.className = 'tc-blk-head';
+      const tdHY = trH.insertCell();
+      tdHY.textContent = r.calYear + '〜';
+      const tdHM = trH.insertCell();
+      tdHM.innerHTML =
+        `<span style="color:${r.blkHakai ? 'var(--hakai)' : r.blkMHakai ? '#8e24aa' : 'inherit'}">${waveMark(r.blk.n, r.blk.z, r.blkHakai, r.blkMHakai)}</span>` +
+        `<span style="color:var(--muted)"> - </span>` +
+        `<span style="color:${r.blkSubHakai ? 'var(--hakai)' : r.blkSubMHakai ? '#8e24aa' : 'inherit'}">${waveMark(r.blkSub.n, r.blkSub.z, r.blkSubHakai, r.blkSubMHakai)}</span>`;
+      const tdHN = trH.insertCell();
+      if (p) {
+        const parts = [];
+        if (p.kindLabel) parts.push(p.kindLabel + (p.boardOmote ? '（下段に盤）' : ''));
+        p.notes.forEach(nt => parts.push(nt));
+        tdHN.textContent = parts.join('　');
+        tdHN.style.cssText = 'font-size:12px;color:#a33;white-space:normal;min-width:180px';
+        if (p.kind === 'roku') {
+          const net = 'repeating-linear-gradient(45deg, rgba(198,40,40,.30) 0 6px, rgba(255,255,255,.88) 6px 12px)';
+          trH.style.background = net;
+          tdHN.textContent = '⑥・⑥並列：裏の⑥が⑤に反転するイレギュラーの反転（要注意）' + (parts.length > 1 ? '　' + parts.slice(1).join('　') : '');
+        }
+      }
+    }
+    const tr = tbody.insertRow();
+    if (r.isNow) tr.className = 'tc-now';
+    if (r.blkStart) tr.style.borderTop = '2px solid var(--blue)';
+    const tdY = tr.insertCell();
+    tdY.textContent = '　' + r.calYear + (r.isNow ? '★' : '');
+    const tdM = tr.insertCell();
+    tdM.textContent = r.main ? waveMark(r.main.n, r.main.z, r.mainHakai, r.mainMHakai) : '';
+    if (r.mainHakai) tdM.className = 'tc-hakai';
+    else if (r.mainMHakai) tdM.className = 'tc-mhakai';
+    tr.insertCell();
+  });
+}
+
+// 変換が起きる周期の盤（変位後・反転後）を並べて描く。
+function renderSenzaiBoards(container, periods) {
+  container.innerHTML = '';
+  let seq = 0;
+  periods.forEach(p => {
+    if (!p.boardOmote) return;
+    seq++;
+    const head = document.createElement('div');
+    head.className = 'small';
+    head.style.cssText = 'margin:14px 0 4px';
+    head.innerHTML = `<b>${p.start}〜${p.end}年　${waveMark(p.omote.n, p.omote.z, false, false)} - ${waveMark(p.ura.n, p.ura.z, false, false)}：${p.kindLabel}</b>` +
+      (p.notes.length ? `<br><span style="color:#a33">${p.notes.join('　')}</span>` : '');
+    container.appendChild(head);
+    const grid = document.createElement('div');
+    grid.className = 'boards';
+    grid.style.cssText = 'grid-template-columns:repeat(2,minmax(0,1fr));margin-top:4px;max-width:760px';
+    const mk = (board, label, suffix) => {
+      const wrap = document.createElement('div');
+      wrap.className = 'boardwrap';
+      const t = document.createElement('div');
+      t.className = 'btitle'; t.textContent = label;
+      const bd = document.createElement('div');
+      bd.className = 'board'; bd.id = 'senmeiB' + seq + suffix;
+      const lb = document.createElement('div');
+      lb.className = 'board-label'; lb.textContent = NUMS[board.n] + board.z;
+      wrap.appendChild(t); wrap.appendChild(bd); wrap.appendChild(lb);
+      grid.appendChild(wrap);
+      return bd.id;
+    };
+    const idO = mk(p.boardOmote, p.boardOmoteLabel, 'o');
+    const idU = p.boardUra ? mk(p.boardUra, p.boardUraLabel, 'u') : null;
+    container.appendChild(grid);
+    drawBoard(idO, p.boardOmote);
+    if (idU) drawBoard(idU, p.boardUra);
+  });
+  if (!seq) {
+    const d = document.createElement('div');
+    d.className = 'small';
+    d.textContent = 'この範囲に、変位・反転が起きる周期はありません。';
+    container.appendChild(d);
+  }
+}
+
+// ════════════════════════════════
 // 命数波動・人名数波動・特殊波動（試作）
 // 原典：命数波動＝『数霊運命学入門』本p.126-131（生年波動と共通の見方）・
 //       『数霊占術講義（２）』本p.32-34（流れは性別と地数年生まれかで決まる）
@@ -2494,6 +2737,21 @@ function renderSanpa(ymBirth, base, sex, currentSy) {
     jDesc.textContent = '姓名を入力すると人名数波動を表示します。';
     jTbl.innerHTML = ''; jAuxEl.textContent = '';
   }
+
+  // ── 潜在命数波動（『数霊波動論奥義（中）』） ──
+  const latent = base.latent;
+  const sCycle = TAINAI_CYCLE[latent] || 3;
+  const sRows = calcYearlyWave(latent, baseZ, ymBirth.yN, ymBirth.yZ, origin, sCycle, 0, mDir, hakaiSet, RANGE, currentSy, mHakaiSet);
+  const cMap = new Map(sRows.map(r => [r.calYear, r.main]));
+  const sPeriods = calcSenzaiPeriods(latent, baseZ, ymBirth.yN, ymBirth.yZ, origin, sex, mDir, RANGE, y => cMap.get(y));
+  document.getElementById('senmeiDesc').innerHTML =
+    `基数：潜在命数 <b>${NUMS[latent]}</b>（支は生年の${baseZ}から）　主周期：<b>${sCycle}年</b>　` +
+    `表の流れ：${mDir > 0 ? '順流' : '逆流'}（性別と生年の地数で決定＝生年波動と共通）　破壊数（年盤）✕：${hakaiStr}　破壊数（月盤）(✕)：${mHakaiStr}<br>` +
+    `並列の周期は変位、沖の周期は反転します（『数霊波動論奥義（中）』本p.199基本理）。変位・反転が起きる周期の盤は、並列表示の潜在命数波動の節の下段に表示します。変位・反転後の盤の破壊数は、⑤数の反対にある数だけです（本p.175）。`;
+  renderSenzaiYearly(document.getElementById('senmeiTable'), sRows, sPeriods,
+    mDir > 0 ? '表の波動（順流）－裏の波動（逆流）' : '表の波動（逆流）－裏の波動（順流）');
+  document.getElementById('senmeiAux').textContent = '補助波動：なし（奥義（中）に定めなし）';
+  renderSenzaiBoards(document.getElementById('senmeiBoards'), sPeriods);
 
   // ── 特殊波動（初期値の投入とボタン） ──
   const spN = document.getElementById('spBaseN'), spZ = document.getElementById('spBaseZ');
@@ -3132,6 +3390,10 @@ function syncSide3() {
   cp('side3JinmeiDesc', 'jinmeiDesc', true);
   cp('side3MeisuuAux', 'meisuuAux', false);
   cp('side3JinmeiAux', 'jinmeiAux', false);
+  cp('side3SenmeiTable', 'senmeiTable', true);
+  cp('side3SenmeiDesc', 'senmeiDesc', true);
+  cp('side3SenmeiAux', 'senmeiAux', false);
+  cp('side3SenmeiBoards', 'senmeiBoards', true);
 }
 function toggleSide3() {
   side3On = !side3On;
