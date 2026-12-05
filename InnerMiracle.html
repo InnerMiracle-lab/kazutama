@@ -1299,6 +1299,27 @@ function cleanBoardHTML(b, centerN, label) {
   return `<div class="cv-board">${cleanBoardInnerHTML(b)}<div class="cv-blabel">${centerN}${b.z}　${label}</div></div>`;
 }
 
+// すっきり表示用の命数盤（生まれた時の盤）。元の盤の中央の数が、その盤の十二支の
+// 座所へ来るように置いた通常盤で、中央（A場）が空位数☒、⑤の反対の数が命数破壊。
+// 年・月・日の3盤を出す（2026-12-06 中尾の指示）。計算は meisuuBan（詳細表示と共通）。
+function cleanMeisuuBoardHTML(srcBoard, label) {
+  const kuui = meisuuBan({ n: srcBoard.n, z: srcBoard.z, nums: srcBoard.nums });
+  const pos5 = kuui.nums.indexOf(5);
+  const hakaiPos = (pos5 !== -1 && pos5 !== 4 && OPP[pos5] != null) ? OPP[pos5] : null;
+  let cells = '';
+  kuui.nums.forEach((v, idx) => {
+    let extra = '';
+    if (idx === 4) extra = '<span style="color:#c62828;font-weight:700;font-size:11px;vertical-align:top">☒</span>';
+    else if (idx === hakaiPos) extra = '<span style="color:#d32f2f;font-weight:700;font-size:11px;vertical-align:top">✕</span>';
+    cells += `<div class="cv-cell">${v}${extra}</div>`;
+  });
+  let marks = '';
+  const spot = CV_ZSPOT[kuui.z];
+  if (spot) marks += `<span class="cv-mark" style="left:${spot[0]}px;top:${spot[1]}px">○</span>`;
+  const hakaiStr = kuui.hakai ? `${kuui.hakai.field}${NUMS[kuui.hakai.n]}×` : '無し';
+  return `<div class="cv-board"><div class="cv-grid">${cells}</div>${marks}<div class="cv-blabel">${NUMS[kuui.K]}${kuui.z}　${label}</div><div style="font-size:11px;color:#666;text-align:center">空位数 A${NUMS[kuui.K]}☒・命数破壊 ${hakaiStr}</div></div>`;
+}
+
 // 破壊数なら✕、対応破壊なら▲を付ける（鑑定アプリ本体の印と同じ）
 function cvMark(v, hSet, tSet, cSet) {
   if (hSet && hSet.has(v)) return '<span style="color:#d32f2f;font-weight:700;font-size:15px">✕</span>';
@@ -1349,6 +1370,12 @@ function cleanPanelHTML(surname, given, bdStr, base, hSet, tSet, cSet, hSetYear)
       ${cleanBoardHTML(base.boards[0], base.yN, '年')}
       ${cleanBoardHTML(base.boards[1], base.mN, '月')}
       ${cleanBoardHTML(base.boards[2], base.dN, '日')}
+    </div>
+    <div style="font-size:13px;color:#666;margin-top:20px">命数盤（生まれた時の盤・中央が空位数☒）</div>
+    <div style="display:flex;gap:30px;flex-wrap:wrap;margin-top:6px">
+      ${cleanMeisuuBoardHTML(base.boards[0], '命数盤・年')}
+      ${cleanMeisuuBoardHTML(base.boards[1], '命数盤・月')}
+      ${cleanMeisuuBoardHTML(base.boards[2], '命数盤・日')}
     </div>`;
 }
 function buildCleanView(o) {
