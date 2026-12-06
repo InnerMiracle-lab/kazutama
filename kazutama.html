@@ -3631,8 +3631,18 @@ window.addEventListener('DOMContentLoaded',()=>{
     if(confirm('履歴をすべて消しますか？')){ save([]); refresh(); }
   });
   box.querySelector('#histDel').addEventListener('click', function(){
-    if(sel.value===''){ alert('消したい履歴を先に選んでください。'); return; }
-    var h=load(); var idx=Number(sel.value); var e=h[idx]; if(!e) return;
+    var h=load(); var idx=-1;
+    if(sel.value!=='') idx=Number(sel.value);
+    if(idx<0 || !h[idx]){
+      var sn=document.getElementById('surname').value.trim();
+      var gn=document.getElementById('givenName').value.trim();
+      var bd=document.getElementById('bd').value;
+      var bt=document.getElementById('bt').value||'';
+      var sx=(document.getElementById('sexM').checked?'M':'F');
+      for(var i=0;i<h.length;i++){ var x=h[i]; if(x.surname===sn&&x.given===gn&&x.bd===bd&&(x.bt||'')===bt&&x.sex===sx){ idx=i; break; } }
+    }
+    if(idx<0 || !h[idx]){ alert('消したい履歴を先に選んでください。'); return; }
+    var e=h[idx];
     if(confirm('この履歴を消しますか？\n'+(((e.surname+' '+e.given).trim())||'（名前なし）')+'（'+e.bd+'）')){
       h.splice(idx,1); save(h); refresh();
     }
