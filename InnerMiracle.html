@@ -1170,6 +1170,8 @@ function isChisuuNen(yN, yZ) {
 const TAINAI_CYCLE = {1:5, 2:6, 3:3, 4:4, 5:5, 6:6, 7:7, 8:8, 9:9};
 // 補助周期（年）＝『数霊波動論奥義（上）』各章冒頭の「補助周期」。⑦はなし。進め方は主周期と同じ（順・逆に1つずつ）
 const TAINAI_AUX = {1:10, 2:2, 3:6, 4:8, 5:10, 6:3, 7:0, 8:4, 9:3};
+// ⑦は原則として補助周期なし。ただし女性に限り4年周期を併用する（『未来予知学序説』「基本の周期波動の出し方」）
+const tainaiAux = (n, sex) => (n === 7 && sex === 'F') ? 4 : (TAINAI_AUX[n] || 0);
 
 // 各数理の周期（年）はすでに上に定義済み
 
@@ -1202,7 +1204,7 @@ function calcTainai(birthYN, birthYZ, birthSy, currentSy, rangeYears, sex, mSet)
   let sub    = { n: birthYN, z: birthYZ }; // 毎年波動（潜在）
   let blk    = { n: birthYN, z: birthYZ }; // 周期波動（顕在・青枠左）
   let blkSub = { n: birthYN, z: birthYZ }; // 周期波動（潜在・青枠右）
-  const auxCycle = TAINAI_AUX[birthYN] || 0;
+  const auxCycle = tainaiAux(birthYN, sex);
   let aux    = { n: birthYN, z: birthYZ }; // 補助波動（顕在）
   let auxSub = { n: birthYN, z: birthYZ }; // 補助波動（潜在）
 
@@ -1343,7 +1345,7 @@ function cleanNameGroup(label, part, hSet, tSet, cSet) {
   </div>`;
 }
 // すっきり表示のパネル本体（姓名・生年月日・表面数理・命数・潜在命数・三つの盤）
-function cleanPanelHTML(surname, given, bdStr, base, hSet, tSet, cSet, hSetYear) {
+function cleanPanelHTML(surname, given, bdStr, base, hSet, tSet, cSet, hSetYear, opts) {
   const s = calcPart(surname), g = calcPart(given);
   const total = s.total + g.total;
   const circ = (arr) => arr.map(v => `<span style="position:relative;display:inline-block;width:34px;height:34px;line-height:34px;border:1.6px solid #111;border-radius:50%;text-align:center;font-size:19px">${v}<span style="position:absolute;left:-7px;top:-9px;line-height:1">${cvMark(v, hSet, tSet, cSet)}</span></span>`).join(' ');
@@ -1366,17 +1368,17 @@ function cleanPanelHTML(surname, given, bdStr, base, hSet, tSet, cSet, hSetYear)
         ${seqRow(base.chok, base.latent, '潜在命数', hSetYear)}
       </div>
     </div>
-    <div style="display:flex;gap:30px;flex-wrap:wrap;margin-top:22px">
+    ${(opts && opts.noBoards) ? '' : `<div style="display:flex;gap:30px;flex-wrap:wrap;margin-top:22px">
       ${cleanBoardHTML(base.boards[0], base.yN, '年')}
       ${cleanBoardHTML(base.boards[1], base.mN, '月')}
       ${cleanBoardHTML(base.boards[2], base.dN, '日')}
-    </div>
-    <div style="font-size:13px;color:#666;margin-top:20px">命数盤（生まれた時の盤・中央が空位数☒）</div>
+    </div>`}
+    <div style="margin-top:20px"><button type="button" style="background:#eee;color:#111;border:1px solid #bbb;border-radius:8px;padding:7px 16px;font-size:13px;cursor:pointer" onclick="var d=this.parentElement.querySelector('.cv-latent-box');var open=d.style.display==='none';d.style.display=open?'block':'none';this.textContent=open?'潜在命数盤を隠す':'潜在命数盤を表示';">潜在命数盤を表示</button><div class="cv-latent-box" style="display:none"><div style="font-size:13px;color:#666;margin-top:12px">命数盤（生まれた時の盤・中央が空位数☒）</div>
     <div style="display:flex;gap:30px;flex-wrap:wrap;margin-top:6px">
       ${cleanMeisuuBoardHTML(base.boards[0], '命数盤・年')}
       ${cleanMeisuuBoardHTML(base.boards[1], '命数盤・月')}
       ${cleanMeisuuBoardHTML(base.boards[2], '命数盤・日')}
-    </div>`;
+    </div></div></div>`;
 }
 function buildCleanView(o) {
   const main = document.getElementById('cleanMain');
@@ -1427,7 +1429,7 @@ function buildCleanFigs(o, surname, given) {
   const mHakaiSetCF = getBirthHakai(o.ym.mN, o.ym.mZ);
   const empty = new Set();
   const mCycle = TAINAI_CYCLE[life] || 3, mDir = tainaiMainDir(yN, yZ, sex);
-  const mRows = calcYearlyWaveFrom(life, yZ, yN, yZ, sy, sy, mCycle, TAINAI_AUX[life] || 0, mDir, hakaiSet, 90, csy, false, mHakaiSetCF);
+  const mRows = calcYearlyWaveFrom(life, yZ, yN, yZ, sy, sy, mCycle, tainaiAux(life, sex), mDir, hakaiSet, 90, csy, false, mHakaiSetCF);
   cleanFigPending.meisu = ['cleanMeisuFigBox', mRows, life, sy, empty, false, mHakaiSetCF];
   const jp = jinmeiParams(surname, given);
   if (jp) {
@@ -1632,7 +1634,7 @@ document.getElementById('cleanPBtn').addEventListener('click', () => {
       // 波動図も出す（改名時の年波動と、改称時の人名数波動）。周期の括り（枠）は付けない
       const rHakai = getBirthHakai(rBase.yN, rBase.yZ);
       const rMHakai = getBirthHakai(rBase.mN, rBase.mZ);
-      const eRows = calcYearlyWaveFrom(rBase.yN, rBase.yZ, bBase.yN, bBase.yZ, bBase.sy, rBase.sy, TAINAI_CYCLE[rBase.yN] || 3, TAINAI_AUX[rBase.yN] || 0, tainaiMainDir(rBase.yN, rBase.yZ, sex), rHakai, 90, csy, true, rMHakai)
+      const eRows = calcYearlyWaveFrom(rBase.yN, rBase.yZ, bBase.yN, bBase.yZ, bBase.sy, rBase.sy, TAINAI_CYCLE[rBase.yN] || 3, tainaiAux(rBase.yN, sex), tainaiMainDir(rBase.yN, rBase.yZ, sex), rHakai, 90, csy, true, rMHakai)
         .filter(r => r.calYear >= Math.max(bBase.sy, rBase.sy));
       setCleanFig('cleanPEventFigBox', eRows, rBase.yN, rBase.sy, new Set(), true, rMHakai);
       const jp2 = jinmeiParams(document.getElementById('cvPSurname').value, document.getElementById('cvPGiven').value);
@@ -1907,7 +1909,7 @@ function renderTainai(birthYN, birthYZ, birthSy, currentSy, sex, birthTaio, birt
   tbl.className = 'tc-table';
   const thead = tbl.createTHead();
   const hrow  = thead.insertRow();
-  const auxCyc = TAINAI_AUX[birthYN] || 0;
+  const auxCyc = tainaiAux(birthYN, sex);
   const ZCHU = {子:'午',丑:'未',寅:'申',卯:'酉',辰:'戌',巳:'亥',午:'子',未:'丑',申:'寅',酉:'卯',戌:'辰',亥:'巳'};
   // 大クロス：表裏（順逆）の数がそろって生年数に戻るところ（例：⑨－⑨）をピンクで示す
   const BIGX = '#fde4ec';
@@ -2992,7 +2994,7 @@ function renderSanpa(ymBirth, base, sex, currentSy) {
   // ── 命数波動 ──
   const life = base.life;
   const mCycle = TAINAI_CYCLE[life] || 3;
-  const mAux = TAINAI_AUX[life] || 0;
+  const mAux = tainaiAux(life, sex);
   const mDir = tainaiMainDir(ymBirth.yN, ymBirth.yZ, sex);
   const kuuiY = meisuuBan({ n: base.yN, z: base.yZ, nums: numsArr(base.yN) });
   const kuuiM = meisuuBan({ n: base.mN, z: base.mZ, nums: numsArr(base.mN) });
@@ -3239,6 +3241,16 @@ function renderQuick() {
 // ── 2. 相性表示 ──
 function renderCompat() {
   const alertEl = document.getElementById('cAlert');
+  // 一人目が空なら、鑑定中の人を入れておく
+  const caS = document.getElementById('caSurname'), caBdEl = document.getElementById('caBd');
+  if (caS && !caS.value && !caBdEl.value) {
+    caS.value = document.getElementById('surname').value;
+    document.getElementById('caGiven').value = document.getElementById('givenName').value;
+    caBdEl.value = document.getElementById('bd').value || '';
+    const mainSex = document.querySelector('input[name=sex]:checked')?.value || 'M';
+    const caR = document.querySelector(`input[name=caSex][value=${mainSex}]`);
+    if (caR) caR.checked = true;
+  }
   const read = bdId => {
     const v = document.getElementById(bdId).value;
     if (!v) return null;
@@ -3271,7 +3283,7 @@ function renderCompat() {
     const cEl = document.getElementById('cClean');
     if (cEl) {
       const block = (person, sn, gn) =>
-        `<div style="margin-bottom:28px">${cleanPanelHTML(sn, gn, `${person.y}.${String(person.m).padStart(2, '0')}.${String(person.d).padStart(2, '0')}`, person.base, sectionHakaiSet(person.base), new Set(), new Set(), sectionHakaiYearSet(person.base))}</div>`;
+        `<div style="margin-bottom:28px">${cleanPanelHTML(sn, gn, `${person.y}.${String(person.m).padStart(2, '0')}.${String(person.d).padStart(2, '0')}`, person.base, sectionHakaiSet(person.base), new Set(), new Set(), sectionHakaiYearSet(person.base), { noBoards: true })}</div>`;
       cEl.innerHTML =
         block(A, document.getElementById('caSurname').value, document.getElementById('caGiven').value) +
         block(B, document.getElementById('cbSurname').value, document.getElementById('cbGiven').value);
@@ -3341,7 +3353,7 @@ function calcYearlyWaveFrom(baseN, baseZ, axisYN, axisYZ, axisSy, startSy, cycle
 function fillParallelSeinenWave(descId, tblId, base, axis, sex, csy, blankBeforeStart) {
   const hakaiSet = getBirthHakai(base.yN, base.yZ);
   const RANGE = 90;
-  const sDir = tainaiMainDir(base.yN, base.yZ, sex), sCycle = TAINAI_CYCLE[base.yN] || 3, sAux = TAINAI_AUX[base.yN] || 0;
+  const sDir = tainaiMainDir(base.yN, base.yZ, sex), sCycle = TAINAI_CYCLE[base.yN] || 3, sAux = tainaiAux(base.yN, sex);
   document.getElementById(descId).textContent =
     `基数：生年数 ${NUMS[base.yN]}${base.yZ}　主周期：${sCycle}年　補助周期：${sAux ? sAux + '年' : 'なし'}　表の流れ：${sDir > 0 ? '順流' : '逆流'}　破壊数（年盤）✕：${hakaiStrOf(hakaiSet)}　破壊数（月盤）(✕)：${hakaiStrOf(getBirthHakai(base.mN, base.mZ))}`;
   let rows = calcYearlyWaveFrom(base.yN, base.yZ, axis.yN, axis.yZ, axis.sy, base.sy, sCycle, sAux, sDir, hakaiSet, RANGE, csy, blankBeforeStart, getBirthHakai(base.mN, base.mZ));
