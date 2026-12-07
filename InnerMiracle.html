@@ -1388,15 +1388,18 @@ function buildCleanView(o) {
   const bdStr = (document.getElementById('bd').value || '').replace(/-/g, '.');
   main.innerHTML = cleanPanelHTML(surname, given, bdStr, { surface: o.base.surface, chok: o.base.chok, life: o.base.life, latent: o.base.latent, yN: o.ym.yN, mN: o.ym.mN, dN: o.base.dN, boards: [o.year, o.month, o.day] }, o.hakai, o.taio, o.cover, o.hakaiYear);
   try { buildCleanFigs(o, surname, given); } catch (e) { console.error(e); }
-  // 相性の一人目が空なら、鑑定中の人を入れておく
-  const caS = document.getElementById('cvCaSurname'), caBd = document.getElementById('cvCaBd');
-  if (caS && !caS.value && !caBd.value) {
-    caS.value = surname;
-    document.getElementById('cvCaGiven').value = given;
-    caBd.value = document.getElementById('bd').value || '';
-    const sex = document.querySelector('input[name=sex]:checked')?.value || 'M';
-    const r = document.querySelector(`input[name=cvCaSex][value=${sex}]`);
-    if (r) r.checked = true;
+  // 相性の一人目が空なら、鑑定中の人を入れておく（空の欄だけ補う）
+  const caS = document.getElementById('cvCaSurname'), caG = document.getElementById('cvCaGiven'), caBd = document.getElementById('cvCaBd');
+  if (caS && caG && caBd) {
+    let filled = false;
+    if (!caS.value && surname) { caS.value = surname; filled = true; }
+    if (!caG.value && given) { caG.value = given; filled = true; }
+    if (!caBd.value && document.getElementById('bd').value) { caBd.value = document.getElementById('bd').value; filled = true; }
+    if (filled) {
+      const sex = document.querySelector('input[name=sex]:checked')?.value || 'M';
+      const r = document.querySelector(`input[name=cvCaSex][value=${sex}]`);
+      if (r) r.checked = true;
+    }
   }
 }
 // すっきり画面の波動図：最初は生年波動だけを表示し、命数波動・人名数波動は
@@ -3246,11 +3249,14 @@ function fillCompatA() {
   const bd = document.getElementById('bd').value || '';
   const sex = document.querySelector('input[name=sex]:checked')?.value || 'M';
   [['caSurname', 'caGiven', 'caBd', 'caSex'], ['cvCaSurname', 'cvCaGiven', 'cvCaBd', 'cvCaSex']].forEach(([sId, gId, bId, sexName]) => {
-    const sEl = document.getElementById(sId), bEl = document.getElementById(bId);
-    if (sEl && bEl && !sEl.value && !bEl.value) {
-      sEl.value = surname;
-      document.getElementById(gId).value = given;
-      bEl.value = bd;
+    const sEl = document.getElementById(sId), gEl = document.getElementById(gId), bEl = document.getElementById(bId);
+    if (!sEl || !gEl || !bEl) return;
+    // 空の欄だけ、鑑定中の人のデータで補う（生年月日だけ先に入っていても、姓・名は入る）
+    let filled = false;
+    if (!sEl.value && surname) { sEl.value = surname; filled = true; }
+    if (!gEl.value && given) { gEl.value = given; filled = true; }
+    if (!bEl.value && bd) { bEl.value = bd; filled = true; }
+    if (filled) {
       const r = document.querySelector(`input[name=${sexName}][value=${sex}]`);
       if (r) r.checked = true;
     }
