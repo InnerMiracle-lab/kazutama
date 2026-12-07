@@ -3239,18 +3239,26 @@ function renderQuick() {
 }
 
 // ── 2. 相性表示 ──
+// 相性の一人目が空なら、鑑定中の人を入れておく（詳細表示・すっきり表示の両方の欄）
+function fillCompatA() {
+  const surname = document.getElementById('surname').value;
+  const given = document.getElementById('givenName').value;
+  const bd = document.getElementById('bd').value || '';
+  const sex = document.querySelector('input[name=sex]:checked')?.value || 'M';
+  [['caSurname', 'caGiven', 'caBd', 'caSex'], ['cvCaSurname', 'cvCaGiven', 'cvCaBd', 'cvCaSex']].forEach(([sId, gId, bId, sexName]) => {
+    const sEl = document.getElementById(sId), bEl = document.getElementById(bId);
+    if (sEl && bEl && !sEl.value && !bEl.value) {
+      sEl.value = surname;
+      document.getElementById(gId).value = given;
+      bEl.value = bd;
+      const r = document.querySelector(`input[name=${sexName}][value=${sex}]`);
+      if (r) r.checked = true;
+    }
+  });
+}
 function renderCompat() {
   const alertEl = document.getElementById('cAlert');
-  // 一人目が空なら、鑑定中の人を入れておく
-  const caS = document.getElementById('caSurname'), caBdEl = document.getElementById('caBd');
-  if (caS && !caS.value && !caBdEl.value) {
-    caS.value = document.getElementById('surname').value;
-    document.getElementById('caGiven').value = document.getElementById('givenName').value;
-    caBdEl.value = document.getElementById('bd').value || '';
-    const mainSex = document.querySelector('input[name=sex]:checked')?.value || 'M';
-    const caR = document.querySelector(`input[name=caSex][value=${mainSex}]`);
-    if (caR) caR.checked = true;
-  }
+  fillCompatA();
   const read = bdId => {
     const v = document.getElementById(bdId).value;
     if (!v) return null;
@@ -3283,7 +3291,7 @@ function renderCompat() {
     const cEl = document.getElementById('cClean');
     if (cEl) {
       const block = (person, sn, gn) =>
-        `<div style="margin-bottom:28px">${cleanPanelHTML(sn, gn, `${person.y}.${String(person.m).padStart(2, '0')}.${String(person.d).padStart(2, '0')}`, person.base, sectionHakaiSet(person.base), new Set(), new Set(), sectionHakaiYearSet(person.base), { noBoards: true })}</div>`;
+        `<div style="margin-bottom:28px">${cleanPanelHTML(sn, gn, `${person.y}.${String(person.m).padStart(2, '0')}.${String(person.d).padStart(2, '0')}`, person.base, sectionHakaiSet(person.base), new Set(), new Set(), sectionHakaiYearSet(person.base))}</div>`;
       cEl.innerHTML =
         block(A, document.getElementById('caSurname').value, document.getElementById('caGiven').value) +
         block(B, document.getElementById('cbSurname').value, document.getElementById('cbGiven').value);
@@ -3682,6 +3690,7 @@ function render(){
 
   // すっきり表示の内容も更新
   try { buildCleanView({ base, ym, year, month, day: boards[2], hakai, taio, cover, hakaiYear }); } catch (e) { console.error(e); }
+  try { fillCompatA(); } catch (e) { console.error(e); }
   // すっきり表示を基本にする（自分で切り替えた後はその選択を保つ）
   if (!cleanTouched && !cleanOn) setClean(true);
 }
