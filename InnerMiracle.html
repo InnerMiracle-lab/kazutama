@@ -4302,6 +4302,124 @@ window.addEventListener('DOMContentLoaded',()=>{
     お問い合わせ：
     <a href="mailto:akatsukireika3@gmail.com" style="color:#2E75B6;text-decoration:none">akatsukireika3@gmail.com</a>
 <script>
+// ── リセット機能（2026-12-09）──
+// 履歴から別の人を選んだとき、前に使った相性・改名（イベント）の入力と表示が
+// 残って新しい人の鑑定と混同しないよう、自動でクリアする。
+// あわせて、本人の入力行に「リセット」ボタンを置き、全部の入力と表示を
+// 初期状態に戻せるようにする（鑑定履歴そのものは消さない）。
+(function(){
+  function el(id){ return document.getElementById(id); }
+  function clearHTML(ids){ ids.forEach(function(id){ var e=el(id); if(e) e.innerHTML=''; }); }
+  function clearText(ids){ ids.forEach(function(id){ var e=el(id); if(e) e.textContent=''; }); }
+  function hideEls(ids){ ids.forEach(function(id){ var e=el(id); if(e) e.style.display='none'; }); }
+  function setVal(id,v){ var e=el(id); if(e) e.value=v; }
+  function setChk(id,v){ var e=el(id); if(e) e.checked=v; }
+  function setRadio(name,val){ var r=document.querySelector('input[name="'+name+'"][value="'+val+'"]'); if(r) r.checked=true; }
+  function clearRadios(name){ document.querySelectorAll('input[name="'+name+'"]').forEach(function(r){ r.checked=false; }); }
+
+  // 相性・改名（イベント）・クイック表示の入力と表示をクリアする
+  window.kzClearSections = function(){
+    // 相性（詳細表示）
+    ['caSurname','caGiven','caBd','cbSurname','cbGiven','cbBd'].forEach(function(id){ setVal(id,''); });
+    ['caBdNoDay','cbBdNoDay'].forEach(function(id){ setChk(id,false); });
+    setRadio('caSex','M'); setRadio('cbSex','M');
+    // 相性（すっきり画面）
+    ['cvCaSurname','cvCaGiven','cvCaBd','cvCbSurname','cvCbGiven','cvCbBd'].forEach(function(id){ setVal(id,''); });
+    ['cvCaBdNoDay','cvCbBdNoDay'].forEach(function(id){ setChk(id,false); });
+    clearRadios('cvCaSex'); clearRadios('cvCbSex');
+    // 改名（詳細表示）
+    ['pSurname','pGiven','pDate'].forEach(function(id){ setVal(id,''); });
+    setChk('pDateNoDay',false);
+    // 改名（すっきり画面）
+    ['cvPSurname','cvPGiven','cvPDate'].forEach(function(id){ setVal(id,''); });
+    setChk('cvPDateNoDay',false);
+    // クイック表示（ある版のみ）
+    ['qSurname','qGiven','qBd'].forEach(function(id){ setVal(id,''); });
+    setChk('qBdNoDay',false);
+    if(document.querySelector('input[name="qSex"]')) setRadio('qSex','M');
+    // 表示のクリア（相性）
+    clearText(['cAlert','caName','cbName']);
+    clearHTML(['cClean','caInfo','cbInfo',
+      'caYear','caMonth','caDay','cbYear','cbMonth','cbDay',
+      'caYearLabel','caMonthLabel','caDayLabel','cbYearLabel','cbMonthLabel','cbDayLabel',
+      'cleanCBody']);
+    hideEls(['cResult']);
+    // 表示のクリア（改名・並列表示）
+    clearText(['pAlert','pTrunkHead','pEventHead','pJinmeiHead','pBoardHead','pBirthBoardHead',
+      'pSeinenDesc','pEventDesc','pJinmeiDesc','cleanPRenamePos']);
+    clearHTML(['pClean','pYear','pMonth','pDay','pBirthYear','pBirthMonth','pBirthDay',
+      'pBoardInfo','pBirthBoardInfo','pSeinenTable','pEventTable','pJinmeiTable',
+      'cleanPBody','cleanPEventFigBox','cleanPJinmeiFigBox']);
+    hideEls(['pResult','pBoards','pBirthBoards','cleanPWaves','cleanPRenamePos']);
+    var pb=el('pBoardBtn'); if(pb) pb.textContent='数理盤を表示';
+    var pbb=el('pBirthBoardBtn'); if(pbb) pbb.textContent='出生の数理盤を表示';
+    // 表示のクリア（クイック表示）
+    clearText(['qAlert','qHead','qBaseInfo','qSeinenDesc','qMeisuuDesc','qJinmeiDesc']);
+    clearHTML(['qClean','qYear','qMonth','qDay','qSeinenTable','qMeisuuTable','qJinmeiTable']);
+    hideEls(['qResult']);
+  };
+
+  // 全リセット：本人の入力も含め、全部の入力欄と表示を初期状態に戻す（履歴は残す）
+  window.kzResetAll = function(){
+    if(!confirm('入力と表示をすべてリセットしますか？\n（鑑定履歴は残ります）')) return;
+    // 本人の入力
+    ['surname','givenName','bd','bt'].forEach(function(id){ setVal(id,''); });
+    setChk('bdNoDay',false);
+    if(el('sexM')) el('sexM').checked=true;
+    try{ state.adjY=0; state.adjM=0; state.adjD=0; }catch(e){}
+    // 相性・改名・クイック
+    window.kzClearSections();
+    // 主な表示のクリア
+    clearHTML(['surfaceSeq','lifeCode','chokureiSeq','latentCode','yearLayerSeq',
+      'yearBoard','monthBoard','dayBoard',
+      'hakaiYearList','hakaiMonthList','destructList','junHakaiList','dayCheckList',
+      'summaryText',
+      'surnameDigits','givenDigits','surnameDetail','givenDetail','missingList',
+      'surnameReduced','surnameReduced2','givenReduced','givenReduced2','fullReduced',
+      'reducedDigits','reducedTotals',
+      'tainaiTable','tainaiMemoArea','tainaiSideMemo','waveFigScroll',
+      'meisuuTable','jinmeiTable','senmeiTable','senmeiBoards','senmeiKuui',
+      'side3SeinenTable','side3MeisuuTable','side3JinmeiTable','side3SenmeiTable','side3SenmeiBoards','side3SenmeiKuui',
+      'hoiTable','hoiNote','kaiunText','tokushuTable',
+      'cleanMain','cleanWaveFigBox','cleanMeisuFigBox','cleanJinmeiFigBox','cleanSenmeiFigBox']);
+    clearText(['yearLayerNote','yearBoardLabel','monthBoardLabel','dayBoardLabel',
+      'surnameTotal','givenTotal','fullTotal','nameStatus',
+      'tainaiDesc','meisuuDesc','jinmeiDesc','senmeiDesc','meisuuAux','jinmeiAux','senmeiAux',
+      'side3MeisuuDesc','side3JinmeiDesc','side3SenmeiDesc','side3MeisuuAux','side3JinmeiAux','side3SenmeiAux',
+      'hoiHead','hoiJosetsu','hoiKouza','hoiOkugi',
+      'kasoHead','kasoJo','kasoKG','kasoKY','kasoKYM','kasoNote','kasoOkugi','kaiunHead',
+      'setsuPanelTitle','setsuPanelDesc','setsuPanelNote','cleanSenmeiKuui','tokushuDesc',
+      'nbCopyStatus','cleanNbCopyStatus']);
+    hideEls(['nmSurfaceBlock','tainaiBand','waveFigBand','side3Area','setsuPanel','missingPanel',
+      'nbOutput','cleanNbOutput','nbCopyBtn','cleanNbCopyBtn']);
+    setVal('setsuTimeInput','');
+    setVal('nbOutput',''); setVal('cleanNbOutput','');
+    // 並列表示（三波動）が開いていたら閉じて表示を戻す
+    try{ if(typeof side3On!=='undefined' && side3On && typeof toggleSide3==='function') toggleSide3(); }catch(e){}
+    // すっきり画面の波動図ボタン類を初期状態に戻す
+    try{ if(typeof resetCleanWaveButtons==='function') resetCleanWaveButtons(); }catch(e){}
+    try{ cleanFigPending={meisu:null,jinmei:null,senmei:null}; g_senmeiClean=null; }catch(e){}
+    // 前回の入力の保存を消す（開き直してもリセットした状態のままにする）
+    try{ localStorage.removeItem('kazutama_last_input'); }catch(e){}
+    // 「日付を入れてください。」の表示で、リセットされたことを知らせる
+    if(typeof render==='function') render();
+  };
+
+  // リセットボタンを、本人の入力行（「表示」ボタンの行）の末尾に置く
+  var rb=el('runBtn');
+  if(rb && rb.parentElement){
+    var btn=document.createElement('button');
+    btn.type='button';
+    btn.id='resetBtn';
+    btn.textContent='リセット';
+    btn.style.background='#888';
+    btn.addEventListener('click', window.kzResetAll);
+    rb.parentElement.appendChild(btn);
+  }
+})();
+</script>
+
+<script>
 // 鑑定履歴（ブラウザ内に保存。選ぶと呼び出して表示する）
 (function(){
   var KEY='kazutama_history';
@@ -4334,6 +4452,8 @@ window.addEventListener('DOMContentLoaded',()=>{
   sel.addEventListener('change', function(){
     if(sel.value==='') return;
     var e=load()[Number(sel.value)]; if(!e) return;
+    // 別の人を呼び出すときは、相性・改名の入力と表示を先にクリアする（混同防止）
+    if(window.kzClearSections) window.kzClearSections();
     document.getElementById('surname').value=e.surname||'';
     document.getElementById('givenName').value=e.given||'';
     document.getElementById('bd').value=e.bd||'';
