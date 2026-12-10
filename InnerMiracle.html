@@ -379,6 +379,7 @@ hr{border:none;border-top:1px solid var(--line);margin:20px 0}
       <div style="font-size:15px;font-weight:700;margin-bottom:6px">鑑定データ出力（AI用）</div>
       <div style="font-size:13px;color:#444;margin-bottom:8px">鑑定データを生成して、AIに渡すためのテキストです。</div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px;align-items:center">
+        <label style="font-size:13px;display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="cleanNbIncludeHKK"> 方位・家相・開運法も含める</label>
         <button id="cleanNbGenBtn" type="button" style="background:#3b6ea5;color:#fff;border:none;border-radius:10px;padding:10px 22px;font-size:15px;cursor:pointer">📋 鑑定データを生成</button>
         <button id="cleanNbCopyBtn" type="button" style="background:#eee;color:#111;border:1px solid #bbb;border-radius:10px;padding:10px 22px;font-size:15px;cursor:pointer;display:none">コピー</button>
         <span id="cleanNbCopyStatus" style="font-size:13px;color:#666"></span>
@@ -792,6 +793,7 @@ hr{border:none;border-top:1px solid var(--line);margin:20px 0}
   <div class="card" id="nbSection">
     <div class="sub" style="margin-bottom:10px">①〜⑥の鑑定データを生成してNotebookLMに貼り付けてください。</div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+      <label style="font-size:13px;display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="nbIncludeHKK"> 方位・家相・開運法も含める</label>
       <button id="nbGenBtn" style="background:var(--blue);color:#fff;border:none;border-radius:10px;padding:10px 22px;font-size:15px;cursor:pointer">📋 鑑定データを生成</button>
       <button id="nbCopyBtn" style="background:var(--btn);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 22px;font-size:15px;cursor:pointer;display:none">コピー</button>
       <span id="nbCopyStatus" style="font-size:13px;color:var(--muted);padding-top:10px"></span>
@@ -3817,7 +3819,7 @@ document.getElementById('runBtn').addEventListener('click',render);
 // ════════════════════════════════
 // NotebookLM用 鑑定データ生成
 // ════════════════════════════════
-function generateNbData() {
+function generateNbData(includeHKK) {
   const surname = document.getElementById('surname')?.value || '';
   const given   = document.getElementById('givenName')?.value || '';
   const bd      = document.getElementById('bd')?.value || '';
@@ -4064,6 +4066,18 @@ function generateNbData() {
     lines.push(`   【波動論】 ${NY_}数${nenZ}年の読み方　／　${hit ? hit.h : bookPair} の周期`);
     if (!hit) lines.push(`     ※この周期（${bookPair}）の記述は資料にない。前後の周期から推し量って断定しないこと。`);
   }
+  if (includeHKK) {
+    lines.push('');
+    lines.push(hoiText(nenN, nenZ, tsuN, tsuZ).replace(/^7\./, '9.'));
+    lines.push('');
+    lines.push(kasoText(nenN, nenZ, tsuN, tsuZ).replace(/^8\./, '10.'));
+    lines.push('');
+    lines.push(`11. 開運法（数置法秘伝・研究講座・質疑応答）：${NUMS[nenN]}数${nenZ}年・${NUMS[tsuN]}数${tsuZ}月`);
+    lines.push(kaiunText(nenN, nenZ, tsuN, tsuZ) || '   この組の開運法は見つかりません。');
+    lines.push('');
+    lines.push('   【数置きをするときに（全部の組に共通）】');
+    lines.push(KAIUN_DATA.head);
+  }
   lines.push('');
   lines.push('---');
   lines.push('※以上のデータをもとに田上数霊学の資料に基づいて鑑定してください。');
@@ -4079,7 +4093,7 @@ let g_currentWave = null;
 let g_futureWaves = null;
 
 document.getElementById('nbGenBtn').addEventListener('click', () => {
-  const text = generateNbData();
+  const text = generateNbData(document.getElementById('nbIncludeHKK')?.checked);
   if (!text) return;
   const out = document.getElementById('nbOutput');
   const copyBtn = document.getElementById('nbCopyBtn');
@@ -4090,7 +4104,7 @@ document.getElementById('nbGenBtn').addEventListener('click', () => {
 
 // すっきり画面の鑑定データ出力（AI用）
 document.getElementById('cleanNbGenBtn').addEventListener('click', () => {
-  const text = generateNbData();
+  const text = generateNbData(document.getElementById('cleanNbIncludeHKK')?.checked);
   if (!text) return;
   const out = document.getElementById('cleanNbOutput');
   const copyBtn = document.getElementById('cleanNbCopyBtn');
