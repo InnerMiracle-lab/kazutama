@@ -904,6 +904,18 @@ function getStroke(ch){
 
 function r9n(n){let v=Number(n);while(v>9)v=String(v).split('').reduce((a,b)=>a+parseInt(b,10),0);return v===0?9:v;}
 function r9name(n){let v=Number(n)||0;while(v>9)v=String(v).split('').reduce((a,b)=>a+Number(b),0);return v;}
+// 年と日の数が同じ場合（2026-12-11 インナー表明）：年＋月と月＋日の単数化は同じ数になり、
+// その数が周期を決める数になる（主周期も補助周期も、その数の周期表で引く。2026-12-11確認：
+// ①・⑦・①なら⑧・⑧で主周期8年・補助周期4年、基数⑨から始まる）。
+// 基数は年・月・日すべてを足したものの単数化（従来どおり）。
+// 年・月・日すべて同じ同数一字は、基数がその数そのものになる別扱いのため、ここでは対象にしない。
+// 戻り値は周期を決める数（対象でなければ null）。周期の年数は TAINAI_CYCLE[その数]。
+function mirrorCycleN(seq){
+  if(!seq || seq[0]==null || seq[1]==null || seq[2]==null) return null;
+  if(seq[0]!==seq[2] || seq[0]===seq[1]) return null;
+  return r9n(seq[0]+seq[1]); // = r9n(seq[1]+seq[2])
+}
+
 function zidx(z){return ZOD.indexOf(z);}
 function shiftNum(base,diff){return((base-1+diff)%9+9)%9+1;}
 function shiftZ(base,diff){return ZOD[((zidx(base)+diff)%12+12)%12];}
@@ -1348,8 +1360,9 @@ function buildCleanFigs(o, surname, given) {
   const hakaiSet = getBirthHakai(yN, yZ);
   const mHakaiSetCF = getBirthHakai(o.ym.mN, o.ym.mZ);
   const empty = new Set();
-  const mCycle = TAINAI_CYCLE[life] || 3, mDir = tainaiMainDir(yN, yZ, sex);
-  const mRows = calcYearlyWaveFrom(life, yZ, yN, yZ, sy, sy, mCycle, tainaiAux(life, sex), mDir, hakaiSet, 90, csy, false, mHakaiSetCF);
+  const mMirrorCF = mirrorCycleN(o.base.surface);
+  const mCycle = TAINAI_CYCLE[mMirrorCF || life] || 3, mDir = tainaiMainDir(yN, yZ, sex);
+  const mRows = calcYearlyWaveFrom(life, yZ, yN, yZ, sy, sy, mCycle, tainaiAux(mMirrorCF || life, sex), mDir, hakaiSet, 90, csy, false, mHakaiSetCF);
   setCleanFig('cleanMeisuFigBox', mRows, life, sy, empty, false, mHakaiSetCF);
   const jp = jinmeiParams(surname, given);
   if (jp) {
@@ -2447,12 +2460,14 @@ function renderSanpa(ymBirth, base, sex, currentSy) {
 
   // ── 命数波動 ──
   const life = base.life;
-  const mCycle = TAINAI_CYCLE[life] || 3;
-  const mAux = tainaiAux(life, sex);
+  const mMirror = mirrorCycleN(base.surface);
+  const mCycle = TAINAI_CYCLE[mMirror || life] || 3;
+  const mAux = tainaiAux(mMirror || life, sex);
   const mDir = tainaiMainDir(ymBirth.yN, ymBirth.yZ, sex);
   document.getElementById('meisuuDesc').innerHTML =
     `基数：命数 <b>${NUMS[life]}</b>（支は生年の${baseZ}から）　主周期：<b>${mCycle}年</b>　補助周期：${mAux ? mAux + '年' : 'なし'}　` +
-    `表の流れ：${mDir > 0 ? '順流' : '逆流'}（性別と生年の地数で決定＝生年波動と共通）　破壊数（年盤）✕：${hakaiStr}　破壊数（月盤）(✕)：${mHakaiStr}`;
+    `表の流れ：${mDir > 0 ? '順流' : '逆流'}（性別と生年の地数で決定＝生年波動と共通）　破壊数（年盤）✕：${hakaiStr}　破壊数（月盤）(✕)：${mHakaiStr}` +
+    (mMirror ? `　※表面数理の年と日の数が同じため、周期は年＋月（月＋日）の単数化${NUMS[mMirror]}の${mCycle}年、基数は合計の単数化${NUMS[life]}` : '');
   // 命数波動は生年波動と同じ年ごとの表で表示（毎年波動は生年の数理で共通、
   // 周期波動・補助波動だけが命数の基数・周期で進む）。補助波動は年表の列に入るため
   // 一行テキスト（auxSummary）は出さない（二重表示の回避）。
