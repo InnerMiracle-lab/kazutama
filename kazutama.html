@@ -3377,9 +3377,6 @@ function generateNbData() {
     if (!hit) lines.push(`     ※この周期（${bookPair}）の記述は資料にない。前後の周期から推し量って断定しないこと。`);
   }
   lines.push('');
-  try{lines.push(hoiText(ym.yN,ym.yZ,ym.mN,ym.mZ));lines.push('');}catch(e){console.error(e);}
-  try{lines.push(kasoText(ym.yN,ym.yZ,ym.mN,ym.mZ));lines.push('');}catch(e){console.error(e);}
-  try{lines.push('9. 開運法（数置法秘伝・研究講座・質疑応答）');lines.push(kaiunText(ym.yN,ym.yZ,ym.mN,ym.mZ));lines.push('');}catch(e){console.error(e);}
   lines.push('---');
   lines.push('※以上のデータをもとに田上数霊学の資料に基づいて鑑定してください。');
 
