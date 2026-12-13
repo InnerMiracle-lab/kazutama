@@ -1456,8 +1456,9 @@ function buildCleanFigs(o, surname, given) {
   if (life == null) { const mb2 = document.getElementById('cleanMeisuFigBox'); if (mb2) mb2.innerHTML = '<div style="font-size:13px;color:#444;padding:6px">命数波動は、日が分からない場合は出せません。</div>'; }
   const jp = jinmeiParams(surname, given);
   if (jp) {
-    const jRows = calcYearlyWaveFrom(jp.wBase, yZ, yN, yZ, sy, sy, jp.cycle, jp.aux, +1, hakaiSet, 90, csy, false, mHakaiSetCF);
-    cleanFigPending.jinmei = ['cleanJinmeiFigBox', jRows, jp.wBase, sy, empty, false, mHakaiSetCF];
+    const jVariants = jp.variants.map(v => ({ label: v.label, wBase: v.wBase,
+      rows: calcYearlyWaveFrom(v.wBase, yZ, yN, yZ, sy, sy, v.cycle, v.aux, +1, hakaiSet, 90, csy, false, mHakaiSetCF) }));
+    cleanFigPending.jinmei = ['cleanJinmeiFigBox', jVariants[0].rows, jp.wBase, sy, empty, false, mHakaiSetCF, jVariants];
   } else {
     cleanFigPending.jinmei = ['cleanJinmeiFigBox', [], 0, sy, empty];
     const jbox = document.getElementById('cleanJinmeiFigBox');
@@ -1486,7 +1487,8 @@ function setCleanWaveFig(key, btnId, wrapId, boxId, label) {
     // 初回だけ描く（行データは buildCleanFigs が cleanFigPending に控えてある）
     if (!cleanFigDrawn[key]) {
       const p = cleanFigPending[key];
-      if (p && p[1] && p[1].length) setCleanFig(...p);
+      if (p && p[7] && p[7].length > 1) setCleanFigVariants(p[0], p[7], p[3], p[6], p[5]);
+      else if (p && p[1] && p[1].length) setCleanFig(...p.slice(0, 7));
       cleanFigDrawn[key] = true;
     }
     if (w) w.style.display = 'block';
@@ -1664,9 +1666,11 @@ document.getElementById('cleanPBtn').addEventListener('click', () => {
       setCleanFig('cleanPEventFigBox', eRows, rBase.yN, rBase.sy, new Set(), true, rMHakai);
       const jp2 = jinmeiParams(document.getElementById('cvPSurname').value, document.getElementById('cvPGiven').value);
       if (jp2) {
-        const jjRows = calcYearlyWaveFrom(jp2.wBase, rBase.yZ, bBase.yN, bBase.yZ, bBase.sy, rBase.sy, jp2.cycle, jp2.aux, +1, rHakai, 90, csy, true, rMHakai)
-          .filter(r => r.calYear >= Math.max(bBase.sy, rBase.sy));
-        setCleanFig('cleanPJinmeiFigBox', jjRows, jp2.wBase, rBase.sy, new Set(), true, rMHakai);
+        setCleanFigVariants('cleanPJinmeiFigBox',
+          jp2.variants.map(v => ({ label: v.label, wBase: v.wBase,
+            rows: calcYearlyWaveFrom(v.wBase, rBase.yZ, bBase.yN, bBase.yZ, bBase.sy, rBase.sy, v.cycle, v.aux, +1, rHakai, 90, csy, true, rMHakai)
+              .filter(r => r.calYear >= Math.max(bBase.sy, rBase.sy)) })),
+          rBase.sy, rMHakai, true);
       } else {
         setCleanFig('cleanPJinmeiFigBox', [], 0, rBase.sy, new Set());
       }
@@ -1841,6 +1845,21 @@ function setCleanFig(boxId, rows, baseN, startYear, taioSet, noBracket, mSet) {
   if (!rows || !rows.length) { box.innerHTML = ''; return; }
   box.innerHTML = waveFigSVG(rows, baseN, startYear, taioSet, true, g_cover, noBracket, mSet);
   const nowIdx = rows.findIndex(r => r.isNow);
+  if (nowIdx >= 0) box.scrollLeft = Math.max(0, 16 + nowIdx * 30 + 15 - 120);
+}
+
+// すっきり画面の波動図：合局構成で始まる数が二つある場合は、見出し付きで二つ並べる。
+// list = [{label, rows, wBase}]
+function setCleanFigVariants(boxId, list, startYear, mSet, noBracket) {
+  const box = document.getElementById(boxId);
+  if (!box) return;
+  if (!list || !list.length) { box.innerHTML = ''; return; }
+  if (list.length === 1) { setCleanFig(boxId, list[0].rows, list[0].wBase, startYear, new Set(), noBracket, mSet); return; }
+  box.innerHTML = list.map(v =>
+    `<div style="font-size:13px;font-weight:700;color:#444;margin:8px 0 2px">${v.label}（${NUMS[v.wBase]}から）</div>` +
+    waveFigSVG(v.rows, v.wBase, startYear, new Set(), true, g_cover, noBracket, mSet)
+  ).join('');
+  const nowIdx = list[0].rows.findIndex(r => r.isNow);
   if (nowIdx >= 0) box.scrollLeft = Math.max(0, 16 + nowIdx * 30 + 15 - 120);
 }
 
@@ -2855,6 +2874,32 @@ function renderSenzaiBoards(container, periods) {
 const JINMEI_AUX = {1:10, 2:2, 3:6, 4:8, 5:10, 6:3, 7:4, 8:4, 9:3};
 const KYOKU_PAIR = {'1,6':'水局','6,1':'水局','2,7':'火局','7,2':'火局','3,8':'木局','8,3':'木局','4,9':'金局','9,4':'金局'};
 const KYOKU_BASE = {'1,6':1,'6,1':1,'2,7':2,'7,2':2,'3,8':3,'8,3':3,'4,9':4,'9,4':4};
+// 合局構成の人名数波動（2026-12-13 インナーの決定）
+// 火局②⑦：周期⑨年・波動数⑨から（『数霊占術講義（３）』本p.58-61で確認）。
+// 木局③⑧：周期③年。始まる数は講義（３）②／数霊占術講座第7回③と食い違うため両方並列。
+// 金局④⑨：周期⑦年。始まる数は講義（３）④／第7回⑦と食い違うため両方並列。
+// 水局①⑥は従来どおり（基数①・周期は姓数）で、ここには入れない。
+const KYOKU_WAVE = {
+  '2,7': { name:'火局', cycle:9, variants:[{label:'火局', wBase:9}] },
+  '7,2': { name:'火局', cycle:9, variants:[{label:'火局', wBase:9}] },
+  '3,8': { name:'木局', cycle:3, variants:[{label:'講義（3）', wBase:2}, {label:'第7回', wBase:3}] },
+  '8,3': { name:'木局', cycle:3, variants:[{label:'講義（3）', wBase:2}, {label:'第7回', wBase:3}] },
+  '4,9': { name:'金局', cycle:7, variants:[{label:'講義（3）', wBase:4}, {label:'第7回', wBase:7}] },
+  '9,4': { name:'金局', cycle:7, variants:[{label:'講義（3）', wBase:4}, {label:'第7回', wBase:7}] }
+};
+function kyokuWave(pairKey) {
+  const k = KYOKU_WAVE[pairKey];
+  if (!k) return null;
+  return { name: k.name, cycle: k.cycle,
+    variants: k.variants.map(v => ({ label: v.label, wBase: v.wBase, cycle: k.cycle, aux: JINMEI_AUX[v.wBase] || 0 })) };
+}
+function kyokuNote(kw) {
+  if (!kw) return '';
+  if (kw.variants.length > 1)
+    return `姓数・名数が${kw.name}の合局構成のため、周期は${kw.cycle}年。始まる数は資料で食い違うため両方並列で表示します（` +
+      kw.variants.map(v => `${v.label}は${NUMS[v.wBase]}から`).join('／') + '）';
+  return `姓数・名数が${kw.name}の合局構成のため、波動数は${NUMS[kw.variants[0].wBase]}から始まり、周期は${kw.cycle}年`;
+}
 
 // 汎用波動：基数(baseN)・基数の支(baseZ)・起点年(origin)・主周期(cycle)・表の向き(mainDir)で期間列を作る
 function calcWavePeriods(baseN, baseZ, origin, cycle, mainDir, hakaiSet, years, mSet) {
@@ -3007,6 +3052,114 @@ function renderYearlyWave(tbl, rows, mainLabel, auxCycle, baseN, originSy, kuui)
   });
 }
 
+
+// 合局構成で始まる数が二つある場合（木局・金局）、二つの波動を同じ表に並べて描く。
+// list = [{label, rows, aux, wBase}]。1つだけなら従来の renderYearlyWave。
+function renderYearlyWaveVariants(tbl, list, mainLabel, originSy) {
+  if (!list || list.length <= 1) {
+    const v = (list && list[0]) || { rows: [], aux: 0, wBase: 0 };
+    renderYearlyWave(tbl, v.rows, mainLabel, v.aux, v.wBase, originSy);
+    return;
+  }
+  tbl.innerHTML = '';
+  tbl.className = 'tc-table';
+  const ZCHU = {子:'午',丑:'未',寅:'申',卯:'酉',辰:'戌',巳:'亥',午:'子',未:'丑',申:'寅',酉:'卯',戌:'辰',亥:'巳'};
+  const BIGX = '#fde4ec';
+  const thead = tbl.createTHead();
+  const hrow = thead.insertRow();
+  const heads = ['年度'];
+  list.forEach(v => { heads.push(`${v.label}（${NUMS[v.wBase]}から）${mainLabel}`); if (v.aux) heads.push(`補助波動（${v.aux}年）`); });
+  heads.forEach(t => { const th = document.createElement('th'); th.textContent = t; hrow.appendChild(th); });
+  const tbody = tbl.createTBody();
+  const n = Math.max(...list.map(v => v.rows.length));
+  const auxBlk = list.map(() => null);
+  for (let i = 0; i < n; i++) {
+    const rs = list.map(v => v.rows[i]);
+    rs.forEach((r, vi) => { if (r && r.auxStart) auxBlk[vi] = r; });
+    if (rs.some(r => r && r.blkStart)) {
+      const trH = tbody.insertRow();
+      trH.className = 'tc-blk-head';
+      const tdHY = trH.insertCell();
+      tdHY.textContent = (rs.find(r => r) || {}).calYear + '〜';
+      list.forEach((v, vi) => {
+        const r = rs[vi];
+        const td = trH.insertCell();
+        if (r && r.blk) {
+          td.innerHTML =
+            `<span style="color:${r.blkHakai ? 'var(--hakai)' : r.blkMHakai ? '#8e24aa' : 'inherit'}">${waveMark(r.blk.n, r.blk.z, r.blkHakai, r.blkMHakai)}</span>` +
+            `<span style="color:var(--muted)"> - </span>` +
+            `<span style="color:${r.blkSubHakai ? 'var(--hakai)' : r.blkSubMHakai ? '#8e24aa' : 'inherit'}">${waveMark(r.blkSub.n, r.blkSub.z, r.blkSubHakai, r.blkSubMHakai)}</span>`;
+          if (r.calYear !== originSy && r.blk.n === v.wBase && r.blkSub.n === v.wBase) {
+            td.style.background = BIGX; td.title = '主波動の大クロス（表裏とも基数）';
+          }
+        }
+        if (v.aux) trH.insertCell();
+      });
+    }
+    const tr = tbody.insertRow();
+    const r0 = rs.find(r => r);
+    if (r0 && r0.isNow) tr.className = 'tc-now';
+    if (rs.some(r => r && r.blkStart)) tr.style.borderTop = '2px solid var(--blue)';
+    const tdY = tr.insertCell();
+    tdY.textContent = r0 ? '　' + r0.calYear + (r0.isNow ? '★' : '') : '';
+    list.forEach((v, vi) => {
+      const r = rs[vi];
+      const tdM = tr.insertCell();
+      if (r && r.main) {
+        tdM.textContent = waveMark(r.main.n, r.main.z, r.mainHakai, r.mainMHakai);
+        if (r.mainHakai) tdM.className = 'tc-hakai';
+        else if (r.mainMHakai) tdM.className = 'tc-mhakai';
+      }
+      if (v.aux) {
+        const tdA = tr.insertCell();
+        if (r && r.auxStart && r.aux) {
+          tdA.textContent = waveMark(r.aux.n, r.aux.z, r.auxHakai, r.auxMHakai) + ' - ' + waveMark(r.auxSub.n, r.auxSub.z, r.auxSubHakai, r.auxSubMHakai)
+            + (ZCHU[r.aux.z] === r.auxSub.z ? '（冲）' : '');
+          tdA.style.cssText = 'font-size:12px;color:#555;white-space:nowrap';
+        }
+        const ab = auxBlk[vi];
+        if (ab && ab.calYear !== originSy && ab.aux && ab.aux.n === v.wBase && ab.auxSub.n === v.wBase) {
+          tdA.style.background = BIGX; tdA.title = '補助波動の大クロス（表裏とも基数）';
+        }
+      }
+    });
+  }
+}
+
+// 3期間表示（クイック）でも、二つの波動を同じ表に並べる。list = [{label, periods, wBase}]
+function renderWavePeriodsVariants(tbl, list, currentSy, mainLabel) {
+  if (!list || list.length <= 1) {
+    renderWavePeriods(tbl, (list && list[0] && list[0].periods) || [], currentSy, mainLabel);
+    return;
+  }
+  tbl.innerHTML = '';
+  tbl.className = 'tc-table';
+  const thead = tbl.createTHead();
+  const hrow = thead.insertRow();
+  const heads = ['期間'];
+  list.forEach(v => { heads.push(`${v.label}（${NUMS[v.wBase]}から）${mainLabel}`); heads.push('関係'); });
+  heads.forEach(t => { const th = document.createElement('th'); th.textContent = t; hrow.appendChild(th); });
+  const tbody = tbl.createTBody();
+  const n = Math.max(...list.map(v => v.periods.length));
+  for (let i = 0; i < n; i++) {
+    const ps = list.map(v => v.periods[i]);
+    const p0 = ps.find(p => p);
+    const tr = tbody.insertRow();
+    const isNow = p0 && currentSy >= p0.start && currentSy <= p0.end;
+    if (isNow) tr.style.background = '#fff6da';
+    const tdP = tr.insertCell();
+    tdP.textContent = p0 ? (isNow ? '★' : '') + p0.start + '〜' + p0.end : '';
+    ps.forEach(p => {
+      const tdW = tr.insertCell();
+      const tdR = tr.insertCell();
+      if (p) {
+        tdW.textContent = waveMark(p.blk.n, p.blk.z, p.blkHakai, p.blkMHakai) + ' - ' + waveMark(p.blkSub.n, p.blkSub.z, p.blkSubHakai, p.blkSubMHakai);
+        tdR.textContent = waveRelation(p.blk, p.blkSub);
+      }
+    });
+  }
+}
+
 // 補助波動は一行テキストで出す（現在の期間を中心に前・現在・次の3期間）
 function auxSummary(baseN, baseZ, origin, auxCycle, mainDir, hakaiSet, currentSy) {
   if (!auxCycle) return '補助波動：なし';
@@ -3058,31 +3211,23 @@ function renderSanpa(ymBirth, base, sex, currentSy) {
   const jTbl = document.getElementById('jinmeiTable');
   const jAuxEl = document.getElementById('jinmeiAux');
   if (cleanName(surname) && cleanName(given)) {
-    const s = calcPart(surname), g = calcPart(given);
-    const seiN = r9n(s.reducedTotal), meN = r9n(g.reducedTotal);
-    const jin = r9n(s.total + g.total);
-    let wBase = jin, wCycleBase = jin, note = '';
-    const pairKey = seiN + ',' + meN;
-    if (seiN === meN) {
-      wBase = r9n(seiN * 2); wCycleBase = seiN;
-      note = `　※姓数・名数が同数（${NUMS[seiN]}）のため特殊波動：波動数は${NUMS[wBase]}から始まり、周期は同数${NUMS[seiN]}の${TAINAI_CYCLE[seiN]}年（『数霊占術講義（３）』本p.54-55）`;
-    } else if (KYOKU_PAIR[pairKey]) {
-      wBase = KYOKU_BASE[pairKey]; wCycleBase = seiN;
-      note = `　※姓数・名数が${KYOKU_PAIR[pairKey]}の合局構成のため、波動数は${NUMS[wBase]}から始まり、周期は姓数${NUMS[seiN]}の${TAINAI_CYCLE[seiN]}年（『数霊占術講義（３）』本p.58-59）`;
-    }
-    const jCycle = TAINAI_CYCLE[wCycleBase] || 3;
-    const jAux = JINMEI_AUX[wBase] || 0;
-    const missing = (s.missing || []).concat(g.missing || []);
+    const jp = jinmeiParams(surname, given);
+    const jin = jp.jin, seiN = jp.seiN, meN = jp.meN;
+    const jCycle = jp.cycle, jAux = jp.aux;
+    const note = jp.note ? '　※' + jp.note : '';
+    const missing = jp.missing;
     jDesc.innerHTML =
-      `基数：人名数 <b>${NUMS[jin]}</b>（姓数 ${NUMS[seiN]}・名数 ${NUMS[meN]}、支は生年の${baseZ}から）　主周期：<b>${jCycle}年</b>　補助周期：${jAux ? jAux + '年' : 'なし'}　` +
+      `基数：人名数 <b>${NUMS[jin]}</b>（姓数 ${NUMS[seiN]}・名数 ${NUMS[meN]}、支は生年の${baseZ}から）　主周期：<b>${jCycle}年</b>　補助周期：${jp.variants.length > 1 ? jp.variants.map(v => `${v.label} ${v.aux ? v.aux + '年' : 'なし'}`).join('／') : (jAux ? jAux + '年' : 'なし')}　` +
       `表の流れ：順流（男女とも順流）　破壊数（年盤）✕：${hakaiStr}　破壊数（月盤）(✕)：${mHakaiStr}` + note +
       (missing.length ? `　※画数が不明な文字：${missing.join('・')}` : '');
     // 人名数波動も生年波動と同じ年ごとの表で表示（毎年波動は生年の数理で共通、
     // 周期波動・補助波動だけが人名数の基数・周期で進む。流れは男女とも順流＝+1）。
     // 補助波動は年表の列に入るため一行テキスト（auxSummary）は出さない。
-    renderYearlyWave(jTbl,
-      calcYearlyWave(wBase, baseZ, ymBirth.yN, ymBirth.yZ, origin, jCycle, jAux, +1, hakaiSet, RANGE, currentSy, mHakaiSet),
-      '表の波動（順流）－裏の波動（逆流）', jAux, wBase, origin);
+    // 合局構成で始まる数が二つある場合（木局・金局）は、二つの波動を並べて表示する。
+    renderYearlyWaveVariants(jTbl,
+      jp.variants.map(v => ({ label: v.label, wBase: v.wBase, aux: v.aux,
+        rows: calcYearlyWave(v.wBase, baseZ, ymBirth.yN, ymBirth.yZ, origin, v.cycle, v.aux, +1, hakaiSet, RANGE, currentSy, mHakaiSet) })),
+      '表の波動（順流）－裏の波動（逆流）', origin);
     jAuxEl.textContent = '';
   } else {
     jDesc.textContent = '姓名を入力すると人名数波動を表示します。';
@@ -3247,16 +3392,25 @@ function jinmeiParams(surname, given) {
   const s = calcPart(surname), g = calcPart(given);
   const seiN = r9n(s.reducedTotal), meN = r9n(g.reducedTotal);
   const jin = r9n(s.total + g.total);
-  let wBase = jin, wCycleBase = jin, note = '';
+  let wBase = jin, wCycleBase = jin, note = '', variants = null, kyokuName = '';
   const pairKey = seiN + ',' + meN;
+  const kw = (seiN !== meN) ? kyokuWave(pairKey) : null;
   if (seiN === meN) {
     wBase = r9n(seiN * 2); wCycleBase = seiN;
-    note = `姓数・名数が同数（${NUMS[seiN]}）のため特殊波動：波動数は${NUMS[wBase]}から始まり、周期は同数${NUMS[seiN]}の${TAINAI_CYCLE[seiN]}年`;
+    note = `姓数・名数が同数（${NUMS[seiN]}）のため特殊波動：波動数は${NUMS[wBase]}から始まり、周期は同数${NUMS[seiN]}の${TAINAI_CYCLE[seiN]}年（『数霊占術講義（３）』本p.54-55）`;
+  } else if (kw) {
+    // 火局・木局・金局の合局構成。木局・金局は始まる数が二つあり、variants に両方入る。
+    variants = kw.variants; kyokuName = kw.name;
+    wBase = variants[0].wBase;
+    note = kyokuNote(kw);
   } else if (KYOKU_PAIR[pairKey]) {
-    wBase = KYOKU_BASE[pairKey]; wCycleBase = seiN;
+    // 水局①⑥は従来どおり（基数①・周期は姓数）
+    wBase = KYOKU_BASE[pairKey]; wCycleBase = seiN; kyokuName = KYOKU_PAIR[pairKey];
     note = `姓数・名数が${KYOKU_PAIR[pairKey]}の合局構成のため、波動数は${NUMS[wBase]}から始まり、周期は姓数${NUMS[seiN]}の${TAINAI_CYCLE[seiN]}年`;
   }
-  return { jin, seiN, meN, wBase, cycle: TAINAI_CYCLE[wCycleBase] || 3, aux: JINMEI_AUX[wBase] || 0,
+  const cycle = kw ? kw.cycle : (TAINAI_CYCLE[wCycleBase] || 3);
+  if (!variants) variants = [{ label: '', wBase, cycle, aux: JINMEI_AUX[wBase] || 0 }];
+  return { jin, seiN, meN, wBase, cycle, aux: variants[0].aux, variants, kyokuName,
     note, missing: (s.missing || []).concat(g.missing || []) };
 }
 
@@ -3313,8 +3467,10 @@ function renderQuick() {
     jDesc.textContent =
       `基数：人名数 ${NUMS[jp.jin]}（姓数 ${NUMS[jp.seiN]}・名数 ${NUMS[jp.meN]}、支は生年の${base.yZ}から）　主周期：${jp.cycle}年　表の流れ：順流（男女とも順流）` +
       (jp.note ? '　※' + jp.note : '') + (jp.missing.length ? `　※画数が不明な文字：${jp.missing.join('・')}` : '');
-    renderWavePeriods(jTbl,
-      wave3Periods(jp.wBase, base.yZ, base.sy, jp.cycle, +1, hakaiSet, csy), csy, waveDirLabel(+1));
+    renderWavePeriodsVariants(jTbl,
+      jp.variants.map(v => ({ label: v.label, wBase: v.wBase,
+        periods: wave3Periods(v.wBase, base.yZ, base.sy, v.cycle, +1, hakaiSet, csy) })),
+      csy, waveDirLabel(+1));
   } else {
     jDesc.textContent = '姓名を入力すると人名数波動を表示します。';
     jTbl.innerHTML = '';
@@ -3470,12 +3626,15 @@ function fillParallelJinmeiWave(descId, tblId, base, axis, surname, given, csy, 
   const jDesc = document.getElementById(descId), jTbl = document.getElementById(tblId);
   if (jp) {
     jDesc.textContent =
-      `基数：人名数 ${NUMS[jp.jin]}（姓数 ${NUMS[jp.seiN]}・名数 ${NUMS[jp.meN]}、支は起点の年の${base.yZ}から）　主周期：${jp.cycle}年　補助周期：${jp.aux ? jp.aux + '年' : 'なし'}　表の流れ：順流（男女とも順流）　破壊数（年盤）✕：${hakaiStrOf(hakaiSet)}　破壊数（月盤）(✕)：${hakaiStrOf(getBirthHakai(base.mN, base.mZ))}` +
+      `基数：人名数 ${NUMS[jp.jin]}（姓数 ${NUMS[jp.seiN]}・名数 ${NUMS[jp.meN]}、支は起点の年の${base.yZ}から）　主周期：${jp.cycle}年　補助周期：${jp.variants.length > 1 ? jp.variants.map(v => `${v.label} ${v.aux ? v.aux + '年' : 'なし'}`).join('／') : (jp.aux ? jp.aux + '年' : 'なし')}　表の流れ：順流（男女とも順流）　破壊数（年盤）✕：${hakaiStrOf(hakaiSet)}　破壊数（月盤）(✕)：${hakaiStrOf(getBirthHakai(base.mN, base.mZ))}` +
       (jp.note ? '　※' + jp.note : '') + (jp.missing.length ? `　※画数が不明な文字：${jp.missing.join('・')}` : '');
-    let jRows = calcYearlyWaveFrom(jp.wBase, base.yZ, axis.yN, axis.yZ, axis.sy, base.sy, jp.cycle, jp.aux, +1, hakaiSet, RANGE, csy, blankBeforeStart, getBirthHakai(base.mN, base.mZ));
-    if (blankBeforeStart) jRows = jRows.filter(r => r.calYear >= Math.max(base.sy, axis.sy)); // 分岐側：起点年より前の行は置かない
-    renderYearlyWave(jTbl, jRows,
-      waveDirLabel(+1), jp.aux, jp.wBase, base.sy);
+    renderYearlyWaveVariants(jTbl,
+      jp.variants.map(v => {
+        let rows = calcYearlyWaveFrom(v.wBase, base.yZ, axis.yN, axis.yZ, axis.sy, base.sy, v.cycle, v.aux, +1, hakaiSet, RANGE, csy, blankBeforeStart, getBirthHakai(base.mN, base.mZ));
+        if (blankBeforeStart) rows = rows.filter(r => r.calYear >= Math.max(base.sy, axis.sy)); // 分岐側：起点年より前の行は置かない
+        return { label: v.label, wBase: v.wBase, aux: v.aux, rows };
+      }),
+      waveDirLabel(+1), base.sy);
   } else {
     jDesc.textContent = '姓名を入力すると人名数波動を表示します。';
     jTbl.innerHTML = '';
