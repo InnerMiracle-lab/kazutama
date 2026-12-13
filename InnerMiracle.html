@@ -262,6 +262,20 @@ hr{border:none;border-top:1px solid var(--line);margin:20px 0}
 .hoi-table td.hk{color:#c0392b;font-weight:bold}
 .hoi-det{margin-top:10px}.hoi-det summary{cursor:pointer;font-weight:bold}
 .hoi-text{white-space:pre-wrap;font-size:14px;line-height:1.9;margin-top:6px}
+
+/* 波動数クリックで数理盤表示（2026-12-13） */
+.wave-board-link{font:inherit;color:inherit;background:none;border:0;padding:0 1px;margin:0;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
+.wave-board-link:hover{color:var(--blue,#1565c0)}
+.wave-board-link:focus-visible{color:var(--blue,#1565c0);outline:2px solid var(--blue,#1565c0);outline-offset:1px;border-radius:3px}
+.wave-board-svg-link{cursor:pointer}
+.wave-board-svg-link:hover text,.wave-board-svg-link:focus text{text-decoration:underline}
+.wave-board-modal{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(20,28,45,.55)}
+.wave-board-card{position:relative;background:#fff;border-radius:18px;padding:22px 26px 18px;box-shadow:0 18px 50px rgba(0,0,0,.35);max-width:calc(100vw - 32px);max-height:calc(100vh - 32px);overflow:auto;text-align:center}
+.wave-board-title{font-size:20px;font-weight:800;margin:0 34px 14px;color:#222}
+.wave-board-info{font-size:13px;color:#555;margin-top:12px}
+.wave-board-close{position:absolute;top:8px;right:10px;width:36px;height:36px;border:0;border-radius:50%;background:#eef2f8;font-size:20px;line-height:1;cursor:pointer;color:#333}
+.wave-board-close:hover{background:#dfe8f5}
+@media(max-width:420px){.wave-board-card{padding:18px 10px 14px}.wave-board-card .board{grid-template-columns:32px 54px 54px 54px 32px;grid-template-rows:32px 54px 54px 54px 32px}}
 </style>
 </head>
 <body>
@@ -1536,7 +1550,7 @@ function senmeiFigSVG(rows, periods, baseN, startYear, mSet) {
   const pairStr = (r) => {
     const a = (r.blkHakai ? '✕' : r.blkMHakai ? '(✕)' : '') + NUMS[r.blk.n] + r.blk.z;
     const b = (r.blkSubHakai ? '✕' : r.blkSubMHakai ? '(✕)' : '') + NUMS[r.blkSub.n] + r.blkSub.z;
-    return a + ' - ' + b;
+    return { a, b };
   };
   const bigX = [], smallX = [];
   spans.forEach((p, k) => {
@@ -1571,14 +1585,18 @@ function senmeiFigSVG(rows, periods, baseN, startYear, mSet) {
     if (r.mainHakai) s += `<text x="${cx(i)}" y="42" font-size="14" font-weight="700" fill="#d32f2f" text-anchor="middle">×</text>`;
     else if (r.mainMHakai) s += `<text x="${cx(i)}" y="42" font-size="11" font-weight="700" fill="#8e24aa" text-anchor="middle">(×)</text>`;
     const col = r.mainHakai ? '#d32f2f' : r.mainMHakai ? '#8e24aa' : '#222';
+    s += `<g class="wave-board-svg-link" data-wave-n="${r.main.n}" data-wave-z="${r.main.z}"><title>${NUMS[r.main.n]}${r.main.z}の数理盤を表示</title>`;
     s += `<circle cx="${cx(i)}" cy="${DIGY}" r="12" fill="white" stroke="${r.isNow ? '#c2185b' : '#555'}" stroke-width="${r.isNow ? 2.4 : 1.2}"/>`;
-    s += `<text x="${cx(i)}" y="${DIGY + 5}" font-size="14" font-weight="${r.mainHakai || r.mainMHakai || r.isNow ? 700 : 400}" fill="${col}" text-anchor="middle">${r.main.n}</text>`;
+    s += `<text x="${cx(i)}" y="${DIGY + 5}" font-size="14" font-weight="${r.mainHakai || r.mainMHakai || r.isNow ? 700 : 400}" fill="${col}" text-anchor="middle">${r.main.n}</text></g>`;
   });
   spans.forEach((p) => {
     const [x1, x2] = pSpan(p);
     s += `<path d="M ${x1 + 2} 88 L ${x1 + 2} 94 L ${x2 - 2} 94 L ${x2 - 2} 88" fill="none" stroke="#333" stroke-width="1.4"/>`;
     const hakaiP = p.row.blkHakai;
-    s += `<text x="${(x1 + x2) / 2}" y="112" font-size="12.5" fill="${hakaiP ? '#b03a2e' : '#333'}" text-anchor="middle">${pairStr(p.row)}</text>`;
+    { const pc = (x1 + x2) / 2, pp = pairStr(p.row), pf = hakaiP ? '#b03a2e' : '#333';
+      s += `<text x="${pc}" y="112" font-size="12.5" fill="${pf}" text-anchor="middle"> - </text>`;
+      s += `<text class="wave-board-svg-link" data-wave-n="${p.row.blk.n}" data-wave-z="${p.row.blk.z}" x="${pc - 9}" y="112" font-size="12.5" fill="${pf}" text-anchor="end"><title>${NUMS[p.row.blk.n]}${p.row.blk.z}の数理盤を表示</title>${pp.a}</text>`;
+      s += `<text class="wave-board-svg-link" data-wave-n="${p.row.blkSub.n}" data-wave-z="${p.row.blkSub.z}" x="${pc + 9}" y="112" font-size="12.5" fill="${pf}" text-anchor="start"><title>${NUMS[p.row.blkSub.n]}${p.row.blkSub.z}の数理盤を表示</title>${pp.b}</text>`; }
     const note = noteOf(periodByStart.get(p.row.calYear));
     if (note) s += `<text x="${(x1 + x2) / 2}" y="130" font-size="11.5" fill="#a33" text-anchor="middle">${note}</text>`;
     if (hakaiP) s += `<text x="${(x1 + x2) / 2}" y="148" font-size="12" font-weight="700" fill="#b03a2e" text-anchor="middle">破壊期</text>`;
@@ -1757,7 +1775,7 @@ function waveFigSVG(rows, baseN, baseStartYear, taioSet, showSmallX, coverSet, n
   const pairStr = (r) => {
     const a = markOf(r.blk.n, r.blk.z, r.blkHakai) + NUMS[r.blk.n] + r.blk.z;
     const b = markOf(r.blkSub.n, r.blkSub.z, r.blkSubHakai) + NUMS[r.blkSub.n] + r.blkSub.z;
-    return a + ' - ' + b;
+    return { a, b };
   };
   // 大クロス（中心の周期＋前後＝3周期）と小クロス（二周期）
   const bigX = [], smallX = [];
@@ -1795,15 +1813,19 @@ function waveFigSVG(rows, baseN, baseStartYear, taioSet, showSmallX, coverSet, n
     else if (taio) s += `<text x="${cx(i)}" y="42" font-size="12" fill="#e67e22" text-anchor="middle">▲</text>`;
     else if (delta) s += `<text x="${cx(i)}" y="42" font-size="12" fill="#f0a35e" text-anchor="middle">△</text>`;
     const col = r.mainHakai ? '#d32f2f' : r.mainMHakai ? '#8e24aa' : '#222';
+    s += `<g class="wave-board-svg-link" data-wave-n="${r.main.n}" data-wave-z="${r.main.z}"><title>${NUMS[r.main.n]}${r.main.z}の数理盤を表示</title>`;
     s += `<circle cx="${cx(i)}" cy="${DIGY}" r="12" fill="white" stroke="${r.isNow ? '#c2185b' : '#555'}" stroke-width="${r.isNow ? 2.4 : 1.2}"/>`;
-    s += `<text x="${cx(i)}" y="${DIGY + 5}" font-size="14" font-weight="${r.mainHakai || r.mainMHakai || r.isNow ? 700 : 400}" fill="${col}" text-anchor="middle">${r.main.n}</text>`;
+    s += `<text x="${cx(i)}" y="${DIGY + 5}" font-size="14" font-weight="${r.mainHakai || r.mainMHakai || r.isNow ? 700 : 400}" fill="${col}" text-anchor="middle">${r.main.n}</text></g>`;
   });
   // 周期の括りと表－裏
   periods.forEach((p) => {
     const [x1, x2] = pSpan(p);
     if (!noBracket) s += `<path d="M ${x1 + 2} 88 L ${x1 + 2} 94 L ${x2 - 2} 94 L ${x2 - 2} 88" fill="none" stroke="#333" stroke-width="1.4"/>`;
     const hakaiP = p.row.blkHakai;
-    s += `<text x="${(x1 + x2) / 2}" y="112" font-size="12.5" fill="${hakaiP ? '#b03a2e' : '#333'}" text-anchor="middle">${pairStr(p.row)}</text>`;
+    { const pc = (x1 + x2) / 2, pp = pairStr(p.row), pf = hakaiP ? '#b03a2e' : '#333';
+      s += `<text x="${pc}" y="112" font-size="12.5" fill="${pf}" text-anchor="middle"> - </text>`;
+      s += `<text class="wave-board-svg-link" data-wave-n="${p.row.blk.n}" data-wave-z="${p.row.blk.z}" x="${pc - 9}" y="112" font-size="12.5" fill="${pf}" text-anchor="end"><title>${NUMS[p.row.blk.n]}${p.row.blk.z}の数理盤を表示</title>${pp.a}</text>`;
+      s += `<text class="wave-board-svg-link" data-wave-n="${p.row.blkSub.n}" data-wave-z="${p.row.blkSub.z}" x="${pc + 9}" y="112" font-size="12.5" fill="${pf}" text-anchor="start"><title>${NUMS[p.row.blkSub.n]}${p.row.blkSub.z}の数理盤を表示</title>${pp.b}</text>`; }
     if (hakaiP) s += `<text x="${(x1 + x2) / 2}" y="130" font-size="12" font-weight="700" fill="#b03a2e" text-anchor="middle">破壊期</text>`;
   });
   // クロスのX
@@ -1964,7 +1986,7 @@ function renderTainai(birthYN, birthYZ, birthSy, currentSy, sex, birthTaio, birt
   // 生まれた年に始まる最初の周期は、表裏が生年数で並んでいても大クロスではないので除く
   const isBigX   = (r) => r.calYear !== birthSy && r.blk.n === birthYN && r.blkSub.n === birthYN;
   const isBigXAux = (r) => r.calYear !== birthSy && r.aux.n === birthYN && r.auxSub.n === birthYN;
-  const auxLabel = (r) => markStr(r.aux.n, r.aux.z, r.auxHakai, false, false, false, r.auxMHakai) + ' - ' + markStr(r.auxSub.n, r.auxSub.z, r.auxSubHakai, false, false, false, r.auxSubMHakai)
+  const auxLabel = (r) => waveBoardBtnHTML(r.aux.n, r.aux.z, markStr(r.aux.n, r.aux.z, r.auxHakai, false, false, false, r.auxMHakai)) + ' - ' + waveBoardBtnHTML(r.auxSub.n, r.auxSub.z, markStr(r.auxSub.n, r.auxSub.z, r.auxSubHakai, false, false, false, r.auxSubMHakai))
       + (ZCHU[r.aux.z] === r.auxSub.z ? '（冲）' : '');
   (auxCyc ? ['年度', mainLabel, `補助波動（${auxCyc}年）`] : ['年度', mainLabel]).forEach(t => {
     const th = document.createElement('th'); th.textContent = t; hrow.appendChild(th);
@@ -1999,9 +2021,9 @@ function renderTainai(birthYN, birthYZ, birthSy, currentSy, sex, birthTaio, birt
       if (auxCyc) { const tdHA = trH.insertCell(); }
       if (isBigX(r)) { trH.style.background = BIGX; trH.title = '主波動の大クロス（表裏とも生年数）'; }
       tdHM.innerHTML =
-        `<span style="color:${r.blkHakai?'var(--hakai)':blkCover?'#b8860b':r.blkMHakai?'#8e24aa':blkTaio?'var(--taio)':blkDeltaT?'var(--taio)':'inherit'}">${blkStr}</span>` +
+        `${waveBoardBtnHTML(r.blk.n, r.blk.z, blkStr, 'color:' + (r.blkHakai?'var(--hakai)':blkCover?'#b8860b':r.blkMHakai?'#8e24aa':blkTaio?'var(--taio)':blkDeltaT?'var(--taio)':'inherit'))}` +
         `<span style="color:var(--muted)"> - </span>` +
-        `<span style="color:${r.blkSubHakai?'var(--hakai)':blkSubCover?'#b8860b':r.blkSubMHakai?'#8e24aa':blkSubTaio?'var(--taio)':blkSubDeltaT?'var(--taio)':'inherit'}">${blkSubStr}</span>`;
+        `${waveBoardBtnHTML(r.blkSub.n, r.blkSub.z, blkSubStr, 'color:' + (r.blkSubHakai?'var(--hakai)':blkSubCover?'#b8860b':r.blkSubMHakai?'#8e24aa':blkSubTaio?'var(--taio)':blkSubDeltaT?'var(--taio)':'inherit'))}`;
     }
 
     // 通常行
@@ -2028,10 +2050,10 @@ function renderTainai(birthYN, birthYZ, birthSy, currentSy, sex, birthTaio, birt
     const mainCover = !r.mainHakai && birthCover && birthCover.has(r.main.n);
     const mainJun = !r.mainHakai && junHakaiLocal.has(r.main.n);
     const mainDelta = !r.mainHakai && !taio && !mainCover && getBirthHakai(r.main.n, r.main.z).has(birthYN);
-    tdM.textContent = markStr(r.main.n, r.main.z, r.mainHakai, taio, mainDelta, mainCover, r.mainMHakai, mainJun);
+    tdM.innerHTML = waveBoardBtnHTML(r.main.n, r.main.z, markStr(r.main.n, r.main.z, r.mainHakai, taio, mainDelta, mainCover, r.mainMHakai, mainJun));
     if (auxCyc) {
       const tdA = tr.insertCell();
-      if (r.auxStart) { tdA.textContent = auxLabel(r); tdA.style.cssText = 'font-size:12px;color:#555;white-space:nowrap'; }
+      if (r.auxStart) { tdA.innerHTML = auxLabel(r); tdA.style.cssText = 'font-size:12px;color:#555;white-space:nowrap'; }
       const auxFromRow = auxCyc ? rows.filter(x => x.auxStart && x.calYear <= r.calYear).slice(-1)[0] : null;
       if (auxFromRow && isBigXAux(auxFromRow)) { tdA.style.background = BIGX; tdA.title = '補助波動の大クロス（表裏とも生年数）'; }
     }
@@ -2115,7 +2137,7 @@ function renderTainai(birthYN, birthYZ, birthSy, currentSy, sex, birthTaio, birt
       const blkSubDelta = !r.blkSubHakai && !blkSubTaio2 && getBirthHakai(r.blkSub.n, r.blkSub.z).has(birthYN);
       const blkStr    = (r.blkHakai?'✕':blkJunS?'▲▲':blkTaio?'▲':blkDelta?'△':'')       + (NUMS[r.blk.n]   ||r.blk.n)    + r.blk.z;
       const blkSubStr2= (r.blkSubHakai?'✕':blkSubJunS?'▲▲':blkSubTaio2?'▲':blkSubDelta?'△':'') + (NUMS[r.blkSub.n]||r.blkSub.n) + r.blkSub.z;
-      head.textContent = `${r.calYear}〜 ${blkStr}－${blkSubStr2}`;
+      head.innerHTML = `${r.calYear}〜 ${waveBoardBtnHTML(r.blk.n, r.blk.z, blkStr)}－${waveBoardBtnHTML(r.blkSub.n, r.blkSub.z, blkSubStr2)}`;
       if (isBigX(r)) head.style.background = BIGX;
 
       const body = document.createElement('div');
@@ -2233,7 +2255,7 @@ function renderTainai(birthYN, birthYZ, birthSy, currentSy, sex, birthTaio, birt
       const blkSubDeltaM = !r.blkSubHakai && !blkSubTaioM && getBirthHakai(r.blkSub.n, r.blkSub.z).has(birthYN);
       const blkStr    = (r.blkHakai?'✕':blkJunM?'▲▲':blkTaio?'▲':blkDeltaM?'△':'')       + (NUMS[r.blk.n]||r.blk.n)    + r.blk.z;
       const blkSubStrM = (r.blkSubHakai?'✕':blkSubJunM?'▲▲':blkSubTaioM?'▲':blkSubDeltaM?'△':'') + (NUMS[r.blkSub.n]||r.blkSub.n) + r.blkSub.z;
-      head.innerHTML = `<span>${r.calYear}〜　${blkStr}－${blkSubStrM}</span><span>▼</span>`;
+      head.innerHTML = `<span>${r.calYear}〜　${waveBoardBtnHTML(r.blk.n, r.blk.z, blkStr)}－${waveBoardBtnHTML(r.blkSub.n, r.blkSub.z, blkSubStrM)}</span><span>▼</span>`;
       head.onclick = () => { body.classList.toggle('open'); head.querySelector('span:last-child').textContent = body.classList.contains('open') ? '▲' : '▼'; };
 
       // ボディ
@@ -2269,7 +2291,7 @@ function renderTainai(birthYN, birthYZ, birthSy, currentSy, sex, birthTaio, birt
         const lbl = document.createElement('span');
         lbl.className = 'tainai-year-label';
         const mark = rr.mainHakai ? '✕' : (junHakaiLocal.has(rr.main.n) ? '▲▲' : '▲');
-        lbl.textContent = `${rr.calYear} ${mark}${NUMS[rr.main.n]}${rr.main.z}`;
+        lbl.innerHTML = `${rr.calYear} ${waveBoardBtnHTML(rr.main.n, rr.main.z, mark + NUMS[rr.main.n] + rr.main.z)}`;
         if (rr.mainHakai) lbl.style.color = 'var(--hakai)';
         else lbl.style.color = 'var(--taio)';
         const inp = document.createElement('input');
@@ -2465,6 +2487,58 @@ function drawBoard(id,board){
     el.appendChild(d);
   }
 }
+
+
+// ── 波動数（数＋十二支）クリックで、その数理盤を表示（2026-12-13 インナーの依頼）──
+// 表・裏・補助・毎年の波動数はすべてこのボタン／SVG要素で出し、
+// クリックすると中心＝波動数、十二支＝その支の数理盤をポップアップで出す。
+function waveBoardBtnHTML(n, z, label, style) {
+  const name = (NUMS[n] || n) + z;
+  return `<button type="button" class="wave-board-link" data-wave-n="${n}" data-wave-z="${z}" title="${name}の数理盤を表示" aria-label="${name}の数理盤を表示"${style ? ` style="${style}"` : ''}>${label}</button>`;
+}
+function waveMarkBtnHTML(n, z, hakai, mHakai, style) {
+  return waveBoardBtnHTML(n, z, waveMark(n, z, hakai, mHakai), style);
+}
+function closeWaveBoard() {
+  const m = document.getElementById('waveBoardModal');
+  if (m) m.remove();
+  document.removeEventListener('keydown', waveBoardEsc);
+}
+function waveBoardEsc(e) { if (e.key === 'Escape') closeWaveBoard(); }
+function showWaveBoard(n, z) {
+  n = Number(n);
+  if (!(n >= 1 && n <= 9) || !ZOD.includes(z)) return;
+  closeWaveBoard();
+  const nums = numsArr(n);
+  const board = { n, z, nums, meta: meta(nums, z), triangles: new Set() };
+  const hakai = Array.from(board.meta.hakai).sort((a, b) => a - b).map(v => NUMS[v]).join('・') || 'なし';
+  const modal = document.createElement('div');
+  modal.id = 'waveBoardModal';
+  modal.className = 'wave-board-modal';
+  modal.setAttribute('role', 'dialog');
+  modal.setAttribute('aria-modal', 'true');
+  modal.setAttribute('aria-label', `${NUMS[n]}${z}の数理盤`);
+  modal.innerHTML =
+    `<div class="wave-board-card">` +
+    `<button type="button" class="wave-board-close" aria-label="閉じる">×</button>` +
+    `<div class="wave-board-title">${NUMS[n]}${z}の数理盤</div>` +
+    `<div class="board" id="waveBoardPopupBoard"></div>` +
+    `<div class="wave-board-info">中心 ${NUMS[n]}・${z}　破壊数 ✕：${hakai}</div>` +
+    `</div>`;
+  document.body.appendChild(modal);
+  drawBoard('waveBoardPopupBoard', board);
+  modal.querySelector('.wave-board-close').addEventListener('click', closeWaveBoard);
+  modal.addEventListener('click', (e) => { if (e.target === modal) closeWaveBoard(); });
+  document.addEventListener('keydown', waveBoardEsc);
+  modal.querySelector('.wave-board-close').focus();
+}
+document.addEventListener('click', (e) => {
+  const el = e.target && e.target.closest ? e.target.closest('[data-wave-n][data-wave-z]') : null;
+  if (!el) return;
+  e.preventDefault();
+  e.stopPropagation();
+  showWaveBoard(el.getAttribute('data-wave-n'), el.getAttribute('data-wave-z'));
+}, true);
 
 function updateSetsuPanel(ym){
   const panel=document.getElementById('setsuPanel');
@@ -2778,9 +2852,9 @@ function renderSenzaiYearly(tbl, rows, periods, mainLabel, kuui, auxCycle) {
       const tdHM = trH.insertCell();
       const kuuiMark = (n) => (kuui && (n === kuui.year || n === kuui.month)) ? '<span style="color:#c62828;font-weight:bold" title="空位数が回る周期">☒</span>' : '';
       tdHM.innerHTML =
-        `<span style="color:${r.blkHakai ? 'var(--hakai)' : r.blkMHakai ? '#8e24aa' : 'inherit'}">${waveMark(r.blk.n, r.blk.z, r.blkHakai, r.blkMHakai)}</span>${kuuiMark(r.blk.n)}` +
+        `${waveMarkBtnHTML(r.blk.n, r.blk.z, r.blkHakai, r.blkMHakai, 'color:' + (r.blkHakai ? 'var(--hakai)' : r.blkMHakai ? '#8e24aa' : 'inherit'))}${kuuiMark(r.blk.n)}` +
         `<span style="color:var(--muted)"> - </span>` +
-        `<span style="color:${r.blkSubHakai ? 'var(--hakai)' : r.blkSubMHakai ? '#8e24aa' : 'inherit'}">${waveMark(r.blkSub.n, r.blkSub.z, r.blkSubHakai, r.blkSubMHakai)}</span>${kuuiMark(r.blkSub.n)}`;
+        `${waveMarkBtnHTML(r.blkSub.n, r.blkSub.z, r.blkSubHakai, r.blkSubMHakai, 'color:' + (r.blkSubHakai ? 'var(--hakai)' : r.blkSubMHakai ? '#8e24aa' : 'inherit'))}${kuuiMark(r.blkSub.n)}`;
       const tdHN = trH.insertCell();
       if (p) {
         const parts = [];
@@ -2806,13 +2880,13 @@ function renderSenzaiYearly(tbl, rows, periods, mainLabel, kuui, auxCycle) {
     const tdY = tr.insertCell();
     tdY.textContent = '　' + r.calYear + (r.isNow ? '★' : '');
     const tdM = tr.insertCell();
-    tdM.textContent = r.main ? waveMark(r.main.n, r.main.z, r.mainHakai, r.mainMHakai) : '';
+    tdM.innerHTML = r.main ? waveMarkBtnHTML(r.main.n, r.main.z, r.mainHakai, r.mainMHakai) : '';
     if (r.mainHakai) tdM.className = 'tc-hakai';
     else if (r.mainMHakai) tdM.className = 'tc-mhakai';
     if (auxCycle) {
       const tdA = tr.insertCell();
       if (r.auxStart) {
-        tdA.textContent = waveMark(r.aux.n, r.aux.z, r.auxHakai, r.auxMHakai) + ' - ' + waveMark(r.auxSub.n, r.auxSub.z, r.auxSubHakai, r.auxSubMHakai);
+        tdA.innerHTML = waveMarkBtnHTML(r.aux.n, r.aux.z, r.auxHakai, r.auxMHakai) + ' - ' + waveMarkBtnHTML(r.auxSub.n, r.auxSub.z, r.auxSubHakai, r.auxSubMHakai);
         tdA.style.cssText = 'font-size:12px;color:#555;white-space:nowrap';
       }
     }
@@ -2830,7 +2904,7 @@ function renderSenzaiBoards(container, periods) {
     const head = document.createElement('div');
     head.className = 'small';
     head.style.cssText = 'margin:14px 0 4px';
-    head.innerHTML = `<b>${p.start}〜${p.end}年　${waveMark(p.omote.n, p.omote.z, false, false)} - ${waveMark(p.ura.n, p.ura.z, false, false)}：${p.kindLabel}</b>` +
+    head.innerHTML = `<b>${p.start}〜${p.end}年　${waveMarkBtnHTML(p.omote.n, p.omote.z, false, false)} - ${waveMarkBtnHTML(p.ura.n, p.ura.z, false, false)}：${p.kindLabel}</b>` +
       (p.notes.length ? `<br><span style="color:#a33">${p.notes.join('　')}</span>` : '');
     container.appendChild(head);
     const grid = document.createElement('div');
@@ -2950,7 +3024,7 @@ function renderWavePeriods(tbl, periods, currentSy, mainLabel) {
     const tdP = tr.insertCell();
     tdP.textContent = (isNow ? '★' : '') + p.start + '〜' + p.end;
     const tdW = tr.insertCell();
-    tdW.textContent = waveMark(p.blk.n, p.blk.z, p.blkHakai, p.blkMHakai) + ' - ' + waveMark(p.blkSub.n, p.blkSub.z, p.blkSubHakai, p.blkSubMHakai);
+    tdW.innerHTML = waveMarkBtnHTML(p.blk.n, p.blk.z, p.blkHakai, p.blkMHakai) + ' - ' + waveMarkBtnHTML(p.blkSub.n, p.blkSub.z, p.blkSubHakai, p.blkSubMHakai);
     const tdR = tr.insertCell();
     tdR.textContent = waveRelation(p.blk, p.blkSub);
   });
@@ -3024,9 +3098,9 @@ function renderYearlyWave(tbl, rows, mainLabel, auxCycle, baseN, originSy, kuui)
       const tdHM = trH.insertCell();
       const kuuiMark = (n) => (kuui && (n === kuui.year || n === kuui.month)) ? '<span style="color:#c62828;font-weight:bold" title="空位数が回る周期">☒</span>' : '';
       tdHM.innerHTML =
-        `<span style="color:${r.blkHakai ? 'var(--hakai)' : r.blkMHakai ? '#8e24aa' : 'inherit'}">${waveMark(r.blk.n, r.blk.z, r.blkHakai, r.blkMHakai)}</span>${kuuiMark(r.blk.n)}` +
+        `${waveMarkBtnHTML(r.blk.n, r.blk.z, r.blkHakai, r.blkMHakai, 'color:' + (r.blkHakai ? 'var(--hakai)' : r.blkMHakai ? '#8e24aa' : 'inherit'))}${kuuiMark(r.blk.n)}` +
         `<span style="color:var(--muted)"> - </span>` +
-        `<span style="color:${r.blkSubHakai ? 'var(--hakai)' : r.blkSubMHakai ? '#8e24aa' : 'inherit'}">${waveMark(r.blkSub.n, r.blkSub.z, r.blkSubHakai, r.blkSubMHakai)}</span>${kuuiMark(r.blkSub.n)}`;
+        `${waveMarkBtnHTML(r.blkSub.n, r.blkSub.z, r.blkSubHakai, r.blkSubMHakai, 'color:' + (r.blkSubHakai ? 'var(--hakai)' : r.blkSubMHakai ? '#8e24aa' : 'inherit'))}${kuuiMark(r.blkSub.n)}`;
       if (auxCycle) trH.insertCell();
       if (isBigX(r)) { trH.style.background = BIGX; trH.title = '主波動の大クロス（表裏とも基数）'; }
     }
@@ -3037,13 +3111,13 @@ function renderYearlyWave(tbl, rows, mainLabel, auxCycle, baseN, originSy, kuui)
     const tdY = tr.insertCell();
     tdY.textContent = '　' + r.calYear + (r.isNow ? '★' : '');
     const tdM = tr.insertCell();
-    tdM.textContent = r.main ? waveMark(r.main.n, r.main.z, r.mainHakai, r.mainMHakai) : '';
+    tdM.innerHTML = r.main ? waveMarkBtnHTML(r.main.n, r.main.z, r.mainHakai, r.mainMHakai) : '';
     if (r.mainHakai) tdM.className = 'tc-hakai';
     else if (r.mainMHakai) tdM.className = 'tc-mhakai';
     if (auxCycle) {
       const tdA = tr.insertCell();
       if (r.auxStart) {
-        tdA.textContent = waveMark(r.aux.n, r.aux.z, r.auxHakai, r.auxMHakai) + ' - ' + waveMark(r.auxSub.n, r.auxSub.z, r.auxSubHakai, r.auxSubMHakai)
+        tdA.innerHTML = waveMarkBtnHTML(r.aux.n, r.aux.z, r.auxHakai, r.auxMHakai) + ' - ' + waveMarkBtnHTML(r.auxSub.n, r.auxSub.z, r.auxSubHakai, r.auxSubMHakai)
           + (ZCHU[r.aux.z] === r.auxSub.z ? '（冲）' : '');
         tdA.style.cssText = 'font-size:12px;color:#555;white-space:nowrap';
       }
@@ -3086,9 +3160,9 @@ function renderYearlyWaveVariants(tbl, list, mainLabel, originSy) {
         const td = trH.insertCell();
         if (r && r.blk) {
           td.innerHTML =
-            `<span style="color:${r.blkHakai ? 'var(--hakai)' : r.blkMHakai ? '#8e24aa' : 'inherit'}">${waveMark(r.blk.n, r.blk.z, r.blkHakai, r.blkMHakai)}</span>` +
+            `${waveMarkBtnHTML(r.blk.n, r.blk.z, r.blkHakai, r.blkMHakai, 'color:' + (r.blkHakai ? 'var(--hakai)' : r.blkMHakai ? '#8e24aa' : 'inherit'))}` +
             `<span style="color:var(--muted)"> - </span>` +
-            `<span style="color:${r.blkSubHakai ? 'var(--hakai)' : r.blkSubMHakai ? '#8e24aa' : 'inherit'}">${waveMark(r.blkSub.n, r.blkSub.z, r.blkSubHakai, r.blkSubMHakai)}</span>`;
+            `${waveMarkBtnHTML(r.blkSub.n, r.blkSub.z, r.blkSubHakai, r.blkSubMHakai, 'color:' + (r.blkSubHakai ? 'var(--hakai)' : r.blkSubMHakai ? '#8e24aa' : 'inherit'))}`;
           if (r.calYear !== originSy && r.blk.n === v.wBase && r.blkSub.n === v.wBase) {
             td.style.background = BIGX; td.title = '主波動の大クロス（表裏とも基数）';
           }
@@ -3106,14 +3180,14 @@ function renderYearlyWaveVariants(tbl, list, mainLabel, originSy) {
       const r = rs[vi];
       const tdM = tr.insertCell();
       if (r && r.main) {
-        tdM.textContent = waveMark(r.main.n, r.main.z, r.mainHakai, r.mainMHakai);
+        tdM.innerHTML = waveMarkBtnHTML(r.main.n, r.main.z, r.mainHakai, r.mainMHakai);
         if (r.mainHakai) tdM.className = 'tc-hakai';
         else if (r.mainMHakai) tdM.className = 'tc-mhakai';
       }
       if (v.aux) {
         const tdA = tr.insertCell();
         if (r && r.auxStart && r.aux) {
-          tdA.textContent = waveMark(r.aux.n, r.aux.z, r.auxHakai, r.auxMHakai) + ' - ' + waveMark(r.auxSub.n, r.auxSub.z, r.auxSubHakai, r.auxSubMHakai)
+          tdA.innerHTML = waveMarkBtnHTML(r.aux.n, r.aux.z, r.auxHakai, r.auxMHakai) + ' - ' + waveMarkBtnHTML(r.auxSub.n, r.auxSub.z, r.auxSubHakai, r.auxSubMHakai)
             + (ZCHU[r.aux.z] === r.auxSub.z ? '（冲）' : '');
           tdA.style.cssText = 'font-size:12px;color:#555;white-space:nowrap';
         }
@@ -3153,7 +3227,7 @@ function renderWavePeriodsVariants(tbl, list, currentSy, mainLabel) {
       const tdW = tr.insertCell();
       const tdR = tr.insertCell();
       if (p) {
-        tdW.textContent = waveMark(p.blk.n, p.blk.z, p.blkHakai, p.blkMHakai) + ' - ' + waveMark(p.blkSub.n, p.blkSub.z, p.blkSubHakai, p.blkSubMHakai);
+        tdW.innerHTML = waveMarkBtnHTML(p.blk.n, p.blk.z, p.blkHakai, p.blkMHakai) + ' - ' + waveMarkBtnHTML(p.blkSub.n, p.blkSub.z, p.blkSubHakai, p.blkSubMHakai);
         tdR.textContent = waveRelation(p.blk, p.blkSub);
       }
     });
@@ -3166,7 +3240,7 @@ function auxSummary(baseN, baseZ, origin, auxCycle, mainDir, hakaiSet, currentSy
   const periods = calcWavePeriods(baseN, baseZ, origin, auxCycle, mainDir, hakaiSet, 90);
   const idx = periods.findIndex(p => currentSy >= p.start && currentSy <= p.end);
   const show = idx < 0 ? periods.slice(0, 3) : periods.slice(Math.max(0, idx - 1), idx + 2);
-  const fmt = p => `${p.start}〜 ${waveMark(p.blk.n, p.blk.z, p.blkHakai, p.blkMHakai)} - ${waveMark(p.blkSub.n, p.blkSub.z, p.blkSubHakai, p.blkSubMHakai)}`;
+  const fmt = p => `${p.start}〜 ${waveMarkBtnHTML(p.blk.n, p.blk.z, p.blkHakai, p.blkMHakai)} - ${waveMarkBtnHTML(p.blkSub.n, p.blkSub.z, p.blkSubHakai, p.blkSubMHakai)}`;
   return `補助波動（${auxCycle}年周期）：` + show.map(fmt).join('　／　');
 }
 
@@ -3260,7 +3334,7 @@ function renderSanpa(ymBirth, base, sex, currentSy) {
   renderSenzaiYearly(document.getElementById('senmeiTable'), sRows, sPeriods,
     mDir > 0 ? '表の波動（順流）－裏の波動（逆流）' : '表の波動（逆流）－裏の波動（順流）',
     { year: kuuiY.K, month: kuuiM.K }, sAux);
-  document.getElementById('senmeiAux').textContent = sAux ? auxSummary(latent, baseZ, origin, sAux, mDir, hakaiSet, currentSy) : '補助波動：なし（奥義（中）に定めなし）';
+  document.getElementById('senmeiAux').innerHTML = sAux ? auxSummary(latent, baseZ, origin, sAux, mDir, hakaiSet, currentSy) : '補助波動：なし（奥義（中）に定めなし）';
   renderSenzaiBoards(document.getElementById('senmeiBoards'), sPeriods);
   renderSenmeiKuui(document.getElementById('senmeiKuui'), kuuiY, kuuiM);
 
@@ -3480,6 +3554,42 @@ function renderQuick() {
 }
 
 // ── 2. 相性表示 ──
+// 新しい人を入力して「表示」を押したら、相性に残った前の人の入力と表示を
+// リセットする（2026-12-13 インナーの依頼）。同じ人の再表示では消さない。
+let lastMainPersonKey = null;
+function resetCompat() {
+  const setVal = id => { const e = document.getElementById(id); if (e) e.value = ''; };
+  const setChk = id => { const e = document.getElementById(id); if (e) e.checked = false; };
+  ['caSurname', 'caGiven', 'caBd', 'cbSurname', 'cbGiven', 'cbBd',
+   'cvCaSurname', 'cvCaGiven', 'cvCaBd', 'cvCbSurname', 'cvCbGiven', 'cvCbBd'].forEach(setVal);
+  ['caBdNoDay', 'cbBdNoDay', 'cvCaBdNoDay', 'cvCbBdNoDay'].forEach(setChk);
+  ['caSex', 'cbSex'].forEach(name => {
+    const r = document.querySelector(`input[name=${name}][value=M]`);
+    if (r) r.checked = true;
+  });
+  ['cvCaSex', 'cvCbSex'].forEach(name => {
+    document.querySelectorAll(`input[name=${name}]`).forEach(r => { r.checked = false; });
+  });
+  ['cAlert', 'caName', 'cbName'].forEach(id => {
+    const e = document.getElementById(id); if (e) e.textContent = '';
+  });
+  ['cClean', 'caInfo', 'cbInfo',
+   'caYear', 'caMonth', 'caDay', 'cbYear', 'cbMonth', 'cbDay',
+   'caYearLabel', 'caMonthLabel', 'caDayLabel', 'cbYearLabel', 'cbMonthLabel', 'cbDayLabel',
+   'cleanCBody'].forEach(id => {
+    const e = document.getElementById(id); if (e) e.innerHTML = '';
+  });
+  const res = document.getElementById('cResult');
+  if (res) res.style.display = 'none';
+}
+function resetCompatIfPersonChanged() {
+  const val = id => document.getElementById(id)?.value || '';
+  const key = [val('surname'), val('givenName'), val('bd'), val('bt'),
+    document.querySelector('input[name=sex]:checked')?.value || '',
+    document.getElementById('bdNoDay')?.checked ? 'noDay' : ''].join('|');
+  if (lastMainPersonKey !== null && lastMainPersonKey !== key) resetCompat();
+  lastMainPersonKey = key;
+}
 // 相性の一人目が空なら、鑑定中の人を入れておく（詳細表示・すっきり表示の両方の欄）
 function fillCompatA() {
   const surname = document.getElementById('surname').value;
@@ -3941,6 +4051,7 @@ function render(){
   analyze();
 
   // すっきり表示の内容も更新
+  resetCompatIfPersonChanged();
   try { buildCleanView({ base, ym, year, month, day: boards[2], hakai, taio, cover, hakaiYear }); } catch (e) { console.error(e); }
   try { fillCompatA(); } catch (e) { console.error(e); }
   // すっきり表示を基本にする（自分で切り替えた後はその選択を保つ）
