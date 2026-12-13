@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta http-equiv="Cache-Control" content="no-cache" />
 <title>カズタマ鑑定書</title>
 <style>
 :root{--bg:#f6f7fb;--card:#fff;--line:#d8deea;--text:#243042;--muted:#68778f;--blue:#2f7ddb;--red:#d94d4d;--soft:#eef3f9;--btn:#ffffff;--warn-bg:#fff8e6;--warn-border:#f0c040;--warn-text:#7a5900;--ok-bg:#e8f7ee;--ok-border:#5ab87a;--ok-text:#1a5c38;--hakai:#d94d4d;--taio:#e67e22}
@@ -263,24 +264,39 @@ hr{border:none;border-top:1px solid var(--line);margin:20px 0}
 .hoi-det{margin-top:10px}.hoi-det summary{cursor:pointer;font-weight:bold}
 .hoi-text{white-space:pre-wrap;font-size:14px;line-height:1.9;margin-top:6px}
 
-/* 波動数クリックで数理盤表示（2026-12-13） */
+/* 波動数クリックで数理盤表示（2026-12-13、ペア表示を狭い画面でも横並びに修正） */
 .wave-board-link{font:inherit;color:inherit;background:none;border:0;padding:0 1px;margin:0;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
 .wave-board-link:hover{color:var(--blue,#1565c0)}
 .wave-board-link:focus-visible{color:var(--blue,#1565c0);outline:2px solid var(--blue,#1565c0);outline-offset:1px;border-radius:3px}
 .wave-board-svg-link{cursor:pointer}
 .wave-board-svg-link:hover text,.wave-board-svg-link:focus text{text-decoration:underline}
-.wave-board-modal{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(20,28,45,.55)}
-.wave-board-card{position:relative;background:#fff;border-radius:18px;padding:22px 26px 18px;box-shadow:0 18px 50px rgba(0,0,0,.35);max-width:calc(100vw - 32px);max-height:calc(100vh - 32px);overflow:auto;text-align:center}
+.wave-board-modal{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(20,28,45,.55)}
+.wave-board-card{position:relative;background:#fff;border-radius:18px;padding:22px 26px 18px;box-shadow:0 18px 50px rgba(0,0,0,.35);width:fit-content;max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);overflow:auto;text-align:center}
 .wave-board-title{font-size:20px;font-weight:800;margin:0 34px 14px;color:#222}
-.wave-board-info{font-size:13px;color:#555;margin-top:12px}
+.wave-board-info{font-size:13px;color:#555;margin-top:12px;overflow-wrap:anywhere}
 .wave-board-close{position:absolute;top:8px;right:10px;width:36px;height:36px;border:0;border-radius:50%;background:#eef2f8;font-size:20px;line-height:1;cursor:pointer;color:#333}
 .wave-board-close:hover{background:#dfe8f5}
-@media(max-width:420px){.wave-board-card{padding:18px 10px 14px}.wave-board-card .board{grid-template-columns:32px 54px 54px 54px 32px;grid-template-rows:32px 54px 54px 54px 32px}}
-.wave-board-pair{display:flex;gap:22px;justify-content:center;align-items:flex-start;flex-wrap:wrap}
-.wave-board-pair-item{padding:10px 10px 6px;border-radius:14px}
+/* 表（左）・裏（右）は、狭い画面でも折り返さず必ず横並び。盤の大きさは画面幅に合わせて縮める */
+.wave-board-pair{display:flex;gap:22px;justify-content:center;align-items:flex-start;flex-wrap:nowrap}
+.wave-board-pair-item{padding:10px 10px 6px;border-radius:14px;min-width:0;flex:0 1 auto}
 .wave-board-pair-item.clicked{background:#edf4ff;box-shadow:inset 0 0 0 2px var(--blue,#1565c0)}
-.wave-board-pair-label{font-size:17px;font-weight:800;margin-bottom:9px;color:#222}
-@media(max-width:640px){.wave-board-pair{gap:10px}.wave-board-pair-item{padding:7px 5px 4px}.wave-board-card .wave-board-pair .board{grid-template-columns:24px 42px 42px 42px 24px;grid-template-rows:24px 42px 42px 42px 24px}.wave-board-pair .bnum{font-size:21px}.wave-board-pair .eto{font-size:12px}.wave-board-pair .mark-eto{width:19px;height:19px}.wave-board-pair .mark-hakai{font-size:21px}}
+.wave-board-pair-label{font-size:17px;font-weight:800;margin-bottom:9px;color:#222;white-space:nowrap}
+.wave-board-card .wave-board-pair .board{width:min(272px,calc((100vw - 150px)/2));height:auto;aspect-ratio:1/1;grid-template-columns:.625fr 1fr 1fr 1fr .625fr;grid-template-rows:.625fr 1fr 1fr 1fr .625fr}
+@media(max-width:640px){
+  .wave-board-modal{padding:8px}
+  .wave-board-card{padding:16px 8px 12px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px)}
+  .wave-board-title{font-size:17px;margin:0 30px 10px}
+  .wave-board-pair{gap:8px}
+  .wave-board-pair-item{padding:6px 4px 4px}
+  .wave-board-pair-label{font-size:15px;margin-bottom:6px}
+  .wave-board-card .wave-board-pair .board{width:min(272px,calc((100vw - 64px)/2))}
+  .wave-board-pair .bnum{font-size:min(24px,calc((100vw - 64px)/13))}
+  .wave-board-pair .eto{font-size:min(13px,calc((100vw - 64px)/24))}
+  .wave-board-pair .mark-eto{width:min(26px,calc((100vw - 64px)/12));height:min(26px,calc((100vw - 64px)/12))}
+  .wave-board-pair .mark-hakai{font-size:min(26px,calc((100vw - 64px)/12))}
+  .wave-board-pair .wave-board-info{font-size:11px;margin-top:8px}
+}
+@media(max-width:420px){.wave-board-card>.board{grid-template-columns:32px 54px 54px 54px 32px;grid-template-rows:32px 54px 54px 54px 32px}}
 </style>
 </head>
 <body>
@@ -289,7 +305,7 @@ hr{border:none;border-top:1px solid var(--line);margin:20px 0}
     
     <div>
       <h1 style="margin:0 0 2px;">カズタマ鑑定書</h1>
-      <div style="font-size:12px;color:var(--muted);">© InnerMiracle</div>
+      <div style="font-size:12px;color:var(--muted);">© InnerMiracle　<span id="appVersion">版 2026-12-13（波動盤ペア）</span></div>
     </div>
   </div>
   <div class="sub" style="display:none">画数5,856字内蔵。姓名の単数化した数に、数理盤の破壊数（✕）・対応破壊数（▲）を自動でマークします。</div>
@@ -4005,5 +4021,29 @@ window.addEventListener('DOMContentLoaded',()=>{
     }catch(e){}
   }
   refresh();
+})();
+</script>
+
+<script>
+/* 更新確認（2026-12-13）：GitHub Pages等のキャッシュで古い版が残らないよう、
+   開いたときにサーバー側の版（ETag）を確認し、変わっていたら一度だけ読み直す */
+(function(){
+  if(location.protocol!=='http:'&&location.protocol!=='https:')return;
+  if(!window.fetch)return;
+  try{
+    var key='kazutama_app_etag_'+location.pathname;
+    fetch(location.pathname+'?vcheck='+Date.now(),{method:'HEAD',cache:'no-store'}).then(function(r){
+      if(!r.ok)return;
+      var tag=r.headers.get('etag')||r.headers.get('last-modified');
+      if(!tag)return;
+      var prev=null;
+      try{prev=localStorage.getItem(key);localStorage.setItem(key,tag);}catch(e){}
+      if(prev&&prev!==tag){
+        var token=tag.replace(/[^A-Za-z0-9]/g,'').slice(-16);
+        var u=new URL(location.href);
+        if(u.searchParams.get('v')!==token){u.searchParams.set('v',token);location.replace(u.toString());}
+      }
+    }).catch(function(){});
+  }catch(e){}
 })();
 </script>
