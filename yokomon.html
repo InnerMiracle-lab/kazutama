@@ -1,0 +1,1022 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="light dark"><link rel="icon" href="data:,"><title>横門数マガジン</title>
+<style>
+:root{--bg:#f7f3ea;--paper:#fffdf7;--ink:#2b2418;--sub:#756a58;--line:#ddd2bd;--accent:#8a5a1f;--accent2:#b7791f;--hl:#f3e2b8;--hlborder:#c99a3c;--player:#2e2417;--playerink:#f5ecd9;--fs:18px}
+@media(prefers-color-scheme:dark){:root{--bg:#171410;--paper:#211c16;--ink:#ede4d3;--sub:#b3a68f;--line:#3d3529;--accent:#d9a84e;--accent2:#e8bc6a;--hl:#3d2f16;--hlborder:#c99a3c;--player:#100d09;--playerink:#f5ecd9}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button{font-family:inherit;cursor:pointer;min-height:40px}
+.playerbar{position:sticky;top:0;z-index:50;background:var(--player);color:var(--playerink);box-shadow:0 4px 18px rgba(0,0,0,.25)}
+.player-inner{max-width:860px;margin:0 auto;padding:10px 16px 12px}
+.player-top{display:flex;align-items:center;gap:12px}
+.playbtn{flex:0 0 auto;width:52px;height:52px;border-radius:50%;border:2px solid var(--accent2);background:transparent;color:var(--playerink);font-size:20px;display:flex;align-items:center;justify-content:center}
+.player-meta{flex:1;min-width:0}
+.player-title{font-size:15px;font-weight:700;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.player-sub{font-size:12px;opacity:.75;margin-top:2px;font-family:sans-serif}
+.time{font-family:ui-monospace,monospace;font-size:13px;white-space:nowrap}
+.seek{width:100%;margin:10px 0 2px;accent-color:var(--accent2);height:28px}
+.controls{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px}
+.controls button,.controls select{background:rgba(255,255,255,.08);color:var(--playerink);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:6px 12px;font-size:13px;font-family:sans-serif;min-height:36px}
+.controls button[aria-pressed="true"]{background:var(--accent2);color:#241a0c;border-color:var(--accent2);font-weight:700}
+.controls select{appearance:none}
+.wrap{max-width:860px;margin:0 auto;padding:28px 20px 80px}
+.kicker{font-family:sans-serif;font-size:12px;letter-spacing:.18em;color:var(--accent);font-weight:700}
+h1{font-size:clamp(30px,6vw,44px);line-height:1.25;margin:8px 0 10px;font-weight:700}
+.lead{font-size:16px;line-height:1.9;color:var(--sub);margin:0 0 14px}
+.status-note{display:inline-block;font-family:sans-serif;font-size:12.5px;line-height:1.6;border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:8px 12px;color:var(--sub)}
+.tabs{display:flex;gap:8px;margin:26px 0 0;flex-wrap:wrap}
+.tab{background:var(--paper);border:1.5px solid var(--line);border-radius:999px;padding:10px 18px;font-size:16px;color:var(--ink);font-weight:700;line-height:1.4}
+.tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#fff8ea}
+@media(prefers-color-scheme:dark){.tab[aria-selected="true"]{color:#241a0c}}
+.panel{display:none;padding-top:22px}.panel.active{display:block}
+.howto{font-family:sans-serif;font-size:13.5px;color:var(--sub);line-height:1.8;margin:0 0 18px}
+.para{display:flex;gap:16px;padding:16px 14px;border-radius:12px;border:1px solid transparent;cursor:pointer;transition:background .3s,border-color .3s}
+.para:hover{background:var(--paper)}
+.para.active{background:var(--hl);border-color:var(--hlborder)}
+.para:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+.ptime{flex:0 0 102px;font-family:ui-monospace,monospace;font-size:13px;color:var(--accent);padding-top:6px;font-weight:700}
+.para p{margin:0;font-size:var(--fs);line-height:2.05}
+.dec-title{font-size:28px;margin:0 0 6px}
+.dec-sub{color:var(--sub);line-height:1.8;font-size:15px}
+.dec-h{font-size:20px;margin:34px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line);color:var(--accent)}
+.dec-h2{font-size:18px;margin:26px 0 10px}
+#panel-dec p{font-size:var(--fs);line-height:2.05;margin:0 0 16px}
+#panel-dec .figcap{font-family:sans-serif;font-size:13.5px;color:var(--sub);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px 14px;line-height:1.7}
+.gridline{font-family:ui-monospace,monospace;letter-spacing:.4em;text-align:center}
+.note{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-size:14.5px;line-height:1.9;color:var(--sub);margin:16px 0}
+figure{margin:0 0 28px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px}
+figure img{width:100%;height:auto;display:block}
+figcaption{font-family:sans-serif;font-size:13px;color:#666;text-align:center;padding-top:10px}
+.endnote{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);font-family:sans-serif;font-size:13px;color:var(--sub);line-height:1.9}
+
+#panel-dec{max-width:740px;margin:0 auto}
+#panel-dec .howto{font-size:14.5px}
+.dec-title{font-size:30px;line-height:1.4}
+.dec-sub{font-size:16px;line-height:1.9;margin:0 0 10px}
+.dec-h{font-size:22px;margin:44px 0 18px;padding:0 0 10px}
+.dec-h2{font-size:19px;line-height:1.95;font-weight:700;margin:32px 0 16px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px 18px}
+#panel-dec p{font-size:calc(var(--fs) + 1px);line-height:2.2;letter-spacing:.02em;margin:0 0 24px}
+#panel-dec .figcap{font-size:14.5px;line-height:1.85;padding:12px 16px;margin:0 0 18px}
+#panel-dec .gridline{font-size:20px;line-height:1.9;margin:0 0 10px}
+#panel-dec .note{font-size:15.5px;line-height:2;padding:16px 18px;margin:22px 0}
+.range-label{display:inline-block;font-family:sans-serif;font-size:14px;font-weight:700;color:var(--accent);border:1.5px solid var(--hlborder);background:var(--hl);border-radius:999px;padding:7px 16px;margin:0 0 10px}
+.howto.small{margin-bottom:10px}
+.inner-para{display:flex;gap:16px;padding:16px 14px;border-radius:12px;border:1px solid transparent}
+.itime{flex:0 0 92px;font-family:ui-monospace,monospace;font-size:13px;color:var(--accent);padding-top:7px;font-weight:700;line-height:1.5}
+.inner-para p{margin:0;font-size:var(--fs);line-height:2.1}
+.inner-plain{font-size:var(--fs);line-height:2.1;margin:0 0 16px;padding:0 14px}
+.range-note{font-family:sans-serif;font-size:13.5px;color:var(--sub);line-height:1.8;margin:6px 14px 26px}
+.fold{border:1.5px solid var(--line);border-radius:12px;background:var(--paper);margin:0 0 14px;overflow:hidden}
+.fold summary{cursor:pointer;font-size:17px;font-weight:700;padding:16px 18px;line-height:1.6;list-style:none}
+.fold summary::-webkit-details-marker{display:none}
+.fold summary::before{content:"▸ ";color:var(--accent)}
+.fold[open] summary::before{content:"▾ "}
+.fold-hint{display:block;font-family:sans-serif;font-size:12.5px;font-weight:400;color:var(--sub);margin-top:3px}
+.fold[open] .fold-hint{display:none}
+.fold-body{padding:4px 8px 14px;border-top:1px solid var(--line)}
+.fold .inner-para{padding:13px 10px}
+.omitted{text-align:center;color:var(--sub);font-family:sans-serif;font-size:13.5px;margin:10px 0}
+@media(max-width:560px){.tabs{display:grid;grid-template-columns:1fr 1fr}.tab{padding:11px 8px;font-size:15px;text-align:center}.inner-para{gap:10px;padding:14px 6px}.itime{flex-basis:74px;font-size:12px}.fold summary{font-size:16px;padding:14px}}
+@media(max-width:560px){.para{gap:10px;padding:14px 8px}.ptime{flex-basis:88px;font-size:11.5px}.wrap{padding:22px 14px 70px}.player-title{font-size:14px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.para{transition:none}}
+
+.segbtns{display:flex;gap:6px}
+.segbtns button[aria-pressed="true"]{background:var(--accent2);color:#241a0c;border-color:var(--accent2);font-weight:700}
+.seghead{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;margin:4px 0 6px}
+.seghead h2{font-size:24px;margin:0}
+.seghead span{font-family:sans-serif;font-size:13px;color:var(--sub)}
+.seghead .badge{font-size:12.5px}.seghead .badge-fixed{color:#fff8ea}.seghead .badge-unproofed{color:var(--accent)}
+@media(prefers-color-scheme:dark){.seghead .badge-fixed{color:#241a0c}}
+.numcheck{display:inline-block;font-family:sans-serif;font-size:11px;color:var(--accent);border:1px solid var(--hlborder);border-radius:999px;padding:1px 8px;margin-left:8px;vertical-align:2px;white-space:nowrap}
+.inner-h{font-size:22px;margin:36px 0 14px;padding-bottom:8px;border-bottom:1px solid var(--line);color:var(--accent)}
+.inner-h:first-of-type{margin-top:10px}
+.inner-sep{border:none;border-top:1px solid var(--line);margin:34px 0 0}
+@media(max-width:560px){.segbtns{width:100%}.segbtns button{flex:1}}
+
+/* 切り替えボタン：プレイヤーと一緒に上部固定 */
+.playerbar .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0 0}
+.playerbar .tab{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.3);color:var(--playerink);border-radius:10px;padding:8px 4px;font-size:14.5px;font-family:sans-serif;min-height:46px;line-height:1.35}
+.playerbar .tab[aria-selected="true"]{background:var(--accent2);border-color:var(--accent2);color:#241a0c}
+.returnbtn{display:inline-block;margin:0 0 18px;background:var(--paper);border:1.5px solid var(--accent);color:var(--accent);border-radius:999px;padding:10px 20px;font-size:15px;font-weight:700;font-family:sans-serif;min-height:46px}
+@media(max-width:560px){
+ .player-inner{padding:8px 12px 10px}
+ .playbtn{width:44px;height:44px;font-size:17px}
+ .player-sub{display:none}
+ .seek{height:22px;margin:6px 0 0}
+ .controls{gap:5px;margin-top:2px}
+ .controls button,.controls select{padding:5px 9px;font-size:12.5px;min-height:34px}
+ .segbtns{width:auto}.segbtns button{flex:none}
+ .playerbar .tabs{gap:5px;margin-top:8px}
+ .playerbar .tab{font-size:13px;min-height:48px;padding:6px 2px}
+}
+
+/* 校正（編集・自動保存） */
+.proofbar{background:var(--paper);border:1.5px solid var(--hlborder);border-radius:12px;padding:14px 16px;margin:0 0 20px;font-family:sans-serif}
+.proofbar .proof-how{font-size:15.5px;line-height:1.75;margin:0 0 12px;font-weight:700}
+.proofbar .proof-how span{font-weight:400;color:var(--sub)}
+.proof-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.proof-actions button{background:var(--accent);border:1.5px solid var(--accent);color:#fff8ea;border-radius:999px;padding:10px 18px;font-size:15px;font-weight:700;min-height:48px;font-family:sans-serif}
+.proof-actions button.ghost{background:transparent;color:var(--accent)}
+.proof-actions button.danger{background:transparent;border-color:var(--line);color:var(--sub);font-weight:400}
+@media(prefers-color-scheme:dark){.proof-actions button{color:#241a0c}.proof-actions button.ghost,.proof-actions button.danger{color:var(--accent)}}
+.proof-status{font-size:14px;color:var(--sub);margin-left:2px}
+.proof-status.saved{color:var(--accent);font-weight:700}
+.para,.inner-para{position:relative}
+.para.edited,.inner-para.edited{border-color:var(--hlborder);background:var(--paper)}
+.para.editing,.inner-para.editing{border-color:var(--accent2);background:var(--paper);cursor:default}
+.ptime,.itime{cursor:pointer;text-decoration:underline dotted;text-underline-offset:4px}
+.editbtn{display:block;margin-top:10px;background:transparent;border:1.5px solid var(--hlborder);color:var(--accent);border-radius:999px;padding:6px 0;width:100%;font-size:13px;font-weight:700;font-family:sans-serif;min-height:40px;text-decoration:none}
+.edited-badge{display:inline-block;margin-top:8px;background:var(--hl);border:1px solid var(--hlborder);color:var(--accent);border-radius:999px;padding:2px 8px;font-size:11.5px;font-weight:700;font-family:sans-serif;text-decoration:none;white-space:nowrap}
+.proof-editor{flex:1;min-width:0}
+.proof-editor textarea{width:100%;font-family:inherit;font-size:calc(var(--fs) + 1px);line-height:1.95;color:var(--ink);background:var(--bg);border:2px solid var(--accent2);border-radius:10px;padding:14px 16px;resize:vertical}
+.proof-editor textarea:focus{outline:3px solid var(--hl);outline-offset:1px}
+.proof-editor .ed-note{font-family:sans-serif;font-size:13.5px;color:var(--sub);line-height:1.7;margin:10px 0}
+.proof-editor .ed-actions{display:flex;flex-wrap:wrap;gap:8px}
+.proof-editor .ed-actions button{border-radius:999px;padding:11px 20px;font-size:15.5px;font-weight:700;font-family:sans-serif;min-height:50px;border:1.5px solid var(--accent)}
+.proof-editor .ed-save{background:var(--accent);color:#fff8ea}
+@media(prefers-color-scheme:dark){.proof-editor .ed-save{color:#241a0c}}
+.proof-editor .ed-cancel,.proof-editor .ed-play,.proof-editor .ed-reset{background:transparent;color:var(--accent)}
+.proof-editor .ed-reset{border-color:var(--line);color:var(--sub);font-weight:400}
+.proof-modal{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:200;display:none;align-items:center;justify-content:center;padding:20px}
+.proof-modal.open{display:flex}
+.proof-dialog{background:var(--paper);color:var(--ink);border-radius:14px;padding:24px;max-width:440px;width:100%;font-family:sans-serif;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+.proof-dialog p{font-size:16px;line-height:1.8;margin:0 0 20px}
+.proof-dialog .row{display:flex;flex-wrap:wrap;gap:10px}
+.proof-dialog button{flex:1;border-radius:999px;padding:12px 16px;font-size:15.5px;font-weight:700;min-height:52px;border:1.5px solid var(--accent);font-family:sans-serif}
+.proof-dialog .yes{background:var(--accent);color:#fff8ea}
+@media(prefers-color-scheme:dark){.proof-dialog .yes{color:#241a0c}}
+.proof-dialog .no{background:transparent;color:var(--accent)}
+.proof-toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:var(--player);color:var(--playerink);font-family:sans-serif;font-size:15px;font-weight:700;border-radius:999px;padding:13px 24px;z-index:210;display:none;box-shadow:0 8px 28px rgba(0,0,0,.35);max-width:92vw;text-align:center}
+.proof-toast.show{display:block}
+@media(max-width:560px){.proof-actions button{flex:1 1 44%;padding:10px 8px}.proof-status{flex:1 1 100%}.proof-editor .ed-actions button{flex:1 1 44%;padding:11px 8px}.editbtn{font-size:12px}}
+
+/* 校正済み（音声）／続き（未校正）／プリント図の区分 */
+.badge{display:inline-block;font-family:sans-serif;font-size:12.5px;font-weight:700;border-radius:999px;padding:3px 12px;vertical-align:2px;white-space:nowrap}
+.badge-fixed{background:var(--accent);color:#fff8ea;border:1.5px solid var(--accent)}
+@media(prefers-color-scheme:dark){.badge-fixed{color:#241a0c}}
+.badge-unproofed{background:transparent;color:var(--accent);border:1.5px dashed var(--accent2)}
+.fixedbar{background:var(--paper);border:1.5px solid var(--hlborder);border-radius:12px;padding:14px 16px;margin:0 0 20px;font-family:sans-serif}
+.fixedbar .fixed-how{font-size:15.5px;line-height:1.8;margin:0 0 12px}
+.fixedbar .fixed-how span{color:var(--sub)}
+.cont-section{margin-top:44px;border:1.5px dashed var(--accent2);border-radius:14px;padding:26px 22px 10px;background:var(--paper)}
+.cont-head h2{font-size:25px;line-height:1.45;margin:10px 0 8px}
+.cont-note{font-family:sans-serif;font-size:14px;line-height:1.85;color:var(--sub);margin:0 0 8px}
+.cont-page{font-family:sans-serif;font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--accent);margin:30px 0 4px}
+.cont-h2{font-size:20px;line-height:1.6;margin:28px 0 14px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.cont-section p{font-size:var(--fs);line-height:2.1;margin:0 0 20px}
+.cont-section .cont-fig{font-family:sans-serif;font-size:13.5px;line-height:1.8;color:var(--sub);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+.cont-end{border-top:1px solid var(--line);padding-top:18px;margin-top:30px}
+.fig-group{margin:34px 0 18px}
+.fig-group:first-of-type{margin-top:6px}
+.fig-group h2{font-size:23px;margin:0 0 6px}
+.fig-group p{font-family:sans-serif;font-size:14px;line-height:1.8;color:var(--sub);margin:0}
+.cont-star{font-weight:700}
+.cont-pre{font-family:ui-monospace,monospace;font-size:15px;line-height:1.9;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px 16px;overflow-x:auto;white-space:pre}
+@media(max-width:560px){.cont-section{padding:20px 14px 6px}.cont-head h2{font-size:22px}}
+
+.print-text{max-width:740px;margin:0 auto 44px}
+.print-text p{font-size:var(--fs);line-height:2.1;margin:0 0 20px}
+.print-text .figcap{font-family:sans-serif;font-size:13.5px;color:var(--sub);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px 14px;line-height:1.8}
+
+/* 聞きながら直す（続き・下部バー・端末内自動保存） */
+.proof-actions button:disabled{opacity:.45;cursor:default}
+.edited-badge[hidden]{display:none}
+.cont-wrap{position:relative;border:1px solid transparent;border-radius:12px;padding:2px 10px;margin:0 -10px}
+.cont-wrap.edited{border-color:var(--hlborder);background:var(--bg)}
+.cont-wrap.editing{border-color:var(--accent2);background:var(--bg)}
+.cont-tools{display:flex;align-items:center;gap:10px;margin:-8px 0 18px}
+.cont-tools .editbtn{width:auto;display:inline-block;padding:6px 20px;margin-top:0}
+.cont-tools .edited-badge{margin-top:0}
+.cont-wrap .proof-editor{margin:10px 0 18px}
+.editdock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:190;display:flex;align-items:center;gap:8px;background:var(--player);color:var(--playerink);border-radius:999px;padding:8px 10px 8px 18px;box-shadow:0 8px 28px rgba(0,0,0,.35);font-family:sans-serif;max-width:94vw}
+.editdock[hidden]{display:none}
+.editdock-count{font-size:14px;font-weight:700;white-space:nowrap}
+.editdock button{background:var(--accent2);border:1.5px solid var(--accent2);color:#241a0c;border-radius:999px;padding:9px 16px;font-size:14px;font-weight:700;font-family:sans-serif;min-height:44px;white-space:nowrap}
+body.has-edits .proof-toast{bottom:calc(88px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+body.has-edits{padding-bottom:calc(84px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+@media(max-width:560px){
+ .para.editing{flex-direction:column}
+ .para.editing .ptime{flex-basis:auto;display:flex;align-items:center;gap:10px}
+ .para.editing .editbtn{width:auto;padding:6px 20px;margin-top:0}
+ .para.editing .edited-badge{margin-top:0}
+ .editdock{gap:5px;padding:7px 7px 7px 12px;max-width:96vw}
+ .editdock button{padding:8px 12px;font-size:13px}
+ .editdock-count{font-size:13px}
+}
+
+/* 研究用資料：開いた直後は題名・音声・本文だけを静かに */
+.wrap{padding-top:22px}
+h1{margin:6px 0 6px}
+.quiet-sub{font-size:16px;line-height:1.8;color:var(--sub);margin:0 0 16px}
+.print-entry{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;font-family:sans-serif;font-size:14.5px;color:var(--sub);margin:0 0 8px}
+.print-entry-btns{display:flex;flex-wrap:wrap;gap:8px}
+.print-entry button{background:var(--paper);border:1.5px solid var(--accent);color:var(--accent);border-radius:999px;padding:9px 18px;font-size:15px;font-weight:700;font-family:sans-serif;min-height:46px}
+.playerbar .tab.print-tab{border-color:var(--accent2);font-weight:700}
+.panel{padding-top:14px}
+.seghead{margin-top:10px}
+/* 「直す」は前面に出さず、時刻の下に小さく */
+.editbtn{border:none;background:transparent;color:var(--sub);font-size:12px;font-weight:400;min-height:30px;padding:3px 2px;width:auto;opacity:.6;text-align:left}
+.editbtn:hover,.editbtn:focus-visible{opacity:1;color:var(--accent)}
+.cont-tools .editbtn{padding:3px 2px}
+.cont-tools{margin:-12px 0 14px}
+.edited-badge{opacity:.85}
+/* 末尾の折りたたみ（細かい字） */
+.endfold{border:1.5px solid var(--line);border-radius:12px;background:var(--paper);margin:48px 0 0;overflow:hidden}
+.endfold summary{cursor:pointer;font-size:17px;font-weight:700;padding:18px 20px;line-height:1.6;list-style:none}
+.endfold summary::-webkit-details-marker{display:none}
+.endfold summary::before{content:"▸ ";color:var(--accent)}
+.endfold[open] summary::before{content:"▾ "}
+.endfold[open] .fold-hint{display:none}
+.endfold-body{padding:6px 20px 20px;border-top:1px solid var(--line)}
+.endfold-body .lead{font-size:15.5px}
+.endfold-body .howto{margin-top:18px}
+.endfold-body .proofbar{margin-top:18px}
+.font-row{display:flex;align-items:center;gap:10px;font-family:sans-serif;font-size:14.5px;color:var(--sub);margin-top:6px}
+.font-row button{background:transparent;border:1.5px solid var(--line);color:var(--ink);border-radius:999px;padding:9px 18px;font-size:15px;font-family:sans-serif;min-height:46px}
+.fig-return-end{margin:36px 0 8px}
+@media(max-width:560px){.print-entry button{padding:9px 14px}.endfold-body{padding:6px 14px 16px}}
+</style></head><body>
+<header class="playerbar"><div class="player-inner">
+<div class="player-top"><button class="playbtn" id="playBtn" aria-label="再生">▶</button>
+<div class="player-meta"><div class="player-title">横門数 ― 田上先生の講義</div><div class="player-sub" id="playerSub">数霊占術講座 第9回 前半 9A-A（0:00〜52:18）</div></div>
+<div class="time"><span id="cur">0:00</span> / <span id="dur">52:18</span></div></div>
+<input class="seek" id="seek" type="range" min="0" max="3138" step="1" value="0" aria-label="再生位置">
+<div class="controls">
+<span class="segbtns"><button id="segA" aria-pressed="true">前半 9A-A（52:18）</button><button id="segB" aria-pressed="false">後半 9A-B（52:03）</button></span>
+<button id="backBtn">−15秒</button><button id="fwdBtn">＋15秒</button>
+<button id="followBtn" aria-pressed="true">文字を追う：オン</button>
+<select id="speed" aria-label="再生速度"><option value="0.75">0.75倍</option><option value="1" selected>1倍</option><option value="1.25">1.25倍</option><option value="1.5">1.5倍</option></select>
+</div><nav class="tabs" role="tablist">
+<button class="tab" role="tab" aria-selected="true" data-panel="panel-main" aria-label="本編（音声＋文字）">本編</button>
+<button class="tab print-tab" role="tab" aria-selected="false" data-panel="panel-fig" aria-label="プリント図で確かめる">プリント図</button>
+<button class="tab" role="tab" aria-selected="false" data-panel="panel-dec">AIによる説明</button>
+</nav>
+</div></header>
+<audio id="audio" src="yokomon-assets/audio-a.mp3" preload="metadata"></audio>
+<main class="wrap">
+<div class="kicker">数霊占術講座 第9回</div>
+<h1>横門数マガジン</h1>
+<p class="quiet-sub">田上晃彩先生の講義です。音声を聞きながら、文字を追えます。</p>
+<div class="print-entry"><span>分かりにくい所は、プリントで確かめられます。</span><span class="print-entry-btns"><button type="button" data-goto-fig-page="1">プリント第1頁</button><button type="button" data-goto-fig-page="2">第2頁</button><button type="button" data-goto-fig-page="3">第3頁</button></span></div>
+<section class="panel active" id="panel-main">
+<div class="seghead"><h2 id="segTitle">前半 9A-A</h2><span id="segBadge" class="badge badge-fixed">校正済み・固定</span><span id="segMeta">0:00〜52:18・96段落</span></div>
+<div id="paras-9A-A">
+<article class="para" data-seg="9A-A" data-start="0" tabindex="0" role="button" aria-label="9A-A 00:00から再生"><div class="ptime">[9A-A 00:00]</div><p>前回、一言伝えておきましたように、本日は横門数の見方、それも特に生年月日における横門数理の説明をいたします。横門数理というのは横の門の数と書きます。横門。今、黒板に書きましたように、横門数という場合、生年月日の場合は、まず生年は生まれた年ですから、これは一応西暦年数で一応出して頂きます。</p></article>
+<article class="para" data-seg="9A-A" data-start="94" tabindex="0" role="button" aria-label="9A-A 01:34から再生"><div class="ptime">[9A-A 01:34]</div><p>この次からまた条件が変わってくるんですが、表面的にはということは、この空間に芽を出しておるところの生まれた月と生まれた日にちがあります。例として。古手川祐子さんがいますね。ああ、野麦峠で出ました古手川祐子さんの場合は昭和34年。</p></article>
+<article class="para" data-seg="9A-A" data-start="133" tabindex="0" role="button" aria-label="9A-A 02:13から再生"><div class="ptime">[9A-A 02:13]</div><p>昭和34年の7月の16日生まれです。この場合は一応34年ですから、1を引きますから、一応6の年。で、一般に私の本に書いてあります計算法がいわゆる何ですか、空間に出た芽の方です。これはこのまま一応おろしていきます。</p></article>
+<article class="para" data-seg="9A-A" data-start="167" tabindex="0" role="button" aria-label="9A-A 02:47から再生"><div class="ptime">[9A-A 02:47]</div><p>で、  16 日ですから、この 6 7 7 の数が、これが空間に芽を出したところの横門の数になるわけです。横門の数になります。これを統一したものが、統一したものがいわゆる命数というわけです。</p></article>
+<article class="para" data-seg="9A-A" data-start="195" tabindex="0" role="button" aria-label="9A-A 03:15から再生"><div class="ptime">[9A-A 03:15]</div><p>命数。横門数。この横門数の場合は、ただこれだけでなくて、これを加えてくるものなんです。加えたものだから、年月、年と月を加えたもの、月と日にちを加えたもの、これが一応基本になります。ですから、年と月を加えたものなれば13になりますから、これは一応4の数である。</p></article>
+<article class="para" data-seg="9A-A" data-start="244" tabindex="0" role="button" aria-label="9A-A 04:04から再生"><div class="ptime">[9A-A 04:04]</div><p>これは14ですから、1足しの4は一応5である。このように徐々に徐々にですね、年月日を加えたもの、加えたもの、次にまた加えたもの、このように一応どんどんどんどんですね、一応縮小してくるわけです そして最後に、今度は年と日にち、これを加えたものですね。</p></article>
+<article class="para" data-seg="9A-A" data-start="276" tabindex="0" role="button" aria-label="9A-A 04:36から再生"><div class="ptime">[9A-A 04:36]</div><p>このように出してきます。ですから、この場合は 4と5ですから9。今度は6と7の年と日にちですから、これは13の、13は 4ということになります。これをさらに加えてくるわけですね。それをこれをさらに今度は加えてくるわけです。</p></article>
+<article class="para" data-seg="9A-A" data-start="302" tabindex="0" role="button" aria-label="9A-A 05:02から再生"><div class="ptime">[9A-A 05:02]</div><p>それが 13 の 4。そうするとこのこの 4 の数そのものが横門数になります。4 の数そのものが横門数になります。この解釈は古い会員の方たちはもうご存じだと思いますが、新しい方は今日が最初だと思います。</p></article>
+<article class="para" data-seg="9A-A" data-start="332" tabindex="0" role="button" aria-label="9A-A 05:32から再生"><div class="ptime">[9A-A 05:32]</div><p>ですから、生年月日の条件を見る場合は、縦における命数というのは自分の生命の先天的な環境ですね。また、現在なら現在というこの時間と空間の中における自分の生命が置かれておる先天的な条件、これを一応示します。</p></article>
+<article class="para" data-seg="9A-A" data-start="358" tabindex="0" role="button" aria-label="9A-A 05:58から再生"><div class="ptime">[9A-A 05:58]</div><p>横門の数は、現在の外側に出てくるところの条件を示すわけですですから、正しくは正しくは横。横門に対して、横門に対して、今度は縦。縦が命数ということになります。ですから、年月日を統一したものが命数になります。</p></article>
+<article class="para" data-seg="9A-A" data-start="398" tabindex="0" role="button" aria-label="9A-A 06:38から再生"><div class="ptime">[9A-A 06:38]</div><p>貫通したものですね。そして横の場合は、この横門の方の場合は、一応年月と月日、年日と、それを総合決算というように、今度は横次元に広がってくる条件です。広がりにおける条件が横門の数になります。そうしますと、今度はここまでの見方は一応できうるんですが、問題は数の展開が違うんです。</p></article>
+<article class="para" data-seg="9A-A" data-start="428" tabindex="0" role="button" aria-label="9A-A 07:08から再生"><div class="ptime">[9A-A 07:08]</div><p>数の展開が全然違います。これは現在まで一度もまだ説明しておりませんし、本にも書いてありません。ですから、会の古い人たちもおそらく今日が最初になると思います。だけれども、今までのこのベンゼンの、いわゆる亀甲形態の構造性から敷衍してきますとなるほどなということがあるんですが、現在までのところではちょっとわからないんです。</p></article>
+<article class="para" data-seg="9A-A" data-start="461" tabindex="0" role="button" aria-label="9A-A 07:41から再生"><div class="ptime">[9A-A 07:41]</div><p>これをどのように書くかと言いますと。先ほども命の数である命数は先天的な条件における命のあり方だというように一応説明したんです。先天性ですね。これに対して横門数ですね。横門数は後天性のものが出やすい条件を示します。</p></article>
+<article class="para" data-seg="9A-A" data-start="507" tabindex="0" role="button" aria-label="9A-A 08:27から再生"><div class="ptime">[9A-A 08:27]</div><p>したがって、命数の場合は、今皆さんが使っておられる1から９までのいわゆる縦における数理体系なんです。ですから、この命数の場合。命数の基本。基本数理。これは。５を中心として、５、６、７、８、９、１、２、３、 4。</p></article>
+<article class="para" data-seg="9A-A" data-start="547" tabindex="0" role="button" aria-label="9A-A 09:07から再生"><div class="ptime">[9A-A 09:07]</div><p>このように一様になるわけです。これは1、5、9 が縦に並んだ場合、1、5、9 が縦に並んだ場合。縦門に縦の門に一応並んだ場合ですね。これが命数の条件になります。それに対して、今度は横門です。横門数の基本。</p></article>
+<article class="para" data-seg="9A-A" data-start="599" tabindex="0" role="button" aria-label="9A-A 09:59から再生"><div class="ptime">[9A-A 09:59]</div><p>基本数理。これはこの盤は同じなんですが、条件が違うんです。この9、5、1、いわゆるイゴクと言うんですが、このイゴクが横に並立してくるわけです ですから、正しくは縦の数理と横の数理との兼ね合いにおいてあるわけです。</p></article>
+<article class="para" data-seg="9A-A" data-start="626" tabindex="0" role="button" aria-label="9A-A 10:26から再生"><div class="ptime">[9A-A 10:26]</div><p>ですから、先天と後天というんですが、これは正しくは逆転してくるわけですね。先天と後天ですから、よく九星あたりでは先天の数理に東の、東の座所に東の特に震宮と言いますが、東の座所に九の数があるのはご存じだと思うんです。</p></article>
+<article class="para" data-seg="9A-A" data-start="646" tabindex="0" role="button" aria-label="9A-A 10:46から再生"><div class="ptime">[9A-A 10:46]</div><p>また、一の数は西の座所にあるのが先天数理だと言われているんですが、これは現実に投影してくると逆投影してくるんですね。ですから、そこのあたりが現在の九星では歴史的な面において皆忘れ去られているわけなんですね。</p></article>
+<article class="para" data-seg="9A-A" data-start="664" tabindex="0" role="button" aria-label="9A-A 11:04から再生"><div class="ptime">[9A-A 11:04]</div><p>ですから、横門数理は9がいわゆる東に出てくるんですね。そうなれば、この条件から見ますと、9はいわゆる南のですね、南にある数だというように見えますけれども、この横門の数では東に出るんですね 東に出ます。</p></article>
+<article class="para" data-seg="9A-A" data-start="682" tabindex="0" role="button" aria-label="9A-A 11:22から再生"><div class="ptime">[9A-A 11:22]</div><p>こちらは南。こちらは西。このようになってきます。そうしますと、このままの形をこういうふうにやるんですが、このままの形がこういうふうになりますね。その上に。７と、北に 3 ということになりますか。このままがこう回転するんですから。</p></article>
+<article class="para" data-seg="9A-A" data-start="712" tabindex="0" role="button" aria-label="9A-A 11:52から再生"><div class="ptime">[9A-A 11:52]</div><p>このままではこう、ちょうど 90度回転しますね。ですから、南の方には今度は 7 が来る。南 7。北。東西南北。このこの自然律のナン（循環）はこれは一応変わりませんからこれは縦に置けるものも横に置けるものも、自然率は変わりません。</p></article>
+<article class="para" data-seg="9A-A" data-start="738" tabindex="0" role="button" aria-label="9A-A 12:18から再生"><div class="ptime">[9A-A 12:18]</div><p>ただ、その中に回転してくる気の条件は一応、90度変わってきます。そうしますと、じゃあ 8、8になりますね。3と8の2。こういうふうになります。ですから、 8 の場合は、今度は西北の方に出ます。</p></article>
+<article class="para" data-seg="9A-A" data-start="772" tabindex="0" role="button" aria-label="9A-A 12:52から再生"><div class="ptime">[9A-A 12:52]</div><p>九星あたりの先天数理では、8はいわゆる乾宮のところにあるんです。それはこの原理において出てくるわけです。だけれども、条件が変わってくるのは、こういったところが変わってくるわけですね。ただ、このここも条件違うんですね。</p></article>
+<article class="para" data-seg="9A-A" data-start="792" tabindex="0" role="button" aria-label="9A-A 13:12から再生"><div class="ptime">[9A-A 13:12]</div><p>（全体の数字は。）だけど、これ、これ、このままずーっと回転してきてますから。だからこの今回転はこの通りにおいては数がずっと回転しますから。そうしますと、数の回転はこちらの命数の回転と全く同じ、全く共通ですから、このように一様になってきますね。</p></article>
+<article class="para" data-seg="9A-A" data-start="826" tabindex="0" role="button" aria-label="9A-A 13:46から再生"><div class="ptime">[9A-A 13:46]</div><p>そういうこういう風になります。ですから、数の回転は今までの回転と全く同じなんです。ただし、数の置かれる場が違うんだということだけは知っておかないと読み違いが起こってくるわけです。読み違いが起こってきます。</p></article>
+<article class="para" data-seg="9A-A" data-start="858" tabindex="0" role="button" aria-label="9A-A 14:18から再生"><div class="ptime">[9A-A 14:18]</div><p>例えて言えば、私の場合になれば、私は大正12年生まれですから、一応6の年なんです。それで2月ですから、2の数になります。で、24日ですから、一応6の数になりますから、横門の数を年月、月日を加えますと、全部8になるんです。8の数になってきます。</p></article>
+<article class="para" data-seg="9A-A" data-start="882" tabindex="0" role="button" aria-label="9A-A 14:42から再生"><div class="ptime">[9A-A 14:42]</div><p>ですから、もうこの段階において、この段階においては、8はいわゆるB上にあるわけなんです。（E？の間違い？）どうしても私の場合は住まいというものがなかなか固定化しづらいところがあるんですね。常にこの動く、動く条件があるんですね。</p></article>
+<article class="para" data-seg="9A-A" data-start="901" tabindex="0" role="button" aria-label="9A-A 15:01から再生"><div class="ptime">[9A-A 15:01]</div><p>そのように初めて8と6との関係の条件において、それが一応先天後天の中におけるメカニズムですけど、これはどうしようもならない条件なんですが、それがあるわけです。ですから、その横門の数は、数字体系は一応条件違うんだと ただ回転は同じ回転なんだけれども数が置かれる場が違うんだということだけは一応覚えておいていただきたいです。</p></article>
+<article class="para" data-seg="9A-A" data-start="936" tabindex="0" role="button" aria-label="9A-A 15:36から再生"><div class="ptime">[9A-A 15:36]</div><p>そして、年月の条件はその中において年月の条件を見るわけです。また、月日のこの5の数はどこにあるとか、4の数はどこにある、9はどこにあるかというような条件を見るわけですね。また、4加えたものの4と。そうしますと女優の古手川さんの場合は、まず年月の条件から見ますと、4の数ですね。4の数がこの変革宮にいるんですね。（不明？）</p></article>
+<article class="para" data-seg="9A-A" data-start="971" tabindex="0" role="button" aria-label="9A-A 16:11から再生"><div class="ptime">[9A-A 16:11]</div><p>変革宮に入るわけです。えーと、昭和34年の場合を一応見てみましょうか。その場合は6ですから、6、7、8、9、1、2、3、4、5 この形になりますね。十二支は亥ですから、亥ですから、5の数が破壊数。7が破壊するというわけです。</p></article>
+<article class="para" data-seg="9A-A" data-start="1009" tabindex="0" role="button" aria-label="9A-A 16:49から再生"><div class="ptime">[9A-A 16:49]</div><p>こちらの方の一応なんで、横門の条件から見ますと、今度は真ん中が6に6が入ってるんですね。6が入ってます。それにおいて条件が変わってくるわけですね。今度は1。1が東になりますか、1、9。</p></article>
+<article class="para" data-seg="9A-A" data-start="1042" tabindex="0" role="button" aria-label="9A-A 17:22から再生"><div class="ptime">[9A-A 17:22]</div><p>ちょっと、ちょっとこの結構数がちょっと回転しないと大変なんですね。真ん中が6、6が入ってきますから。そうしますと、5（D）、6（A）、7（G）、8（E）、9、1、2、3、4ですか。</p></article>
+<article class="para" data-seg="9A-A" data-start="1078" tabindex="0" role="button" aria-label="9A-A 17:58から再生"><div class="ptime">[9A-A 17:58]</div><p>こういう風な格好になります。古手川さんの場合は、 6と7と7が中心（表面数理）になっているんですけれども、そうしますと、この7の生まれた月と日にちは7があるんですが、それは本人の生まれた年から見ると破壊数になっているんです。</p></article>
+<article class="para" data-seg="9A-A" data-start="1112" tabindex="0" role="button" aria-label="9A-A 18:32から再生"><div class="ptime">[9A-A 18:32]</div><p>破壊数になっていますけれども、そこにこの9が乗っかってますね。9というのは、のは、結果から見た場合の方がよく分かるんですよ。これ映像ですから映像、絵もそうですが、一応映像という面があるわけですね。</p></article>
+<article class="para" data-seg="9A-A" data-start="1136" tabindex="0" role="button" aria-label="9A-A 18:56から再生"><div class="ptime">[9A-A 18:56]</div><p>ですから、中心は同じでも条件が違うんだというものが、この門の数とこの縦の命数との兼ね合いにおいて、条件を一応見ることができるわけです。これはどこまでも一つの中心としたもののなんですが、空間の広がりですから、やはり全体を統一するのは何といってもこの命数の方なんですが、横門の広がりの条件もよく知る必要があるわけなんです。</p></article>
+<article class="para" data-seg="9A-A" data-start="1176" tabindex="0" role="button" aria-label="9A-A 19:36から再生"><div class="ptime">[9A-A 19:36]</div><p>本人は53年にデビューしています。ちょうど7の年なんです。7の年なんです そうするとデビューが、53年ですから、7の年にデビューした、そうすると本人の年から見ると、一応破壊数の時に一応デビューをしたことになるわけなんです。</p></article>
+<article class="para" data-seg="9A-A" data-start="1227" tabindex="0" role="button" aria-label="9A-A 20:27から再生"><div class="ptime">[9A-A 20:27]</div><p>破壊する時だけれども、この横門の条件を見ますと、また違ってくるわけなんです。条件も全然違ってくるわけなんです。そうしますと、この全部の数の横門の数は一応4の数になっております。4の数になっております。7、8、9、1、2、3、4、5、6。53年はちょうど7の年になります。</p></article>
+<article class="para" data-seg="9A-A" data-start="1266" tabindex="0" role="button" aria-label="9A-A 21:06から再生"><div class="ptime">[9A-A 21:06]</div><p>ちょうど午の年ですね。これ3が破壊、9が破壊。そうしますと。7、8、9。1、2、3、4、5、6。この形になってくるわけなんです。そうすると、本人の7の条件から見ますと、命数は2の数です 命数は2の数で、一応表面に現れるという条件にはなってきておるんです。</p></article>
+<article class="para" data-seg="9A-A" data-start="1323" tabindex="0" role="button" aria-label="9A-A 22:03から再生"><div class="ptime">[9A-A 22:03]</div><p>南の場合には、いわゆる映像化してくるという意味があるんですね。それで、統一した命数の方は2ですから、この2の数は映像化されてくるところろの南にいるわけなんです。7の年には。そうしますと、これが7の年、これ自分自身も破壊数なんですけれども、2-7の火局の条件が起こってきておるわけです。</p></article>
+<article class="para" data-seg="9A-A" data-start="1349" tabindex="0" role="button" aria-label="9A-A 22:29から再生"><div class="ptime">[9A-A 22:29]</div><p>逆に。あとは問題の方は横門の数の統一は一応4-9の条件もありますし。横門の数は4の数なんですね。4の数は命数の中（生年盤のこと）における4の数はここにあるんですね。横門の数は4の数はここにあります。そうしますと命数は、命数は東の方に出ておるし、横門の数はいわゆる東南に出ております。</p></article>
+<article class="para" data-seg="9A-A" data-start="1381" tabindex="0" role="button" aria-label="9A-A 23:01から再生"><div class="ptime">[9A-A 23:01]</div><p>東南に出ておるというのは、今までのものが一応まとまってくるという意味合いがあるわけです 東南の場合は流通の段階ですから、交流の場所において今までの条件がいわゆるまとまっていわゆる流通の条件に乗っかってくるという意味合いがあるんです。</p></article>
+<article class="para" data-seg="9A-A" data-start="1404" tabindex="0" role="button" aria-label="9A-A 23:24から再生"><div class="ptime">[9A-A 23:24]</div><p>ここに横門の数が乗っかってきております。そうしますと、この生まれた年ですね、生まれた年の34年の6の年から。今度は何ですか、デビューした年の横門の数との兼ね合いを見ますと命数と横門が共通の場に乗っかってきてるんですね。</p></article>
+<article class="para" data-seg="9A-A" data-start="1452" tabindex="0" role="button" aria-label="9A-A 24:12から再生"><div class="ptime">[9A-A 24:12]</div><p>共通の場に乗っかっているんです。そして、いわゆるこの 4の数なんですね。横門の数が東南において5の破壊性の上に乗っかっているということは、いわゆるこの今までの流れの中におけるものの大変革の中における出来事であるということが言えるわけです。</p></article>
+<article class="para" data-seg="9A-A" data-start="1491" tabindex="0" role="button" aria-label="9A-A 24:51から再生"><div class="ptime">[9A-A 24:51]</div><p>必ずこの条件は縦横が一応噛み合わないと、たとえ理があったとしても現象につながらないんだということが一応言えるわけです。現在までの九星では、この縦系列だけの条件ですから、横門の数が全然解かれていないわけなんです。</p></article>
+<article class="para" data-seg="9A-A" data-start="1514" tabindex="0" role="button" aria-label="9A-A 25:14から再生"><div class="ptime">[9A-A 25:14]</div><p>全然解かれていないんです。そうしますと、一番大事なのは横門の数で、大事なのは一つだけではないんだと。空間の条件ですから前後論があるんですね。数にも前後論があるんです。ですから、この数における横門の数は必ず 2つになるんですね。</p></article>
+<article class="para" data-seg="9A-A" data-start="1535" tabindex="0" role="button" aria-label="9A-A 25:35から再生"><div class="ptime">[9A-A 25:35]</div><p>2つになります。また、当然縦におけるものも2つ出てくるんです。だから命数も正しくは 2つ出てくるし、横門の数も正しくは 2つ出てくるんです。現在まで説明した一応命数はやはりその中の一部分だと。また、今説明しました横門の数もその中における一つの方向性であるということが一応言えるわけなんです。</p></article>
+<article class="para" data-seg="9A-A" data-start="1566" tabindex="0" role="button" aria-label="9A-A 26:06から再生"><div class="ptime">[9A-A 26:06]</div><p>これはどのようになるかと言いますと、横門と命数とでこの十字が一応できてくるわけなんです。もう一つの隠れた条件を踏まえますとこのいわゆるこの八方位と言いますか、この八門が整ってくる。</p></article>
+<article class="para" data-seg="9A-A" data-start="1591" tabindex="0" role="button" aria-label="9A-A 26:31から再生"><div class="ptime">[9A-A 26:31]</div><p>ですから、八門の数理が一応できてくるわけです。ですから、奇門遁甲というこの一応八門の見方というものは、数霊では別にの奇門遁甲の条件を読むのでなくて、1から9までの条件をこの盤におきまして、十字十字に組めば、必然的に八門の条件が場を変えて、場の中に、いわゆる気の流れが条件が変わってくることを示してくるわけです それを数霊では使うわけです。</p></article>
+<article class="para" data-seg="9A-A" data-start="1634" tabindex="0" role="button" aria-label="9A-A 27:14から再生"><div class="ptime">[9A-A 27:14]</div><p>このような見方は未だどの本にも書いてありませんし、おそらく今回が初めてです。そうすると、この場合はどのように見るかということなんですね。これは今まで表面に出た現象世界に出た、いわゆる春一番出てくるところのいわゆる何ですか、つくしの芽なんだというように見ていただければ一番いいわけですね。</p></article>
+<article class="para" data-seg="9A-A" data-start="1660" tabindex="0" role="button" aria-label="9A-A 27:40から再生"><div class="ptime">[9A-A 27:40]</div><p>この中に置けるものは、大地の中における芽なんだということを今度見ていただくんですね。そうするとこちらの方の命数は、これは顕在界のものなんだと。これは顕在。顕在数理ですね。顕在数理におけるものなんです。</p></article>
+<article class="para" data-seg="9A-A" data-start="1684" tabindex="0" role="button" aria-label="9A-A 28:04から再生"><div class="ptime">[9A-A 28:04]</div><p>それに対して裏に隠れておるのが、今度は潜在ですね。潜在数ですから、命数も 2通りの命数があるんだと。横門の数もいわゆる 2通りの数理があるんですね。ですから、横門の数における潜在と顕在とあるんです。今説明したところのこの横門の数は顕在の横門数理になるわけです。</p></article>
+<article class="para" data-seg="9A-A" data-start="1717" tabindex="0" role="button" aria-label="9A-A 28:37から再生"><div class="ptime">[9A-A 28:37]</div><p>ちょっとこの数が同じような条件を繰り返して出ますから、一応こんがらがってくる条件がありますから、よく見誤らないようにしていただかないと混線が起きます。この場合は、今度はいわゆるこの暦を使いまして、昭和 34年、昭和 34年は6の亥ですね。</p></article>
+<article class="para" data-seg="9A-A" data-start="1758" tabindex="0" role="button" aria-label="9A-A 29:18から再生"><div class="ptime">[9A-A 29:18]</div><p>7月は 7月の月は、いわゆる。5の未になりますね 7月は。これは今度は5の未。16日は。9の亥ですね。これは9の亥なんだということが一応言えるわけです。</p></article>
+<article class="para" data-seg="9A-A" data-start="1807" tabindex="0" role="button" aria-label="9A-A 30:07から再生"><div class="ptime">[9A-A 30:07]</div><p>これを使うわけです。ですから、同じ年は、同じ年は 6の年の亥ということが言えるんですね。ですから、年、月、日はすべて三合木局の条件を示しているわけなんですね。そうするとえー、十二支におけるものは亥と未ですから、流れはないところに行くわけですね。</p></article>
+<article class="para" data-seg="9A-A" data-start="1833" tabindex="0" role="button" aria-label="9A-A 30:33から再生"><div class="ptime">[9A-A 30:33]</div><p>卯の条件、卯の条件のところにエネルギーが集中して流れ込んでくるんです。そうしますと、初めてこの卯の場所は東のところなんですね。そこにいわゆるエネルギーが、生命エネルギーが流れ込んできて、流れこんだところにおいて起こってきてるんだということが言えるわけなんです。</p></article>
+<article class="para" data-seg="9A-A" data-start="1855" tabindex="0" role="button" aria-label="9A-A 30:55から再生"><div class="ptime">[9A-A 30:55]</div><p>そうしますと、今度は逆に。は6になります。月は5、日にちは9であると。加えますと6と5で11ですから2になります。5と9で7（5の間違い）、2と7で9。6と9で6、9と6で一応6と。そうすると潜在における潜在の横門ですね、潜在の横門は6なんだ。</p></article>
+<article class="para" data-seg="9A-A" data-start="1904" tabindex="0" role="button" aria-label="9A-A 31:44から再生"><div class="ptime">[9A-A 31:44]</div><p>そしたら9とで。あ、ちょ、あ、え、ちょっと失礼しました。今のちょっと勘違いしました。えーと、5と9の場合は5になります。2と5で7、6と9で6、13の4。やはりえー、顕在、潜在両方面とも、いわゆる横門の数は四の数であるということが一応言えるわけです。</p></article>
+<article class="para" data-seg="9A-A" data-start="1938" tabindex="0" role="button" aria-label="9A-A 32:18から再生"><div class="ptime">[9A-A 32:18]</div><p>そうしますと、ここでよく注意しないといけないのは、横門の数が4と4である。顕在も潜在も4の数であるというと、そこにあるものは7の数が根源に働いているんだということを見ないといけないですね。7が、7の数が順逆に流れることにおいて、4と4が中心に一応結び合わされてくるわけです。</p></article>
+<article class="para" data-seg="9A-A" data-start="1973" tabindex="0" role="button" aria-label="9A-A 32:53から再生"><div class="ptime">[9A-A 32:53]</div><p>これは並列を書けば一番いいんですが。1、2、3、4、5、6、7と1、2、3、4、5、6、7。このように中心に4の数が並列になるわけですね。4の数が並列になります。横門の顕在数理が4で潜在数理が4ということは、これは実際は7が働いてるんだと。</p></article>
+<article class="para" data-seg="9A-A" data-start="2015" tabindex="0" role="button" aria-label="9A-A 33:35から再生"><div class="ptime">[9A-A 33:35]</div><p>七が働いてるんだということが言えるんですね。そうしますと、この古手川というこの女優の場合は、生まれた年の七の破壊数が逆にプラスの条件に働いている人なんだということがはっきりしてくるんですね。そうすると、やはりデビューした年が、やはり七の年ということになるわけなんですね。</p></article>
+<article class="para" data-seg="9A-A" data-start="2042" tabindex="0" role="button" aria-label="9A-A 34:02から再生"><div class="ptime">[9A-A 34:02]</div><p>そこの辺りがですね、この両方を踏まえますと、破壊数即建設という表裏一体の条件がはっきり読めてくるわけです。ただ、この場合ですね、顕在と潜在等やりますとね、もう考えがごちゃ混ぜになりますから、よく冷静に、よく、篩い（ふるい）分けてやらないといけないんです。</p></article>
+<article class="para" data-seg="9A-A" data-start="2066" tabindex="0" role="button" aria-label="9A-A 34:26から再生"><div class="ptime">[9A-A 34:26]</div><p>ですから、まずですね、順序として、順序として、えー、顕在数理ですね、顕在数理の命数で先に出すわけです 運命、運命を読む場合は。顕在数理の、いわゆる命数で先に読んで、その次にこの顕在数理の命数の裏にはどのような生命環境があるか、今度はこのなんですか、潜在の命数の条件で解いてくるわけですね。</p></article>
+<article class="para" data-seg="9A-A" data-start="2096" tabindex="0" role="button" aria-label="9A-A 34:56から再生"><div class="ptime">[9A-A 34:56]</div><p>そうするとこの場合は、 6 と、命数は 2 の数であると。2 の数なんだと。そうしますと初めてこちらで言ったように、 4 と 2 とはパシッと東で一応絡んできております。これ本当にですね、見事にですね、東の条件において絡み合わさっている姿を数の上で読むことができるんです。</p></article>
+<article class="para" data-seg="9A-A" data-start="2124" tabindex="0" role="button" aria-label="9A-A 35:24から再生"><div class="ptime">[9A-A 35:24]</div><p>それを読みましたら、それ読んだ時に初めて今度は裏を、今度は読んでくるわけですね。今回今度は潜在の数理であるところの潜在の横門と潜在のこの命数の環境を読んでくるわけなんです。そういうふうにしてこの使い分けをしますと、ただ単に表面的な数だけを読むんじゃなくて、その 1 なら 1 という、この色彩で言えば、この赤なら赤という生命の、いわゆる軸心が軸があった場合には、それを取り囲む環境が読めてくるわけですね。</p></article>
+<article class="para" data-seg="9A-A" data-start="2170" tabindex="0" role="button" aria-label="9A-A 36:10から再生"><div class="ptime">[9A-A 36:10]</div><p>そのように一応この横門の数と縦門の数を使い分けて読むということなんですね そうしますと、今までの見えなかった、今までの表面の説明で読めなかったものが、なるほどという面で、一応理解できてくるはずなんです。あともう一つですね、あともう一つ条件があるんです。</p></article>
+<article class="para" data-seg="9A-A" data-start="2198" tabindex="0" role="button" aria-label="9A-A 36:38から再生"><div class="ptime">[9A-A 36:38]</div><p>あともう一つ条件があるんです。それはただ十字に十字に展開した条件ですが、これを収縮してくるんですね。両方を収縮。十字と言っても、ここに青の十字と緑の十字があるんですが、これを一緒に合体さすというけど、ずーっと煮詰めてくるということは、今度逆に四と四と加えるんですね。</p></article>
+<article class="para" data-seg="9A-A" data-start="2226" tabindex="0" role="button" aria-label="9A-A 37:06から再生"><div class="ptime">[9A-A 37:06]</div><p>4と4と加えてた場合、古手川さんの場合だったら今度8の数になりますね。この8の数を持ってやるんですね。そうするとそれは将来どのような条件に出るか、生命のいわゆる進行方向における方向性というわけですか、方向性が出てくるわけなんです。</p></article>
+<article class="para" data-seg="9A-A" data-start="2256" tabindex="0" role="button" aria-label="9A-A 37:36から再生"><div class="ptime">[9A-A 37:36]</div><p>生命の方向性ですね。それを一応つかんでくることが可能なんです。ですから、単に1から9までの数だと思いましても、専門的に一応追求しますと実にこんがらがって複雑なんです。現在までの数理があまりにも単純だから。</p></article>
+<article class="para" data-seg="9A-A" data-start="2285" tabindex="0" role="button" aria-label="9A-A 38:05から再生"><div class="ptime">[9A-A 38:05]</div><p>それが全てだと思うんですけれども、そうでない。今言ったように、複雑に自由に十字に絡んでくるわけです。あらゆる数理は全部十字に絡みますから。それは十二支における数も全く同じなんですね。例えて言えば、子の1と卯の1と午の1と酉の1というように必ず数は四層に展開するのが基本なんです。</p></article>
+<article class="para" data-seg="9A-A" data-start="2314" tabindex="0" role="button" aria-label="9A-A 38:34から再生"><div class="ptime">[9A-A 38:34]</div><p>ですから、縦門の数も拷横門の数も必ず今言ったように四つの条件を満たさないと本当の数理体系にならないんです。今日の説明はですね、難しいように見えて案外簡単なんですね。簡単だと思いまして安直にやりますと、この途中でこんがらがってわからなくなってくる。</p></article>
+<article class="para" data-seg="9A-A" data-start="2345" tabindex="0" role="button" aria-label="9A-A 39:05から再生"><div class="ptime">[9A-A 39:05]</div><p>そのようないわゆるコウモリ的な数理体系ですから、間違いないようにしていただきたいんです。特にこの数の横門の数の展開の仕方だけはですね、間違いないようにしていただくと一番いいです。 間違えると思えば、ノートそのものを逆転（90度回転）させて書いて、またノートを正常化したした方がいいですね。</p></article>
+<article class="para" data-seg="9A-A" data-start="2370" tabindex="0" role="button" aria-label="9A-A 39:30から再生"><div class="ptime">[9A-A 39:30]</div><p>そのようにした方が、もし間違いのない数が出ますから。正常な形でやると数の交流が間違ってきますから、一応紙そのものを曲げて書くというようにしていただきたいです。このような数はおそらく現在までなかったはずなんです。</p></article>
+<article class="para" data-seg="9A-A" data-start="2395" tabindex="0" role="button" aria-label="9A-A 39:55から再生"><div class="ptime">[9A-A 39:55]</div><p>このように一つ一つ読んでみますと、今までの奇門遁甲の解釈がこれにおいてついてくるんですね。これにおいてですから、別に奇門遁甲の数理体系の理論を使わなくても、数霊のこの1から9までの条件において、その一つ一つの条件が読めてくるということなんです。</p></article>
+<article class="para" data-seg="9A-A" data-start="2422" tabindex="0" role="button" aria-label="9A-A 40:22から再生"><div class="ptime">[9A-A 40:22]</div><p>そうすると、これは今言ったのは数のだけですが、当然それは十二支も一応当然あるんですから、十二支も当然ついていけるわけなんです。ですから、一つ一つの数に皆十二支をくっつけなければいけないわけです 五十三年は条件は午ですね。</p></article>
+<article class="para" data-seg="9A-A" data-start="2443" tabindex="0" role="button" aria-label="9A-A 40:43から再生"><div class="ptime">[9A-A 40:43]</div><p>五十三年の場合は午ですから、この数が破壊するんだと。そうしますと、今度は北の方向に、北の方向にですね、これはこれ顕在の条件ですから、デビューした五十三年が午の7の。今度は横門の数では7の時間帯なんですが、午ですから北に5の数が破壊されていきますね。</p></article>
+<article class="para" data-seg="9A-A" data-start="2473" tabindex="0" role="button" aria-label="9A-A 41:13から再生"><div class="ptime">[9A-A 41:13]</div><p>5の数が破壊する。そうすると北にあるものは5の破壊と3の破壊で、いわゆる三五変化。三五の変化ですね。特にこれまた5-3の変化とも言うんですが、三五の変化が起こる可能性があるんです。これから見ますと、古手川祐子さんがデビューした映画は、ああ、野麦峠ですから、ああで、いわゆる3と3ですね。</p></article>
+<article class="para" data-seg="9A-A" data-start="2527" tabindex="0" role="button" aria-label="9A-A 42:07から再生"><div class="ptime">[9A-A 42:07]</div><p>あは、これは一応ひらがなになります。あ、あですね。1、2、3、1、2、3。3、3です。あとは野麦ですね 野麦2、3、4、5、6、7、8、9、10、11。1、2，3、4、5、6、7。野麦。これちょっとですか。7。1、2、3、4、5、6、7、8、9。峠。</p></article>
+<article class="para" data-seg="9A-A" data-start="2573" tabindex="0" role="button" aria-label="9A-A 42:53から再生"><div class="ptime">[9A-A 42:53]</div><p>加えますと全部で33の6になります。33の6になります。そうしますと、ここのですね、いわゆる、6の条件ですか、本人の生まれた段が6の条件。それがやはり、ああ、野麦峠というこの言葉の条件で変化体系のところに来てるんです。</p></article>
+<article class="para" data-seg="9A-A" data-start="2606" tabindex="0" role="button" aria-label="9A-A 43:26から再生"><div class="ptime">[9A-A 43:26]</div><p>そこに本人の9の映像の数が出てきてるんです。ですから、必ずこの条件として両方を加えますと、今まで読めなかった、いわゆる隠れた面が一つ一つ浮かんできます。これ、専門にやりますと何ですよ、案外簡単なようにあって複雑なんです。</p></article>
+<article class="para" data-seg="9A-A" data-start="2633" tabindex="0" role="button" aria-label="9A-A 43:53から再生"><div class="ptime">[9A-A 43:53]</div><p>ということは、生まれた年におけるなんですか、命数が生年がありますね。生年、生月、生日も見ますから、3つの数理を出して、それで命数がまた2つあります。あとはそれに対して今度は横門の潜在・顕在がありますから。</p></article>
+<article class="para" data-seg="9A-A" data-start="2654" tabindex="0" role="button" aria-label="9A-A 44:14から再生"><div class="ptime">[9A-A 44:14]</div><p>大変なんです。年、月、日ですね。あとは命数があります。これ、これに今度は。もう一つこれ来ますから、8つですね。命数（表面数理と直霊のことだと思う）だけでも8門出てくるわけですね。年、月、日、命数ですから。だから、年、月、日の命数だけでちょうど8門が成り立ってくるわけなんです。</p></article>
+<article class="para" data-seg="9A-A" data-start="2683" tabindex="0" role="button" aria-label="9A-A 44:43から再生"><div class="ptime">[9A-A 44:43]</div><p>このようにやりますと、同じような数に見えて、破壊数であっても、その破壊の中にですね、今までの安泰路線の平和な領域を打ち破って出てくる、いわゆる新しい芽というものも破壊数の中にはあるわけなんです。</p></article>
+<article class="para" data-seg="9A-A" data-start="2703" tabindex="0" role="button" aria-label="9A-A 45:03から再生"><div class="ptime">[9A-A 45:03]</div><p>破壊数の中にあるんです。そうしますと、この破壊数だからといって、それではその破壊数の中にある、所謂眠った本当のプラスになる性能はどうかということは、今言ったような命数の取り方、潜在・顕在を取ってやりますと出てくるわけなんです。</p></article>
+<article class="para" data-seg="9A-A" data-start="2735" tabindex="0" role="button" aria-label="9A-A 45:35から再生"><div class="ptime">[9A-A 45:35]</div><p>古手川さんの場合は、いわゆる古手川、古い手の川ですから、名前の方では古い古い手の川ですね 古い手の川 1 2 3 4 5 。1 2 3 4 。3 12 のこれ 3 ですね。12の3 の数。祐は助けるというですか、1 2 3 4 5 6 7 8 9。</p></article>
+<article class="para" data-seg="9A-A" data-start="2770" tabindex="0" role="button" aria-label="9A-A 46:10から再生"><div class="ptime">[9A-A 46:10]</div><p>5 3 12 3。えっと、ちょっとこうなりますか？これは 祐がこの衣偏やったですか？ネ偏だったですか？これでいいですね。 9、 3 と 3 でいいんですね。そうすると 3 と 3 の全部で 6 の数になるんですね。</p></article>
+<article class="para" data-seg="9A-A" data-start="2796" tabindex="0" role="button" aria-label="9A-A 46:36から再生"><div class="ptime">[9A-A 46:36]</div><p>全部で 6 の数。名前の人名数は自分の先天の中にあるんですね。ですから、このこれは芸名と本名が同じですから、芸名と本名が同じなんです。そうしますと、この名前のいわゆる人名数、いわゆる 6 は自分の生まれた年の数になります。</p></article>
+<article class="para" data-seg="9A-A" data-start="2826" tabindex="0" role="button" aria-label="9A-A 47:06から再生"><div class="ptime">[9A-A 47:06]</div><p>生まれた年の数になりますから、中心の生命の条件が出やすい形を示しております。そして姓数3 に対して名数 3 ですから、これは 3 の数なんですが、この 3 の数はいわゆる 5 の回転において中心に結び合わされてくる数なんですね いわゆる並列数ですね。</p></article>
+<article class="para" data-seg="9A-A" data-start="2853" tabindex="0" role="button" aria-label="9A-A 47:33から再生"><div class="ptime">[9A-A 47:33]</div><p>5 の並列数において中心が 3 になるわけです。1から 5 まで、 5 から 1 まで、いわゆる循環、順逆に回転させますと、中心に 3 が並列されますから、この古手川祐子というこの名前、姓名の数は、正しくは裏に隠れた 5 の破壊性から起こってくる条件だということが一応言えるわけなんです。</p></article>
+<article class="para" data-seg="9A-A" data-start="2881" tabindex="0" role="button" aria-label="9A-A 48:01から再生"><div class="ptime">[9A-A 48:01]</div><p>そうしますと、この古手川祐子さんの場合は、どちらかと言いますと、破壊性の中において、破壊性の中において、その中の眠った殻を破って出てきた生命であるということが言えるわけなんです。ですから、いろいろな第一線で活躍されておられる人たちの中を見ましても、破壊数をもって表面に出てきた人はたくさんおられるんです。</p></article>
+<article class="para" data-seg="9A-A" data-start="2919" tabindex="0" role="button" aria-label="9A-A 48:39から再生"><div class="ptime">[9A-A 48:39]</div><p>だけれども、そのなぜかということが、今までには読めなかったわけなんですが、今言った方法をとりますと、それが読めてくるわけなんです。そうしますと、このいわゆる横門の数に一応直してみますと、この古手川祐子さんの場合は、東南に出ておるんですね。</p></article>
+<article class="para" data-seg="9A-A" data-start="2954" tabindex="0" role="button" aria-label="9A-A 49:14から再生"><div class="ptime">[9A-A 49:14]</div><p>流通の場に名前が出てくるわけなんです。流通の場に名前が出てきております。そうすると、えー、表面に出ました7の年には名前の3は全部壊れているんですね。全部破壊するになってるんです。けれども、横門の方に戻りますと、五三の変化ですね、五三の変化が起こっているんですね。</p></article>
+<article class="para" data-seg="9A-A" data-start="2985" tabindex="0" role="button" aria-label="9A-A 49:45から再生"><div class="ptime">[9A-A 49:45]</div><p>五三の変化ということは、３が、３の数が８になるんですね。３の数が８になる。５の数がいわゆる、10になってくる。そのように変化してくるんです。変化してくるわけなんです。で現在までの数の解釈ということは、１から９までの数があれば、そのままのどのような数が集合しても、１から９までの数としてしか読まないんですが、そうでなくて、集合の条件においては数の質が変わってくるんだということを、今までの数理体系では読めていないんです。</p></article>
+<article class="para" data-seg="9A-A" data-start="3026" tabindex="0" role="button" aria-label="9A-A 50:26から再生"><div class="ptime">[9A-A 50:26]</div><p>ですから、数が一番変化しやすいのが５と３の数だが、同じ場所において対応した場合には変化しやすいんです。８の場合は３になるし、３は８になってくるし、５の場合は二股に分かれるんです。１０の数と６の数に分かれてくるわけなんです。６の数と１０の数に分かれてきます。</p></article>
+<article class="para" data-seg="9A-A" data-start="3076" tabindex="0" role="button" aria-label="9A-A 51:16から再生"><div class="ptime">[9A-A 51:16]</div><p>当然、あとこれで問題となってくるのが、えー、この波動ではどのように読むのかということが出てくるわけなんです。これはどこまでも今までの数の解釈なんですが、変化してくるところの動態は、どのような条件においてそれが変化してくるかと。</p></article>
+<article class="para" data-seg="9A-A" data-start="3096" tabindex="0" role="button" aria-label="9A-A 51:36から再生"><div class="ptime">[9A-A 51:36]</div><p>今度は波動論をこれに付随して読んでくるんです。その意味ではものすごく複雑なんですね。まあ、俗に四柱推命は複雑だとよく言われるんですが、四柱推命の比ではないです。本格的に数霊を展開しますと、四柱推命のところの内容よりももっともっと何重の数字体系なんです。</p></article>
+<article class="para" data-seg="9A-A" data-start="3120" tabindex="0" role="button" aria-label="9A-A 52:00から再生"><div class="ptime">[9A-A 52:00]</div><p>だから、その意味では常識とは全然逆なんです 常識とは全然逆ですから、よくそこのところをですね、勘違いしないようにしていただきたいです。ちょっと休憩いたします。</p></article>
+</div>
+<div id="paras-9A-B" hidden>
+<article class="para" data-seg="9A-B" data-start="0" tabindex="0" role="button" aria-label="9A-B 00:00から再生"><div class="ptime">[9A-B 00:00]</div><p>（物音）続けます。次は古手川祐子さんの生まれた昭和34年から生年波動を取りますと、どのようになっているか、これをまず読んでみます。昭和34年は6の年生まれですから、6年周期ということが一応分かります。</p></article>
+<article class="para" data-seg="9A-B" data-start="40" tabindex="0" role="button" aria-label="9A-B 00:40から再生"><div class="ptime">[9A-B 00:40]</div><p>女性の場合は逆に流れるのが基本です。これが表面に現れます。昭和34年、 5、6、7、8、9、41、2、3、4、5、6、7、8、9、51、2、3、53年でデビューをしたというわけです。昭和34年ですから、6年周期ですね。1、2、3、4、5、6。6、6、6、5、4、3である。</p></article>
+<article class="para" data-seg="9A-B" data-start="89" tabindex="0" role="button" aria-label="9A-B 01:29から再生"><div class="ptime">[9A-B 01:29]</div><p>ちょうど 3 の波動がやってきたところにおいて、いわゆる表面に現れてきたということが言えるわけです。3 の条件。十二支は本人は亥年ですから、亥、逆ですから、戌、酉、申、辰の波動がやってきたところです。</p></article>
+<article class="para" data-seg="9A-B" data-start="127" tabindex="0" role="button" aria-label="9A-B 02:07から再生"><div class="ptime">[9A-B 02:07]</div><p>ということは、本人は生まれた年が 6 ですから、南西のいわゆる。J 上ですね。J 上にある数が 3 ですから、その 3 の数の意味合いが出てくるわけです。これが所謂表面に流れる数ですね。この逆に流れる数は、 6 から、6、7、8、9、と。</p></article>
+<article class="para" data-seg="9A-B" data-start="170" tabindex="0" role="button" aria-label="9A-B 02:50から再生"><div class="ptime">[9A-B 02:50]</div><p>この数が逆になっているのは（順流✖️）というのは、これは女性の場合ですね。（表の波動が逆流という意味）女性ですから逆が（順✖️表）になります。亥、子、丑、寅である〔要確認〕。十二支では申寅、いわゆる冲の時間帯ですね。冲の時間帯ですから物事が変転しやすいんだということが言えるわけです。</p></article>
+<article class="para" data-seg="9A-B" data-start="206" tabindex="0" role="button" aria-label="9A-B 03:26から再生"><div class="ptime">[9A-B 03:26]</div><p>今までの解釈から見ますと、一般論から見ますと、冲は破壊性を帯びると、これは九星あたりでは（冲はもう既に、）冲作用は全て凶であるというように一応言われるんですが、そうでなくて、冲の条件は物動きやすいんだ と。いいことにおいても悪いことにおいても動きやすい条件であるということが言えるわけです。</p></article>
+<article class="para" data-seg="9A-B" data-start="243" tabindex="0" role="button" aria-label="9A-B 04:03から再生"><div class="ptime">[9A-B 04:03]</div><p>そうしますと、本人は 6 の年ですから、6、7、8、9、1、2、3、4、5。亥ですから、そうしますと、 3 と 9 の条件ということは、本人の（条件を）よく九星では斜線というんですが。斜線倒壊とかというのをよく言うんですけれども、そのような条件とはまた違うんですけれども、この冲作用というものは、本人は申の波動との寅の波動が来てるんですから、ここの申と寅ですね、この条件が変動しやすい条件があるんだということが言えるんですね。</p></article>
+<article class="para" data-seg="9A-B" data-start="308" tabindex="0" role="button" aria-label="9A-B 05:08から再生"><div class="ptime">[9A-B 05:08]</div><p>そうしますと、まずこれでどのように読まなければいけないかといいますと、寅の数のエネルギーはこのように流れ、申のエネルギーはこう流れるのですね。ですから、中作用の場合は、いわゆる必ずこの十字に流れてきますから、十字の方向を反転してきます ですから、むしろこの申の寅の条件の時には、古手川さんは破壊性の冲に眠ったものが表面化そうとする時間帯であるということが一応言えるわけなんですですから、ある程度のなんですが、アマチュアになれば破壊数はもうダメなんだというように読めばいいんですけれども、一段階深くですね、身に付けた場合には、破壊数の中にどのような良い意味があるかと、それを読み起こして、その破壊性がどのように活かして〔要確認〕出てくるかというような段階で読むのが、もう一歩近づいたプロに近い条件なんです。</p></article>
+<article class="para" data-seg="9A-B" data-start="398" tabindex="0" role="button" aria-label="9A-B 06:38から再生"><div class="ptime">[9A-B 06:38]</div><p>ですから、私が書いた本を読むのは、まだこれはアマチュアの領域なんですね。皆さんはもうその一歩上なんですから、破壊の中にどのような資質があるかというのを読み起こさないといけないんです。そうしますと、流れの中において、この5の数はもう破壊数だと言ったらいけないですね。</p></article>
+<article class="para" data-seg="9A-B" data-start="421" tabindex="0" role="button" aria-label="9A-B 07:01から再生"><div class="ptime">[9A-B 07:01]</div><p>これは十二支における破壊数なんですから、辰の領域は破壊されていないんですね。このことはよく見ないといけないですね。辰の領域は、辰の領域、ここですね、巳と亥の条件ですから。こちらは亥ですね。</p></article>
+<article class="para" data-seg="9A-B" data-start="444" tabindex="0" role="button" aria-label="9A-B 07:24から再生"><div class="ptime">[9A-B 07:24]</div><p>こちらは巳であると。で、巳と亥の、巳と亥も、いわゆるこの中の作用ですね。巳と亥も冲の作用、申と寅も冲の作用ですから、空きがあるんですね。冲されていない方向〔要確認〕に流れるわけなんですね、エネルギーは。そうすると、辰の方向に寅の意味合いは流れ込んでくるんですね。</p></article>
+<article class="para" data-seg="9A-B" data-start="470" tabindex="0" role="button" aria-label="9A-B 07:50から再生"><div class="ptime">[9A-B 07:50]</div><p>流れ込んできます。そうすると、辰のところに流れるということは。申と辰の水局の軌道が起こってくるんです。申と辰の水局の条件が起こってくる方向にエネルギーが流れ出してくるんです。こちらの戌の方向は5の反対方向ですから、この場合はやはり破壊していますから、こちらに流れるというよりも空いた方向になりますね ですから、この申、寅、午の中の場合には、いわゆる辰の方向に流れる可能性が強いということなんです。</p></article>
+<article class="para" data-seg="9A-B" data-start="546" tabindex="0" role="button" aria-label="9A-B 09:06から再生"><div class="ptime">[9A-B 09:06]</div><p>エネルギーが、生命エネルギーはそれを示しているわけなんです。そうしますと、この五十三年ですね、ですが、五十三年は七の年でしょう、七の年ですね。五十三年にデビューしたんですから、 五十三年がデビュー。これは七ですから、七、八、九、一、ニ、三、四、五、六。</p></article>
+<article class="para" data-seg="9A-B" data-start="584" tabindex="0" role="button" aria-label="9A-B 09:44から再生"><div class="ptime">[9A-B 09:44]</div><p>この方向ですね。そうしますと、ここが辰なんだ。辰の方向にこう流れが出てくるんだということですね。そうしますと、辰の方向に自分の生まれた六が出てきてるんですね。自分の生命核が東南の辰の方向に出てきておるんですね。</p></article>
+<article class="para" data-seg="9A-B" data-start="612" tabindex="0" role="button" aria-label="9A-B 10:12から再生"><div class="ptime">[9A-B 10:12]</div><p>ですから、その意味では実にですね、この原理のままに現象化されているということが一応言えるわけです。あともう一つ言えることは、今度はこの寅の数ですね 寅の数はどこに出てくるかというと。戌と午ですから。だけれどもこの場合はそれを呼び起こすには今度は午の条件がないといけないんですね。</p></article>
+<article class="para" data-seg="9A-B" data-start="649" tabindex="0" role="button" aria-label="9A-B 10:49から再生"><div class="ptime">[9A-B 10:49]</div><p>申だけの条件ではなくて、冲作用です。両方とも働いてくるわけですね。ですから、寅に対して午の年というようにちゃんと呼んできてるんですね。このように呼んできておるんです。ですから、必ず一方が呼んで一方が呼ばないということは絶対ないんです。</p></article>
+<article class="para" data-seg="9A-B" data-start="672" tabindex="0" role="button" aria-label="9A-B 11:12から再生"><div class="ptime">[9A-B 11:12]</div><p>物事は陰と陽との兼ね合いにおいてあるんですから、一方の陽が呼べば必ず陰も呼んでくる。そうしなければ新しい生命を中に入れることができないわけなんです。ちょうどこれが午ですね。午の方向。今こちらの右の方に書いてあるのは、これは生年ですから、生まれた年の数をの基本を今説明してるんですね。</p></article>
+<article class="para" data-seg="9A-B" data-start="709" tabindex="0" role="button" aria-label="9A-B 11:49から再生"><div class="ptime">[9A-B 11:49]</div><p>そして、波動における申、寅が回転した条件で、どれどの方向にエネルギーが流れるかという今説明やったんですね 正しくは、今度は3の申なんだと3の申なんです。ということはここですね。生まれた年の3の申の条件がものすごく強力に働いてくる時間帯だということが言えるんですね。</p></article>
+<article class="para" data-seg="9A-B" data-start="734" tabindex="0" role="button" aria-label="9A-B 12:14から再生"><div class="ptime">[9A-B 12:14]</div><p>こちらは寅の9ですね。寅の9ですから9が置かれるところ〔要確認〕にあるんですから、猛烈に働いてくるということは、エネルギーは申に絡んだところの数理と寅のに絡んだ数理との体系の中においてエネルギーが回転してくるんだということを示しているわけですね。</p></article>
+<article class="para" data-seg="9A-B" data-start="755" tabindex="0" role="button" aria-label="9A-B 12:35から再生"><div class="ptime">[9A-B 12:35]</div><p>そうしますと、えー、今度は逆に３、４、５、６、７、８、９、１、２、３。6が破壊されるということですね。6が破壊されるということは、これ回転するのは中心の命がなくならなければ回転しないんですね。中心がいわゆる変わるから、動が出るんですから、中心が動かなければ、破壊されなければ新しい芽は出ないです。</p></article>
+<article class="para" data-seg="9A-B" data-start="794" tabindex="0" role="button" aria-label="9A-B 13:14から再生"><div class="ptime">[9A-B 13:14]</div><p>これで一応いきますね。寅のところは破壊されるんだ。寅のところが破壊されるんだということは。これ逆にえー9ですから、9、１、２、３、４、５、６、７、８。これは寅、6の数ですね。この形になります。そうしますと6の数は波動における順逆において全部破壊されているんです。</p></article>
+<article class="para" data-seg="9A-B" data-start="841" tabindex="0" role="button" aria-label="9A-B 14:01から再生"><div class="ptime">[9A-B 14:01]</div><p>にもかかわらず、本人は事実、いわゆる表面化してきたんだと。絶対なるものは現実なんですから。そうするとここに、いわゆるこの流れが変わってきてるんだということがはっきり言えるんですね。そうすると中心が6でなくなってくるんだということなんです。</p></article>
+<article class="para" data-seg="9A-B" data-start="869" tabindex="0" role="button" aria-label="9A-B 14:29から再生"><div class="ptime">[9A-B 14:29]</div><p>中心が6でなくなってくるということなんですね。そうすると、それは6がなくなるということは、いわゆる5の数なんですね。裏は5の数なんだと。5の数の条件がということは、いわゆる陰数理ですね。今、陽数理に対する陰数理の隠れた理がこれから働き出しますよということを言っているんですね。</p></article>
+<article class="para" data-seg="9A-B" data-start="896" tabindex="0" role="button" aria-label="9A-B 14:56から再生"><div class="ptime">[9A-B 14:56]</div><p>それが、いわゆるこの正十字に、正十字に5の数が絡んできているわけですね。2・5・8の領域においてそれが絡んできているわけです。そして、7の年ですから、午の7の年にいわゆる現れたということなんですね。</p></article>
+<article class="para" data-seg="9A-B" data-start="940" tabindex="0" role="button" aria-label="9A-B 15:40から再生"><div class="ptime">[9A-B 15:40]</div><p>そうするとここが午ですね。午、午。午のところはやはり四の破壊性が来ているんですが、四の破壊性が来ているわけなんです 物事が新しくエネルギーが変わって噴出してくるところは、両方の対応の数が11になるところから流れてくるんですね。</p></article>
+<article class="para" data-seg="9A-B" data-start="973" tabindex="0" role="button" aria-label="9A-B 16:13から再生"><div class="ptime">[9A-B 16:13]</div><p>必ず言っていいほど、この二つの数を合わせて11になるところから流れてくるんです。いわゆる養子数というわけですね。俗にいう養子数。そこから流れが変わりに出してくるのは二股に分かれてくるんだということが言えるので、顕在の条件と潜在の条件はこの11になるところから変わってくるんだと。</p></article>
+<article class="para" data-seg="9A-B" data-start="1003" tabindex="0" role="button" aria-label="9A-B 16:43から再生"><div class="ptime">[9A-B 16:43]</div><p>そうすると陽数理と陰数理の条件を、また、えー、順逆の波動の条件も同じなんですが、合わせたところの11のところは南のところにおいて出てくるわけですね。11になると、そして初めて午の、午の7のところにおいてデビューしたということははっきりここに言えるわけなんです。</p></article>
+<article class="para" data-seg="9A-B" data-start="1033" tabindex="0" role="button" aria-label="9A-B 17:13から再生"><div class="ptime">[9A-B 17:13]</div><p>ですから、必ず中作用の場合には、申と寅が中だからもうダメなんだと、というだけでなくて、これはエネルギーがどちらの方向に流れるのかと、その流れる条件はいつかという、この年を捕まえなければいけないですね ただ破壊数だというだけじゃ、本当の意味のものはつかめられないんです。</p></article>
+<article class="para" data-seg="9A-B" data-start="1063" tabindex="0" role="button" aria-label="9A-B 17:43から再生"><div class="ptime">[9A-B 17:43]</div><p>ただ、往々にして数を読みますと、この置かれる十二支の場を読み落としたり、読み忘れたりということがあるんです。そして、数だけの表面の数だけにとらわれて数だけの意味を読みますが、数は即この場との兼ね合いにおいて読まないといけない。</p></article>
+<article class="para" data-seg="9A-B" data-start="1084" tabindex="0" role="button" aria-label="9A-B 18:04から再生"><div class="ptime">[9A-B 18:04]</div><p>場を離れたということは、入れ物を離れた数はあり得ないんです。必ず数理の、数の理というのは、入れ物の場との兼ね合いにおいてしか意味がなさないんですまた、また２つの数の対応においてしか出てこないんです。</p></article>
+<article class="para" data-seg="9A-B" data-start="1105" tabindex="0" role="button" aria-label="9A-B 18:25から再生"><div class="ptime">[9A-B 18:25]</div><p>必ずこの突破口はどこなのかということを見ないといけないんです。そうすると、この場合はやはり南の方の7の条件が一応できるんだと。午ですね。寅に対して午なんだという、寅に対して午なんだということが一応言えるわけです。</p></article>
+<article class="para" data-seg="9A-B" data-start="1128" tabindex="0" role="button" aria-label="9A-B 18:48から再生"><div class="ptime">[9A-B 18:48]</div><p>これはなんですか、どちらかと言いますと、生年におけるこの一応波動ですね、波動における順逆。今度は命数における波動を、命数波動を見ないといけないですね。次は命数波動。本人は古手川祐子は昭和34年7月16日ですから、顕在における命数を先に読みますと、命数は2の数になっております。</p></article>
+<article class="para" data-seg="9A-B" data-start="1166" tabindex="0" role="button" aria-label="9A-B 19:26から再生"><div class="ptime">[9A-B 19:26]</div><p>ですから、命数が2の場合は6年周期において変化いたします。命数が2の場合は6年周期において変化いたします。そうしますとこの波動は全く同じなんです、6年周期ですから。そうすると。全部これは6の周期になりますが、この場合は命数は2の数ですから、2から起こすわけですね。</p></article>
+<article class="para" data-seg="9A-B" data-start="1202" tabindex="0" role="button" aria-label="9A-B 20:02から再生"><div class="ptime">[9A-B 20:02]</div><p>2から起こしてきます。女性ですから逆に流れますから。2，1、9、8、ですね。8が来ています。2、3、4、5の数ですね 5の数です。先ほど説明した通りにおいて、やはりこの2・5・8の条件が起こってきておるわけですね。</p></article>
+<article class="para" data-seg="9A-B" data-start="1238" tabindex="0" role="button" aria-label="9A-B 20:38から再生"><div class="ptime">[9A-B 20:38]</div><p>この正十字に5に変化するといった説明しましたように、ここに ネルギーが集中しておるわけなんです。そうしますと、命数、年、月、日のいわゆる顕在の命の数の命数の波動は5と5としてあると。そうするとこれを今度なんですね、生年との波動における順逆と命数における順逆を比較するんですね。</p></article>
+<article class="para" data-seg="9A-B" data-start="1269" tabindex="0" role="button" aria-label="9A-B 21:09から再生"><div class="ptime">[9A-B 21:09]</div><p>比較しますと。8の数と3の数は合局してくるんですね。合局してまいります。3の数と8の数は合局してまいります。そしてここは12支はやはり同じになりますから申ですね、こちらは申である。亥、戌、酉、申ですね、</p></article>
+<article class="para" data-seg="9A-B" data-start="1319" tabindex="0" role="button" aria-label="9A-B 21:59から再生"><div class="ptime">[9A-B 21:59]</div><p>この形になります。そして、えー、命数の波動と生年の波動が相互において、いわゆるこのなんですか、四柱推命でいうところの表現の中で自家干合というように、この波動の中において三八木局が自動的に行われるわけです。</p></article>
+<article class="para" data-seg="9A-B" data-start="1350" tabindex="0" role="button" aria-label="9A-B 22:30から再生"><div class="ptime">[9A-B 22:30]</div><p>それは何がそうなるかとすると、今三八木局ですから、むしろ生年の3の波動が生きてきてるんだと。強く力が強まってきてるんだということが一応言えるわけなんですね。それが一応言えます。あとは今度は寅の5と寅の9というわけです。</p></article>
+<article class="para" data-seg="9A-B" data-start="1377" tabindex="0" role="button" aria-label="9A-B 22:57から再生"><div class="ptime">[9A-B 22:57]</div><p>そうしますと、寅の9に対して、今度は5というものは 6の裏返しは5なんですね。6の裏返しは5なんです。そのようにこの数はですね、表面だけ見たんではいけないです。往々にして数を読む場合には、もうそれが壁なんですね 大地にへばりついた形、杭をもう大地に打った形としてしか数を読もうとしない。</p></article>
+<article class="para" data-seg="9A-B" data-start="1407" tabindex="0" role="button" aria-label="9A-B 23:27から再生"><div class="ptime">[9A-B 23:27]</div><p>数は常に流動的なんです。常に動態的なんです、数は。数の理は。ですから、数を固定化して読まないように頭の訓練をやらないといけないです。常に動いているんです。ということは、時間が止まらないように、常に常に動いてですね、物の変質も常に動いているんですから、数もまたそれと同じように動態の中において数を読まなければいけないというのが一応の数の見方の基本なんです。</p></article>
+<article class="para" data-seg="9A-B" data-start="1449" tabindex="0" role="button" aria-label="9A-B 24:09から再生"><div class="ptime">[9A-B 24:09]</div><p>また、もう一つ言えることは、今度はここに三五変化、三五変化がまた起こるんだと。呼び合いながらも呼び合いながらも、三五変化が起きやすい条件になっているということなんですね。三五の変化が起きやすい条件になっているということが一応言えるわけです。</p></article>
+<article class="para" data-seg="9A-B" data-start="1510" tabindex="0" role="button" aria-label="9A-B 25:10から再生"><div class="ptime">[9A-B 25:10]</div><p>ですから、この波動の中にもいろいろな隠れた理がたくさんありますからね。それを一つ一つですね、別次元にピックアップして書いておいてやるといいと思います。ただ、書かないで頭の中で処理しようと思うと、もう忘れたりこんがらがってきて読めなくなってしますから、必ず抽出して、この波動は何と何の理があるというように、別々箇条書きに書いておいておいて読む訓練すると、さっと身についてくると思います。</p></article>
+<article class="para" data-seg="9A-B" data-start="1548" tabindex="0" role="button" aria-label="9A-B 25:48から再生"><div class="ptime">[9A-B 25:48]</div><p>それをやらないと、どうしても途中で消えてなくなってきます。もう想念の中にこの数の理が読めなくなってきますから、必ず別次元として書いておくということが一応訓練の基本になります。そうしますと、今度は今言ったのはこの命数の条件ですね。</p></article>
+<article class="para" data-seg="9A-B" data-start="1573" tabindex="0" role="button" aria-label="9A-B 26:13から再生"><div class="ptime">[9A-B 26:13]</div><p>命数の条件は今そのように三八木局ですから、本人は木局の十二支を持っているんですから、そうすると活発にということが言えるですね。活発に木局化のいのちのエネルギーが発動をする時間帯ということが言えるですね。</p></article>
+<article class="para" data-seg="9A-B" data-start="1592" tabindex="0" role="button" aria-label="9A-B 26:32から再生"><div class="ptime">[9A-B 26:32]</div><p>そうすると当然これは火の年ですから、木生火として、このいわゆる木局の理が燃え上がってくる、外部に出てくるエネルギーに変質してくる年なんだということが言えるわけなんです。このように読んできますと、数の理のままに命が運ばれているという実態が分かってくるはずです。</p></article>
+<article class="para" data-seg="9A-B" data-start="1623" tabindex="0" role="button" aria-label="9A-B 27:03から再生"><div class="ptime">[9A-B 27:03]</div><p>今の説明だ、だいたい分かりましたね。次は、今度は潜在の意味を見なければいけないんですが、その前にまだ合わせていきたい。その前にまだあるんですね。 その前にまだ、（もしこれが吉凶が物をどう）動は必ず吉凶生じますから、もし吉に出る場合はこうなんだ、表面はこうだけれども、裏ではこうなんだということがあるんですね。</p></article>
+<article class="para" data-seg="9A-B" data-start="1654" tabindex="0" role="button" aria-label="9A-B 27:34から再生"><div class="ptime">[9A-B 27:34]</div><p>その場合は、そのこの3の数は8に変質しやすいんだということが言えるんですね。9は2に変質しやすいんだということは、気をつけないと3と9は自家干合というような形において、内部の中で相互に摩擦し合っているんだということが言えるんですね。</p></article>
+<article class="para" data-seg="9A-B" data-start="1678" tabindex="0" role="button" aria-label="9A-B 27:58から再生"><div class="ptime">[9A-B 27:58]</div><p>これは3の数は8に変質しますから、裏返しになりますと3は8ですから、9は裏返しにすると2ですから、8を中心とした盤では2が破壊され、2を中心としてA場に置けば8が破壊されますから、表面の3、9は一つとして破壊するではないんだけれども、裏返しの実態は、潜在ではいわゆる破壊性を共に呼んでいるんだということが言えるんですね 。ということは、破壊性を呼ぶということは力が強いんだという表面であろうと。</p></article>
+<article class="para" data-seg="9A-B" data-start="1715" tabindex="0" role="button" aria-label="9A-B 28:35から再生"><div class="ptime">[9A-B 28:35]</div><p>だけれども、気をつけないと、中はカルメナ〔要確認〕みたいにその素になってるんだと。気をつけないといけないなということが一応言えるわけなんです。波動を読む場合は、常に表面に書かれておる波動がくっきり、意識がそこに集中しますから、これは一応吉なら吉だという解釈にとらわれてくるんですね。</p></article>
+<article class="para" data-seg="9A-B" data-start="1739" tabindex="0" role="button" aria-label="9A-B 28:59から再生"><div class="ptime">[9A-B 28:59]</div><p>だけれども、条件によっては裏が表面に出るときにはあり得るんです。誘発するいわゆる数にもなるんですから、裏の理はこうなんだということを知らないといけないですね。吉が必ず必ずしも吉にならないように、それは吉の吉の中における隠れたマイナス性が呼んでくるんですから、これは破壊で、吉が破壊を呼んでくるんです。</p></article>
+<article class="para" data-seg="9A-B" data-start="1767" tabindex="0" role="button" aria-label="9A-B 29:27から再生"><div class="ptime">[9A-B 29:27]</div><p>また、凶必ずしも凶ならずで、凶の中における吉が吉を呼んでくるんだと。この理をですね、波動の一つ一つの中心の数においても見なければいけないです もしこうなればという意味ですね、これ、この理をはっきり示すのが易経における、易における算木の裏返しなんですね。</p></article>
+<article class="para" data-seg="9A-B" data-start="1792" tabindex="0" role="button" aria-label="9A-B 29:52から再生"><div class="ptime">[9A-B 29:52]</div><p>三義〔要確認〕の裏返し、表の算木と裏の算木。この条件の上下の変革ですね。上下の変革ということは、この生命の回転体の軸心の逆転なんですね。これをよく知らないといけないですね。ですから、必ず数も裏返しにして読むんだ。</p></article>
+<article class="para" data-seg="9A-B" data-start="1812" tabindex="0" role="button" aria-label="9A-B 30:12から再生"><div class="ptime">[9A-B 30:12]</div><p>裏返しの数だ。このように読まないと、どうしても数が平面になりますから、これがもう、もう計算しなくてもすぐ、あ、これはこうなんだなというように、すぐ裏が読めないといけないですね。だから、政治は常に裏で動くように、運命もまた常に裏に作用されがちなんです。</p></article>
+<article class="para" data-seg="9A-B" data-start="1837" tabindex="0" role="button" aria-label="9A-B 30:37から再生"><div class="ptime">[9A-B 30:37]</div><p>ですから、そのように必ずどんでん返しの条件を見ないといけない。そうしますと、表の数は、こちらの方は命数の数は5ですから、6の作用になりやすい。8は3の作用になりやすいんだと。そうするとここにおけるものは、3・6・9が全部この統一されてますね。</p></article>
+<article class="para" data-seg="9A-B" data-start="1861" tabindex="0" role="button" aria-label="9A-B 31:01から再生"><div class="ptime">[9A-B 31:01]</div><p>3・6・9が条件としてあるわけなんですね。そうすると、今言ったように、この本人が6年の年ですから、3・6・9の条件がいわゆる大きく、路線があるんだということがはっきり読めてくるんです。そしてそこから再度これをまた読み起こしてくるんだと。</p></article>
+<article class="para" data-seg="9A-B" data-start="1880" tabindex="0" role="button" aria-label="9A-B 31:20から再生"><div class="ptime">[9A-B 31:20]</div><p>この手順をですね、必ず出たところからまた再度元に返って、そこで総仕上げの読みをやるわけですね。飛ばしたらいけないです。生年から読み出したら、必ず最後の読みの締めくくりはまた生年にかえってくるんだと。哲学におけるニーチェの回帰性というものもここにあるんですが、これは条件違うんですね。</p></article>
+<article class="para" data-seg="9A-B" data-start="1915" tabindex="0" role="button" aria-label="9A-B 31:55から再生"><div class="ptime">[9A-B 31:55]</div><p>この必ず出発したところに帰ってくるんですね。そこにおいて再構成、再度それを読み起こすというようにしないといけないんです。生命回帰のですね、条件はそこにあるんですから、必ずそこに返ってきます。えーと、今度、次は今度は命数でも命数でも〔潜在命数〕、今度は条件が違ってくるんですね。</p></article>
+<article class="para" data-seg="9A-B" data-start="1944" tabindex="0" role="button" aria-label="9A-B 32:24から再生"><div class="ptime">[9A-B 32:24]</div><p>今度は裏に隠れた条件を見ないといけないですね。そうしますと、このこの図に隠れた条件となりますと、34年はえーと、七-- 六の年ですから、それの7月ですね。7月は五です。六の年に対して五の月、十六日は九ですか、九、九ですから。</p></article>
+<article class="para" data-seg="9A-B" data-start="1980" tabindex="0" role="button" aria-label="9A-B 33:00から再生"><div class="ptime">[9A-B 33:00]</div><p>潜在の命数は11、20ですから、単数に2になりますね 。そうすると、これは全く同じ条件なんですね。同じ条件になっております。そうすると、顕在における命数と潜在における命数が同じ条件ですから、あまり振幅がないんです。</p></article>
+<article class="para" data-seg="9A-B" data-start="2014" tabindex="0" role="button" aria-label="9A-B 33:34から再生"><div class="ptime">[9A-B 33:34]</div><p>単一的に起こるんだということが言えるんですね。ですから、表面的ないわゆる表面的な、いわゆる顕在の命数だけ見ますと、あまりにも単純なんですね。だけれども、この潜在とをやりますと、同じ命数でも条件が変わってきますから。</p></article>
+<article class="para" data-seg="9A-B" data-start="2035" tabindex="0" role="button" aria-label="9A-B 33:55から再生"><div class="ptime">[9A-B 33:55]</div><p>だけれど、この場合は、古手川祐子の場合は、潜在における命数も顕在における命数も同じ2なんですね。同じ2ということは、裏に隠れたいわゆる動力因は3なんですね。動力因は3なんです。ということは、この2と2の並立というようにして読むんですね。</p></article>
+<article class="para" data-seg="9A-B" data-start="2062" tabindex="0" role="button" aria-label="9A-B 34:22から再生"><div class="ptime">[9A-B 34:22]</div><p>命数が命数がいわゆる同数である場合、この場合は顕在数理の命数と潜在数理の命数が同数の場合は、これは並列数として読みますから、これは3の数が原点に位しているんです 動力因は3なんです。ということは、本人は6の年ですから、この3の数が原点に位しているんです。</p></article>
+<article class="para" data-seg="9A-B" data-start="2094" tabindex="0" role="button" aria-label="9A-B 34:54から再生"><div class="ptime">[9A-B 34:54]</div><p>当然それは申の条件が強まってくるということですね。そうしますと、この命数から見ますと、ここのいわゆる8の申と5の寅のところにおいては、命数は破壊されるんです。命数は破壊されてるんです。本当言えば命数の破壊期においてということになりますね。</p></article>
+<article class="para" data-seg="9A-B" data-start="2123" tabindex="0" role="button" aria-label="9A-B 35:23から再生"><div class="ptime">[9A-B 35:23]</div><p>命数の破壊期。今、仮に命数の破壊数をいわゆる2とした場合には、いわゆるこのようになってくるわけです。ですから、命数がすべて破壊されているんだと。破壊数となるんだということなんですね。そうすると、今ここに生命軸が、一応赤い生命軸があるとしますと、この周りのいわゆる条件が全然もうない、破壊されてないんですね 骨組みだけなんだということが一応言えるんです。</p></article>
+<article class="para" data-seg="9A-B" data-start="2167" tabindex="0" role="button" aria-label="9A-B 36:07から再生"><div class="ptime">[9A-B 36:07]</div><p>骨組みだけなんだと。そうすると命数の環境でなくて、今度は生きてくるのはこちらですね。今度は生年における一番原点に、原点にどんどん今度逆に逆行してきてるわけですね、エネルギーは。まだ全体として形をなすだけのモデルがないですから。</p></article>
+<article class="para" data-seg="9A-B" data-start="2194" tabindex="0" role="button" aria-label="9A-B 36:34から再生"><div class="ptime">[9A-B 36:34]</div><p>中心に、中心に、今度は生年に返りつつあるんですね。そのことを示しております。だけれども、だけれども、それの環境が2破壊数なるがゆえに、７の年には吉化してくるんですね。７の年には吉化してくるんだと。</p></article>
+<article class="para" data-seg="9A-B" data-start="2215" tabindex="0" role="button" aria-label="9A-B 36:55から再生"><div class="ptime">[9A-B 36:55]</div><p>この５３年ですね。７の年には吉化してくるんだと。破壊数の時間帯でも 7 の年にはいわゆる吉化が起こるんだ。2-7火局が起こる可能性があるんだと。その意味において、 53年にはむしろこれは吉作用として働いているんです。</p></article>
+<article class="para" data-seg="9A-B" data-start="2248" tabindex="0" role="button" aria-label="9A-B 37:28から再生"><div class="ptime">[9A-B 37:28]</div><p>だけれども裏ではそのような破壊性もありますよというように読まないといけないですね。2-7が火局するから全て吉だというのでなくて、吉になるんだというのでなくて、裏ではまだ破壊性の条件がありますよというように読まないといけない。</p></article>
+<article class="para" data-seg="9A-B" data-start="2266" tabindex="0" role="button" aria-label="9A-B 37:46から再生"><div class="ptime">[9A-B 37:46]</div><p>そうすると２の数は基礎ですから、基本がまだ2-7火局して人気化してきますけれども、まだ基礎ができていませんよと言うように読まなければいけないですね。まだ大地がしっかり耕されておりませんよと。まだ荒野のままの条件ですよと。</p></article>
+<article class="para" data-seg="9A-B" data-start="2288" tabindex="0" role="button" aria-label="9A-B 38:08から再生"><div class="ptime">[9A-B 38:08]</div><p>この現れたいわゆる草木の芽も、そのような条件において読まないといけないんです。ですから、吉の面と凶の面とを同時に読むということなんですね。同時に読まなければいけない。空間の作用ですから、吉ばかりではないんですね。</p></article>
+<article class="para" data-seg="9A-B" data-start="2307" tabindex="0" role="button" aria-label="9A-B 38:27から再生"><div class="ptime">[9A-B 38:27]</div><p>吉の中に凶あり、凶の中に吉あり。悪の中に善あり、善の中に悪ありなんですから、このこのバランスをよく見る必要があるわけです。今の説明はいわゆる命数におけるいわゆる破壊数の条件で、この場合も破壊数を逆転しますと、この９の数になりますね。９の数になります。９の数になりますから、それは生まれた年から見ますと、９は変動のところですね。</p></article>
+<article class="para" data-seg="9A-B" data-start="2350" tabindex="0" role="button" aria-label="9A-B 39:10から再生"><div class="ptime">[9A-B 39:10]</div><p>東北の東北のですね、B場のところの条件が出てきますから、その場合は変革におけるという条件が出てくるんですね。まだ２の場合なれば幼いという意味があるんですね 幼いけれども魅力があるんだと。未熟だけれども魅力があるんだというように読めるわけです。</p></article>
+<article class="para" data-seg="9A-B" data-start="2394" tabindex="0" role="button" aria-label="9A-B 39:54から再生"><div class="ptime">[9A-B 39:54]</div><p>次に、今度は横門の数ですね。横門数理から読めばどのようになるかということをやります。先ほど右の黒板に書きましたように、横門の数におけるものはいわゆる４の数ですね。これは順逆とも同じだったと思います。ですから、この場合は 4年周期において変質してきます。</p></article>
+<article class="para" data-seg="9A-B" data-start="2428" tabindex="0" role="button" aria-label="9A-B 40:28から再生"><div class="ptime">[9A-B 40:28]</div><p>4年周期において変質します。裏の方に書きますから。今度は 4年周期ですから。1 、2、 3、 4。4、4、4、4（4年ごとに区切っている）。女性ですから4、3、2、1、9。昭和 50年から53年まで9の数が来ております。</p></article>
+<article class="para" data-seg="9A-B" data-start="2483" tabindex="0" role="button" aria-label="9A-B 41:23から再生"><div class="ptime">[9A-B 41:23]</div><p>だけれど、今度この場合の数の盤は今までの数の晩とは意味が違いますから、また紙をちょっと逆転させて書いてください そうすると９の条件ですから、このような数ではダメなんですね。今度は。9、1、2、3、4、5、8、ですね。（プリントの図を参照）</p></article>
+<article class="para" data-seg="9A-B" data-start="2567" tabindex="0" role="button" aria-label="9A-B 42:47から再生"><div class="ptime">[9A-B 42:47]</div><p>この数になります。としますと、十二支の置かれた場は時間は共有しておりますから、裏も表も縦も横も全て時間は共有ですから、そうすると、亥、戌、酉、申、未ですね、未ということですね。次は4、5、6、7、8ですね。</p></article>
+<article class="para" data-seg="9A-B" data-start="2616" tabindex="0" role="button" aria-label="9A-B 43:36から再生"><div class="ptime">[9A-B 43:36]</div><p>そうしますとここは、亥、子、丑、寅、卯ですね。そうしますと、この横門の数における理は、木局しております。木局しておりますから、本人の生まれた年月日は木局化の条件を持っております。当然同質になりますから、流れ、エネルギー、生命エネルギーが移行しやすい環境を示しております。</p></article>
+<article class="para" data-seg="9A-B" data-start="2651" tabindex="0" role="button" aria-label="9A-B 44:11から再生"><div class="ptime">[9A-B 44:11]</div><p>そうしますと。この横門の数におけるものの8、3というものは。また、木局の木局化が起きやすいんだということを示しております。生年波動におけるものと、この横門の顕在との中において、角度は違いますけれども、木局化が起きやすい質を示していると言うことが一応読めるわけです。</p></article>
+<article class="para" data-seg="9A-B" data-start="2698" tabindex="0" role="button" aria-label="9A-B 44:58から再生"><div class="ptime">[9A-B 44:58]</div><p>また、この9と9ですから同質がありますから。そうしますと、生年の波動と横門の波動とが同質であって、ちょっとひねった、ちょっと湾曲した、いわゆる生命エネルギーを示しているんですね。</p></article>
+<article class="para" data-seg="9A-B" data-start="2721" tabindex="0" role="button" aria-label="9A-B 45:21から再生"><div class="ptime">[9A-B 45:21]</div><p>いわゆる位相幾何学でいうように、まっすぐだと思ったらとんでもない結果、左の方向に一応曲がっていたというように、まっすぐ見てるんだけれども目は斜視でこちらを見てるということがあるんです。そのように生命はちょっとひん曲がった、同質なんだけれども、ひん曲がったと理ということがある、ということが一応はっきり読めるわけです。</p></article>
+<article class="para" data-seg="9A-B" data-start="2748" tabindex="0" role="button" aria-label="9A-B 45:48から再生"><div class="ptime">[9A-B 45:48]</div><p>ということは、3の裏は8、8の裏は3ですから、それがはっきり一応言えるわけですね。そしてこの9の数は、横門の数を刺激するわけですね。横門の4の数を刺激するわけです。破壊なんだけれども、また干合しやすいんですね 4-9金局というように固まりやすいんだということが一応言えるわけです。</p></article>
+<article class="para" data-seg="9A-B" data-start="2796" tabindex="0" role="button" aria-label="9A-B 46:36から再生"><div class="ptime">[9A-B 46:36]</div><p>そうしますと、この9の条件から見ますと、9、1、2、3。これですね、そうしますと、これは次のところですね。そうしますと、本人の生まれた年の6は東南に出ているんですね。東南に出ております。東南に出ております。</p></article>
+<article class="para" data-seg="9A-B" data-start="2827" tabindex="0" role="button" aria-label="9A-B 47:07から再生"><div class="ptime">[9A-B 47:07]</div><p>この場合は9の条件になれば、4が普通なれば4が破壊数だと読むんですけれども、この場合は逆に今度は東に出てきてるんだということが言えるわけですね。東に出てきてるんだと。4の数は。だけれども、だけれども木局してるんですから、木局、これこの木局してるということは、生命のエネルギーが東の場にあるんだということですね。</p></article>
+<article class="para" data-seg="9A-B" data-start="2860" tabindex="0" role="button" aria-label="9A-B 47:40から再生"><div class="ptime">[9A-B 47:40]</div><p>ですから、このような時には特異なという特異な才能がある。破壊数でも、もし早く言えば、えっ、なんですか、7を中心とした場合9ですね。もしこれが酉の年になれば、むしろ9の破壊性の中に特殊な才能があると 破壊性の中に特殊な才能があるんだというように読むわけですね。</p></article>
+<article class="para" data-seg="9A-B" data-start="2886" tabindex="0" role="button" aria-label="9A-B 48:06から再生"><div class="ptime">[9A-B 48:06]</div><p>ですから、破壊数でも、その年その月その条件の十二支があるところにおいて破壊数になった場合には、その破壊数の中にプラスの要因がありますよと。中に包蔵されてありますよと。表面は腐っておるようだけれども（破壊のようでも）、一歩中に入った場合には吉転換するだけの性能が隠れておりますよ、そのように読むわけなんです。</p></article>
+<article class="para" data-seg="9A-B" data-start="2922" tabindex="0" role="button" aria-label="9A-B 48:42から再生"><div class="ptime">[9A-B 48:42]</div><p>そうするとこの4の数は木局してますから、本人もまた生年月日の条件は木局化の力が強いですから、むしろ異常な、異常なですね、異常ないわゆる力を発揮しがちなんだとということが一応言えるわけです。また、東の座所は物が現れるという意味なんですから、現れるという意味があるわけなんです。</p></article>
+<article class="para" data-seg="9A-B" data-start="2957" tabindex="0" role="button" aria-label="9A-B 49:17から再生"><div class="ptime">[9A-B 49:17]</div><p>次に、今度は裏におけるところの、この8の数ですね。8の破壊性。8。8の数ですね。9。1。2。3。4。5。6。7ですね。8。そうしますと、十二支の条件から見ますと、三合木局しておりますから、そこに3の数がまた強まってきております。</p></article>
+<article class="para" data-seg="9A-B" data-start="3011" tabindex="0" role="button" aria-label="9A-B 50:11から再生"><div class="ptime">[9A-B 50:11]</div><p>そうしますと、先ほどまでの説明から見ましても、3の数がものすごくこの彼女の場合は強く働いておる生命質であるということが一応はっきり読み取れております。そして、7の年になりますから、表面はこのままを重ねれますね。</p></article>
+<article class="para" data-seg="9A-B" data-start="3056" tabindex="0" role="button" aria-label="9A-B 50:56から再生"><div class="ptime">[9A-B 50:56]</div><p>そうしますと、4と5の、5の世界。3と5の世界、3-5の変化、変革が起きやすい条件を示しているわけです。ですから、数はこのように一つ一つですね、一応やりますと、裏に隠れた理が、今まで読めなかった理が、一つ一つ一応現象と繋がってくるものがあるんです。</p></article>
+<article class="para" data-seg="9A-B" data-start="3086" tabindex="0" role="button" aria-label="9A-B 51:26から再生"><div class="ptime">[9A-B 51:26]</div><p>ですから、これはただ単に今はそこまでも分析例として、一応事例を一応説明したんですから、これを何回となく繰り返しながら、脇に一つ一つ抽出した意味合いを書いていきますと、徐々に徐々にして自然に同時にポッと見た瞬間に読めるようになってきます そのためには、どうしても繰り返し繰り返しやらないと、 1回、2回だけの訓練ではなかなかうまくいかないです。</p></article>
+<article class="para" data-seg="9A-B" data-start="3117" tabindex="0" role="button" aria-label="9A-B 51:57から再生"><div class="ptime">[9A-B 51:57]</div><p>ちょっと休憩いたします。</p></article>
+</div>
+<p class="endnote" id="segEnd">前半はここまでです。上の「後半 9A-B」を押すと、後半の音声と文字に切り替わります。</p>
+<section class="cont-section" id="continuation" hidden aria-label="続き（未校正・追加）">
+<div class="cont-head"><span class="badge badge-unproofed">未校正・追加</span><h2>続き（未校正・追加）― 古手川祐子さんの横門数の波動</h2><p class="cont-note">ここから下は、後から追加した部分です。講義プリント第2頁「生年波動」から第3頁「横門数からみます」までの文字起こしで、まだ校正していません。校正済みなのは音声の部分（前半・後半）だけです。プリント第1頁から第3頁までの画像とテキスト化は、「プリント図」に置いています。各段落の下の「直す」で、ここも直せます。</p></div>
+<div class="cont-page">プリント第2頁（No.2）より</div>
+<h3 class="cont-h2">☆生年波動（6年周期）女性は逆流が表面に出ます。</h3>
+<p class="cont-fig">（7図）〔図: 生年波動の年表。S34年6亥→S39年5戌→S45年1戌（？）→S50年4丑（？）等の周期表、「デビュー」の注記、寅・申・辰・亥の配置図〕</p>
+<p class="cont-fig">養子数〔図: （③申波）2 7 9／1 ③ ⑤／× 6 8 4、（⑨寅波）8 4 6／7 9 ×／3 ⑤ 1、（よう子年〔要確認〕）⑥ 2 4／5 7 9×／1 3 8、（生年⑥）× 1 3／4 ⑥ 8／9 2 × の4盤〕</p>
+<p>本人は⑥年生れですから、G場の③の意味合いが、52〜57の3波動期〔要確認〕に出て来ます。十二支では、申・寅の中作用で、物事が変転しやすい、また、吉凶が動きやすい条件です。戌の場合は、十字に流れます。（7図参照）⑤は、十二支における破壊ですから、（亥に対して巳）辰の領域は破壊されていませんから、寅のエネルギーは辰の方向に流れ、辰は申と水局の条件が起こって来る方向に流れます。53年は、⑦午の年ですから、本人の⑥は、辰の方向に出て来ます。十二支では寅と午が呼び合って来ます。波動は順③申、逆⑨寅ですから、エネルギーは、申と絡らんだ数理と、寅に絡らんだ数理体系の中において、回転していることを示しています。波動期間中（7図参照）生年⑥が相互に破壊されています。中心が破壊されるということは、新しい回転が起こって来ることで、中心の⑥が破壊されると、陰数理の⑤が、十字に、2・5・8の合領域に働き始めます。デビューは、⑦午の年ですから、順逆の波動展開では、午の場所は、⑦-④の対応になっています。物事のエネルギーが新しく変化して来る所は、対応の数が⑪になる所から、二股に分れて流れが変わって来ます。潜在と顕在の条件は、⑪になる所から変わります。これは、陰数理と陽数理、また、順逆の条件も同じです。E場の⑦-④の⑪養子数の所で、⑦の年の時間帯にデビューしたことがはっきり示されています。</p>
+<p>中作用の場合は、エネルギーの方向性と時間と十二支の条件を掴まえることです。すべての数は、場（十二支）との兼ね合いにおいて読みます。数の理は、場との兼ね合いと、二つの数の対応においてしか理は出て来ないのです。</p>
+<h3 class="cont-h2">☆命数波動</h3>
+<p>顕在命数②ですから、6年周期でとります。（7図参照）</p>
+<p>「52〜57まで、順⑧申、逆⑤寅ですから、2・5・8の条件にエネルギーは集中しています。生年波動と命数波動を比較します。自動的に波動同志が木局しますから、生年波③の力が強まっています。⑤-⑨も、G場⑥×は⑤に変化し、⑨-⑤の対応になります。また、呼び合う午の③申、⑤寅の三五変化〔末尾は次頁へ続く〕</p>
+<div class="cont-page">プリント第3頁（No.3）</div>
+<p>〔前頁より続く〕が起こってきやすい条件になっています。本人は木局の十二支をもっていますから、3-8木局の条件は、三合寅に木化の生命エネルギーが発動する時間帯です。午は火の作用ですから、（53年⑦午）木性火として、木局の理が燃え上って外部に出て来るエネルギーに変質して来る年であるといえます。生年波動の③と⑨は、表面は破壊でなくても、潜在では破壊性を呼んでいるといえます。③は⑤に、⑨は②に変質した場合、⑧を中心にして盤を展開すると②になります。②を中心にすると⑧になります。波動を読む場合は、表面の数に捉らわれますが、条件によっては裏の数が表面に出ることがありますから、裏の理を知ることです。吉の中における隠れたマイナス性が、心を呼んで来ます。心はまた、心の中における吉が、吉を呼んで来ますから、此の理を、波動の一つの中心の数に置いてみます。数は必ず裏を返して読みます。</p>
+<p>命数波動の⑤は⑥、⑧は③になりやすいとすると、本人は⑥年生れですから、生年波動の③と⑨で、3・6・9に統一されて来ますから、3・6・9の条件の路線があるといえます。そこから、再度回帰して読み起こしてきます。生命回帰の条件です。</p>
+<h3 class="cont-h2">☆潜在命数波動（5図参照）</h3>
+<p>顕在、潜在とも同じ条件ですから、裏に隠れた動力因は③となります。命数の顕在、潜在が同数の場合は、並列数としてみますから、③は、生年ではG場で、申の条件が強まっています。命数の②は、波動上では、⑧申、⑤寅ですから、全て破壊され、命数環境ではなく、生年にエネルギーは回帰していることを示しています。②破壊期にあり、⑦の年には、2-7火局に吉化して、芸術面として働いていますが、裏では、基礎が出来ていないことを示している、という様に、表と裏を同時に読みます。命数②の逆数は⑨です。生年ではD場の条件で、変革における条件です。②は幼いけれど、魅力がある、また、未熟だけれども魅力があると読みます。</p>
+<h3 class="cont-h2">☆横門数からみます。4年周期です。</h3>
+<p>横門の数の理は、順④未、逆④卯と、木局しています。本人の生年月日は木局化の条件をもっていますから、同質となり、生命エネルギーは、移行しやすい環境を示しています。生年波③と、横門波⑧とは、角度は違いますが、木局化しやすい質をもっています。生年波⑨と、横門波⑨とは、同質でありながら、少しねじれた条件であるといえます。⑨未は、横門数④を刺激し、破壊性はあるけれども、4-9金局し、固まりやすいといえます。（8図）⑨波展開では、生年⑥はJ場に出ます。また、H場④ですが、十二支は木局し、生命エネルギーは東、H場にありますから、此の様な場合は、破壊の中に特殊な才能があり、異常な力を発揮しやすい。H場は、物が顕われるという意味があります。破壊数でも、その年、その月、その条件の十二支があるところで、破壊数になった場合は、その破壊数の中に、プラスの要因が隠されているという様に解釈します。⑧卯波展開では、十二支の条件は三合木局して、H場の③がまた強まって来ています。これまでの説明からみて、古手川さんの場合は、③の数が強力に働いている生命質であることが、はっきりと読みとれます。</p>
+<p class="cont-fig">（8図）〔図: 4年周期の波動年表（月3〜6の数列）と、⑨未波横門展開（⑥ 2 1／4 9 5／8 7 3 の盤）、⑧卯波横門展開（5 1 9／3 8 4／2 6 2 の盤）〕</p>
+<p>以上は、命数、横門数の顕在数理と潜在数理の噛み合わせを、生年から、三波動を出しながら展開し、その見方の基本を説明しました。実際には非常に複雑です。これを正しく学術的に、物理科学の領域に援用する場合には、⑥の年の場合、中心核の生命エネルギーは6個の霊の結晶構造をもっていますから、H場（東）の④は、霊結晶が4個重なっています。B場の⑦は、7個の霊結晶（ベンゼン）の構成をもっていますから、⑦破壊ということは、1個が別次元に転換しやすい意味をもつということをみます。そのことは、電子の世界において、或る一つの衝撃波において、原子が分離しやすい条件があるという様に、破壊数の場合は、電子そのものが破壊されて、外に出て来るという理が、数の中に示されていると解いて来ますと、物理科学の全領域の中においても、数を即、結晶構造化して読むことが可能なのです。命はものの世界の中にあるのですから、物理科学の中にも、共有された共通な理でなければならないのです。現在は占術講義ですから、占術面と、主に精神世界に絞って説いていますが、物理、科学のものの世界の中においてみる場合は、霊結晶の構造態として読むという方法があることを示して置きます。</p>
+<div class="cont-end"><p class="cont-note">横門数の波動の続き（未校正）はここまでです。この先はテープと文字起こしがありません。</p>
+<p><button type="button" class="returnbtn" data-goto-fig>プリント図（第1〜3頁）へ</button></p></div>
+</section>
+<details class="endfold" id="end-notes">
+<summary>資料について・直しと保存<span class="fold-hint">細かい字と操作は、ここにまとめています。普段は開かなくて大丈夫です。</span></summary>
+<div class="endfold-body">
+<p class="lead">田上晃彩先生が横門数を説明された講義の全文です。前半9A-A（52分18秒）と後半9A-B（52分03秒）の音声を聞きながら、その言葉を文字で追えます。あわせて、AIによる説明を併記しています。例は古手川祐子さんです。校正済みなのは音声の部分（前半・後半）だけです。後半の後には、古手川祐子さんの横門数の波動の所から、プリントのテキストを「続き（未校正・追加）」として追加しています。「プリント図」には、数霊占術講座第9回プリントの第1頁から第3頁までの画像と、未校正のテキスト化を置いています。</p>
+<span class="status-note">本編の前半・後半は <span class="badge badge-fixed">校正済み</span> です。追加した「続き」と、「プリント図」の第1頁から第3頁までのテキスト化は <span class="badge badge-unproofed">未校正</span> です。</span>
+<p class="howto">上のプレイヤーで前半／後半を切り替えられます。再生すると、今読まれている段落が光って自動でスクロールします。段落を押すと、その時刻から再生します。文字が違う所に気づいたら、段落の時刻の下にある「直す」を押してください。音声が止まって、その場で文字を直せます。「ここから聞く」を押せば、その段落の頭から聞き直しながら直せます。直し終わったら「直しを入れる」を押してください。直しはこの端末内に自動保存され、画面を閉じて開き直しても読み戻されます。渡すときは「直した分だけコピー」かダウンロードを使ってください。校正済みなのは音声の部分（本編の前半・後半）だけです。スクロールを止めたいときは「文字を追う」をオフにしてください。後半の最後に、追加した「続き（未校正）」があります。切り替えボタンは画面上部に固定されているので、講義の途中からでも「AIによる説明」「プリント図」へ移れます。切り替えても音声は止まりません。</p>
+<div class="proofbar"><p class="proof-how">聞きながら直せます。<span>段落の時刻の下の「直す」を押すと音声が止まり、その場で文字を直せます。直しはこの端末内に自動保存され、閉じて開き直しても残ります。直しても元の文は消えず、元の文と並べて渡せます。校正済みなのは音声の前半・後半だけです。追加した「続き」は</span> <span class="badge badge-unproofed">未校正</span> <span>で、後半の最後に分けてあり、そちらも直せます。</span></p><div class="proof-actions"><button type="button" data-copy-edits>直した分だけコピー</button><button type="button" class="ghost" data-download-edits>直した分をダウンロード</button><button type="button" class="ghost" data-copy="main">全文コピー</button><button type="button" class="ghost" data-download="main">全文ダウンロード</button><button type="button" class="ghost" data-goto-cont>続き（未校正）へ</button><button type="button" class="danger" data-clear-edits>直しを全部消す</button><span class="proof-status" role="status"></span></div></div><p class="howto">本編はここまでです。<span>直した分は、コピーかダウンロードで渡してください。前半・後半は</span> <span class="badge badge-fixed">校正済み</span><span>です。後半の最後にある「続き」は未校正で、そちらも直せます。直しはこの端末内に自動保存されます。</span></p><div class="font-row"><span>文字の大きさ</span><button id="fontDown" aria-label="文字を小さく">文字 −</button><button id="fontUp" aria-label="文字を大きく">文字 ＋</button>
+</div>
+</div>
+</details>
+</section>
+<section class="panel" id="panel-dec">
+<p class="howto">プリント第1〜3頁をもとにAIが整えた説明です。音声の言葉とは言い回しが異なります。</p><button class="returnbtn" data-return>読んでいた段落へ戻る</button>
+<h2 class="dec-title">横門数の説明</h2><p class="dec-sub">数霊占術講座 第9回（数霊占術講義 第九回、S56.3.1）</p><p class="dec-sub">講義プリント第1頁から第3頁までの文字起こしに、プリントの図・数理盤をそのまま貼り合わせたもの。例は古手川祐子さん。</p><h3 class="dec-h">プリント第1頁（No.1）</h3><p>数霊占術講義（第九回）　S56.3.1</p><p>今回は、生年月日における横門数の説明をします。</p><p>〔例〕古手川祐子</p><p>S34.7.16生</p><p>〔図: 年34→3と4、12-③／月7→7と2、12-③＝24-⑥等の計算メモと、⑥⑦を頂点とする三角図。②命数-顕在／潜在、④横門数-顕在／潜在の配置〕</p><p class="figcap">（1図）〔図: 十字図。縦軸＝命数（先天数）、横軸＝横門（後天数）〕</p><p class="figcap">（1図）古手川祐子さんの例と、命数・横門数の十字図（プリント第1頁）</p><h4 class="dec-h2">☆横門数</h4><p>横門数の場合は、小図の様に数を縮少して行きます。そして、統一した④数〔「数イ」が横門数〕となります。生年月日をみる場合は、先天的な生命環境の条件と、後天的な拡がりの条件とをみます。（1図）の様にタテとヨコの十字の条件です。命数は、生年月日を貫通し統一したものです。横門数は、年月日相互間を総合したもので、その人のおかれた条件です。また、横門数をみる場合、数の陰陽法が違います。命数をみる場合は⑤を中心とした基本の数理展開（2図）です。</p><p class="figcap">（2図）基本数理</p><p class="gridline">4　9　2</p><p class="gridline">3　5　7</p><p class="gridline">8　1　6</p><p class="figcap">（3図）横門数理</p><p class="gridline">2　7　6</p><p class="gridline">9　5　1</p><p class="gridline">4　3　8</p><p>横門数の数理展開は（3図）の様に、自然事象は変わりませんが、気の条件が変化して、90度回転しますから数の置かれる場が変わってきます。その中において、年月日の数をみます。生年の④からみますと、⑨⑦の構成ですが、生年の④からみますと⑨が乗ってきます。⑨は映像の意味があります。この様に、中心は同じでも、条件は違いますから、縦の命数と横門数の兼ね合いにおいて、みることが出来ます。これは、中心を一つにしたものの空間を統一するものは命数です。かような形で一つの条件は必ず、タテ、ヨコが組み合わないと、例え理解があっても、現象とつながらないといえます。また、数にも前後論がありますから、左図の様に、十字・十字を組み合うと横門数も、顕在と潜在、命数にも顕在と潜在の二つがあります。</p><p class="figcap">（4図）〔図: S34（年）の盤と横門の盤。生年の場の配置図2面〕</p><p class="figcap">（2図）基本数理・（3図）横門数理・（4図）S34（年）とデビュー年の盤（プリント第1頁）</p><p>横門数理展開が対応してみますと、（4図）の様になります。本人の命数②は、E場の南にいますから、2・7火局してきます。横門数では④ですから、J場の東南に出ています。今までの条件では流通・交流の場において錯覚して来る意味があります。生年④からデビューした年の横門との兼ね合いをみますと、命数と横門数とが共通の場に乗ってきています。また、横門数④が生年のJ場の⑤の上に乗っているということは、今までの流れの中における大変革の中の出来事だといえます。</p><p>次の説明は、潜在の横門数です。（5図）を参照して下さい。</p><p class="figcap">（5図）潜在の横門数（プリント第1頁）</p><p class="figcap">（5図）〔図: 顕在・潜在の命数と横門数の三角図。①②③⑥⑦等の配置と「陽子数」の注記〕</p><p>生年月日の十字は、三合木局の条件ですから、⑤の方向に生命エネルギーは流れますから、（4図）のH場の横門数④と命数②から起こってきていることを示しています。顕在数理と横門数は④になりますから、右図表には、⑦の数が働いていることを示します。生ずる⑦の破壊数など、運と建設面に働いていることを示し、顕在数理の両方を踏まえますと、表裏一体の条件がよみとれます。</p><p>運命を読む場合、先ず顕在数理の命数を出し、次に潜在数理の命数の変化は、どの様な生命環境があるかをみます。次に、潜在数理の潜在の横門数と潜在の命数の環境をよんできます。以上の様に、横門数と縦門数を使い分けて読むと一段と理解出来てきます。次に、もう一つの方法があります。これは、十字・十字をねじ合します。顕在の横門数④と、潜在の横門数④を加えた⑧の数をもって、生命の方向性を把握することが出来ます。</p><h3 class="dec-h">プリント第2頁（No.2）</h3><p>常に、十二支も数も十字・十字と絡らんでいきます。子の①、卯の①、午の①、酉の①という様に、四相に展開するのが基本となりますから、横門数も縦門数も、四つの条件を満たさないと、本当の数理体系にはならないのです。</p><p>本人の生年⑥からみますと、デビュー作「ああ野麦峠」の言葉の条件は、（6図）の様にX型の変化態の数で形成され、そこに⑨の映像の条件が出て来ています。この様に両方を踏まえますと、一つ一つ浮かんできます。そして、同じ様な数にみえて、それが破壊数であっても、その破壊の中に、今までの平和な領域を打ち破って出て来る新しい芽というものがあります。それは、今まで説明した、命数、横門数の顕在、潜在をとると出て来ます。</p><p class="figcap">（6図）⑥数展開と横門展開（プリント第2頁）</p><p>「ああ野麦峠」</p><p class="gridline">3　3　　　11　7　2</p><p>⑥　　　　27＝⑨　＝33＝⑥</p><p class="figcap">（6図）</p><p>⑥数展開〔図: 3 1 2／4 6 8／9 2 7 の盤に斜線〕</p><p>横門展開〔図: × 8 7／1 6 2／5 4 9 の盤に斜線〕</p><p>古手川祐子（1図参照）</p><p>生まれのお名前と芸名は同じ。人名数⑥は、自分の先天の中にありますから、中心の生命が出やすい条件になります。姓数③、名数③になりますから、1〜5、5〜1の回転の中心に③の変形が成り立ちます。裏に隠れた⑥の破壊力から起こって来る条件で、破壊性の中の眠った「カラ」を破って出て来た生命だといえます。横門展開では、③はJ場に出て来ています。デビュー年からみますと、③は破壊ですから、（4図）の横門展開の対応で、F場⑤と重なり、五三の変化が起こっています。数の集合の条件によっては、数の質変化があります。変化しやすい数は、⑤と③で、同じ場において対応した場合は③は⑤、⑤は⑩と⑥に二股に分れます。</p><aside class="note">〔注記案〕人名数について：講義音声では、祐を10画として名数④・人名数⑦と読んでいます。10画は旧字の画数です。今の常用漢字の決めでは祐は9画で、名数③・人名数⑥になります。この説明では人名数⑥で出しています。</aside><h4 class="dec-h2">☆生年波動（6年周期）女性は逆流が表面に出ます。</h4><p class="figcap">（7図）〔図: 生年波動の年表。S34年6亥→S39年5戌→S45年1戌（？）→S50年4丑（？）等の周期表、「デビュー」の注記、寅・申・辰・亥の配置図〕</p><p class="figcap">（7図）生年波動・命数波動の盤（プリント第2頁）</p><p>陽子数〔図: （⑤中波）2 7 9／1 ③ ⑤／× 6 8 4、（⑨寅波）8 4 6／7 9 ×／3 ⑤ 1、（よう子年）⑥ 2 4／5 7 9×／1 3 8、（生年⑥）× 1 3／4 ⑥ 8／9 2 × の4盤〕</p><p>本人は⑥年生れですから、G場の③の意味合いが、52〜57の3波動期に出て来ます。十二支では、申・寅の中作用で、物事が変転しやすい、また、吉凶が動きやすい条件です。戌の場合は、十字に流れます。（7図参照）⑤は、十二支における破壊ですから、（亥に対して巳）辰の領域は破壊されていませんから、寅のエネルギーは辰の方向に流れ、辰は申と水局の条件が起こって来る方向に流れます。53年は、⑦午の年ですから、本人の④は、辰の方向に出て来ます。十二支では寅と午が呼び合って来ます。波動は順③、申、逆⑨寅ですから、エネルギーは、申と絡らんだ数理と、寅に絡らんだ数理体系の中において、回転していることを示しています。波動期間中（7図参照）生年⑥が相互に破壊されています。中心が破壊されるということは、新しい回転が起こって来ることで、中心の⑥が破壊されると、陰数理の⑤が、十字に、2・5・8の合意域に働き始めます。デビューは、⑦午の年ですから、順逆の波動展開では、午の場所は、⑦-④の対応になっています。物事のエネルギーが新しく変化して来る所は、対応の数が⑪になる所から、二股に分れて流れが変わって来ます。潜在と顕在の条件は、⑪になる所から変わります。これは、陰数理と陽数理、また、順逆の条件も同じです。E場の⑦-④の⑪陽子数の所で、⑦の年の時間帯にデビューしたことがはっきり示されています。</p><p>中作用の場合は、エネルギーの方向性と時間と十二支の条件を掴まえることです。すべての数は、場（十二支）との兼ね合いにおいて読みます。数の理は、場との兼ね合いと、二つの数の対応においてしか理は出て来ないのです。</p><h4 class="dec-h2">☆命数波動</h4><p>顕在命数②ですから、6年周期でとります。（7図参照）</p><p>「52〜57まで、順⑧申、逆⑤寅ですから、2・5・8の条件にエネルギーは集中しています。生年波動と命数波動を比較します。自動的に波動の同点が木局しますから、生年波③の力が強まっています。⑤-⑨も、G場⑥へは⑤に変化し、⑨-⑤の対応になります。また、呼び合う午の③中、⑤寅の三五変化〔末尾は次頁へ続く〕</p><h3 class="dec-h">プリント第3頁（No.3）</h3><p>〔前頁より続く〕が起こってきやすい条件になっています。本人は木局の十二支をもっていますから、3-8木局の条件は、三合寅に木化の生命エネルギーが発動する時間帯です。午は火の作用ですから、（53年⑦午）木性火として、木局の理が燃え上って外部に出て来るエネルギーに変質して来る年であるといえます。生年波動の③と⑨は、表面は破壊でなくても、潜在では破壊性を呼んでいるといえます。③は⑤に、⑨は②に変質した場合、⑧を中心にして盤を展開すると②になります。②を中心にすると⑧になります。波動を読む場合は、表面の数に捉らわれますが、条件によっては裏の数が表面に出ることがありますから、裏の理を知ることです。昔の中における隠れたマイナス性が、心を呼んで来ます。心はまた、心の中における声が、声を呼んで来ますから、此の理を、波動の一つの中心の数に置いてみます。数は必ず裏を返して読みます。</p><p>命数波動の⑤は⑥、⑧は③になりやすいとすると、本人は⑥年生れですから、生年波動の③と⑨で、3・6・9に統一されて来ますから、3・6・9の条件の路線があるといえます。そこから、再度回帰して読み起こしてきます。生命回帰の条件です。</p><h4 class="dec-h2">☆潜在命数波動（5図参照）</h4><p>顕在、潜在とも同じ条件ですから、裏に隠れた動力因は③となります。命数の顕在、潜在が同数の場合は、並列数としてみますから、③は、生年ではG場で、中の条件が強まっています。命数⑨は、波動上では、⑧申、⑤寅ですから、全て破壊され、命数環境ではなく、生年にエネルギーは回帰していることを示しています。②破壊期にあり、⑦の年には、2-7火局に吉化して、芸術面として働いていますが、裏では、基礎が出来ていないことを示している、という様に、表と裏を同時に読みます。命数②の逆数は⑨です。生年ではD場の条件で、変革における条件です。②は幼いけれど、魅力がある、また、未熟だけれども魅力があると読みます。</p><h4 class="dec-h2">☆横門数からみます。4年周期です。</h4><p>横門の数の理は、順④未、逆④卯と、木局しています。本人の生年月日は木局化の条件をもっていますから、同質となり、生命エネルギーは、移行しやすい環境を示しています。生年波③と、横門波③とは、角度は違いますが、木局化しやすい質をもっています。生年波⑨と、横門波⑨とは、同質でありながら、少しねじれた条件であるといえます。⑨未は、横門数④を刺激し、破壊性はあるけれども、4-9金局し、固まりやすいといえます。（8図）⑨波展開では、生年⑥はJ場に出ます。また、H場④ですが、十二支は木局し、生命エネルギーは東、H場にありますから、此の様な場合は、破壊の中に特殊な才能があり、異常な力を発揮しやすい。H場は、物が顕われるという意味があります。破壊数でも、その年、その月、その条件の十二支があるところで、破壊数になった場合は、その破壊数の中に、プラスの要因が隠されているという様に解釈します。⑤卯波展開では、十二支の条件は三合木局して、H場の③がまた強まって来ています。これまでの説明からみて、古手川さんの場合は、③の数が強力に働いている生命質であることが、はっきりと読みとれます。</p><p class="figcap">（8図）⑦波・横門展開と⑧卯波・横門展開（プリント第3頁）</p><p>（8図）〔図: 4年周期の波動年表（月3〜6の数列）と、⑦未波横門展開（⑥ 2 1／4 9 5／8 7 3 の盤）、⑧卯波横門展開（5 1 9／3 8 4／2 6 2 の盤）〕</p><p>以上は、命数、横門数の顕在数理と潜在数理の噛み合わせを、生年から、三波動を出しながら展開し、その見方の基本を説明しました。実際には非常に複雑です。これを正しく学術的に、物理科学の領域に援用する場合には、⑥の年の場合、中心核の生命エネルギーは6個の霊の結晶構造をもっていますから、H場（東）の④は、霊結晶が4個重なっています。B場の⑦は、7個の霊結晶（ベンゼン）の構成をもっていますから、⑦破壊ということは、1個が別次元に転換しやすい意味をもつということをみます。そのことは、量子の世界において、或る一つの衝撃波において、原子が分離しやすい条件があるという様に、破壊数の場合は、陽子そのものが破壊されて、外に出て来るという理が、数の中に示されていると解いて来ますと、物理科学の領域の中においても、数を即、結晶構造化して読むことが可能なのです。命はものの世界の中にあるのですから、物理科学の中にも、共有された共通な理でなければならないのです。現在は占術講義ですから、占術面と、主に精神世界に絞って説いていますが、物理、科学のものの世界の中においてみる場合は、霊結晶の構造態として読むという方法があることを示して置きます。</p></section>
+<section class="panel" id="panel-fig">
+<p class="howto">プリント第1〜3頁の画像と、その未校正のテキスト化です。画像を押すと大きく表示されます。音声は止まりません。</p><button class="returnbtn" data-return>読んでいた段落へ戻る</button>
+<h2 class="dec-title">プリント図（第1〜3頁）</h2>
+<p class="dec-sub"><span class="badge badge-unproofed">未校正</span> 横門数の説明と、古手川祐子さんの横門数の波動の所です。テキスト化は手書きプリントの文字起こしで、判読に迷う箇所は〔 〕で注記し、図・盤は〔図: …〕で説明しています。</p>
+<div class="fig-group" id="print-page-1"><h2>プリント第1頁（No.1）</h2><p>上の画像がプリント第1頁、下がそのテキスト化です。</p></div>
+<figure><img src="yokomon-assets/print9-1.jpg" alt="数霊占術講座 第9回プリント 第1頁（No.1）" loading="lazy"><figcaption>数霊占術講座 第9回プリント 第1頁（No.1）</figcaption></figure>
+<div class="print-text" data-print-page="1"><div class="cont-page">テキスト化 ― プリント第1頁（No.1）</div><p>数霊占術講義（第九回）　S56.3.1</p><p>今回は、生年月日における横門数の説明をします。</p><p>〔例〕古手川祐子<br>S34.7.16生<br>〔図: 年34→3と4、12-③／月7→7と2、12-③＝24-⑥等の計算メモと、⑥⑦を頂点とする三角図。②命数-顕在／潜在、④横門数-顕在／潜在の配置〕</p><p class="figcap">（1図）〔図: 十字図。縦軸＝命数（先天数）、横軸＝横門（後天数）〕</p><h4 class="dec-h2">☆横門数</h4><p>横門数の場合は、小図の様に数を縮少して行きます。そして、統一した④数〔「数イ」が横門数〕となります。生年月日をみる場合は、先天的な生命環境の条件と、後天的な拡がりの条件とをみます。（1図）の様にタテとヨコの十字の条件です。命数は、生年月日を貫通し統一したものです。横門数は、年月日相互間を総合したもので、その人のおかれた条件です。また、横門数をみる場合、数の陰陽法が違います。命数をみる場合は⑤を中心とした基本の数理展開（2図）です。</p><p class="figcap">（2図）基本数理<br>4　9　2<br>3　5　7<br>8　1　6</p><p class="figcap">（3図）横門数理<br>2　7　6<br>9　5　1<br>4　3　8</p><p>横門数の数理展開は（3図）の様に、自然事象は変わりませんが、気の条件が変化して、90度回転しますから数の置かれる場が変わってきます。その中において、年月日の数をみます。生年の④からみますと、⑨⑦の構成ですが、生年の④からみますと⑨が乗ってきます。⑨は敗象の意味があります。この様に、中心は同じでも、条件は違いますから、縦の命数と横門数の兼ね合いにおいて、みることが出来ます。これは、中心を一つにしたものの空間を統一するものは命数です。かような形で一つの条件は必ず、タテ、ヨコが組み合わないと、例え理解があっても、現象とつながらないといえます。また、数にも前後論がありますから、左図の様に、十字・十字を組み合うと横門数も、顕在と潜在、命数にも顕在と潜在の二つがあります。</p><p class="figcap">（4図）〔図: S34（年）の盤と横門の盤。生年の場の配置図2面〕<br>横門数理展開が対応してみますと、（4図）の様になります。本人の命数⑤は、E場の南にいますから、ユーク火局してきます。横門数では④ですから、J場の東南に出ています。今までの条件では流通過疎の場において錯覚して来る意味があります。生年④からデビューした年の横門との兼ね合いをみますと、命数と横門数とが共通の場に乗ってきています。また、横門数④が生年のJ場の⑤の上に乗っているということは、今までの流れの中における大変革の中の出来事だといえます。</p><p>次の説明は、潜在の横門数です。（5図）を参照して下さい。</p><p class="figcap">（5図）〔図: 顕在・潜在の命数と横門数の三角図。①②③⑥⑦等の配置と「義子数」の注記〕</p><p>生年月日の十字は、玄・来と三合木局の条件ですから、⑤の方向に生命エネルギーは流れますから、（4図）のH場の横門数④と命数⑤から起こってきていることを示しています。顕在数理と横門数は④になりますから、右図表には、⑦の数が働いていることを示します。生ずる⑦の破壊数など、運と建設面に働いていることを示し、顕在数理の両方を踏まえますと、老婆一体の条件がよみとれます〔「老婆」は判読どおり〕。</p><p>運命を読む場合、先ず顕在数理の命数を出し、次に潜在数理の命数の変化は、どの様な生命環境があるかをみます。次に、潜在数理の潜在の横門数と潜在の命数の環境をよんできます。以上の様に、横門数と総門数を使い分けて読むと一段と理解出来てきます。次に、もう一つの方法があります。これは、十字・十字をねじ合します。顕在の横門数④と、潜在の横門数④を加えた⑤の数をもって、生命の方向性を把握することが出来ます。</p></div>
+<div class="fig-group" id="print-page-2"><h2>プリント第2頁（No.2）</h2><p>上の画像がプリント第2頁、下がそのテキスト化です。</p></div>
+<figure><img src="yokomon-assets/print9-2.jpg" alt="数霊占術講座 第9回プリント 第2頁（No.2）" loading="lazy"><figcaption>数霊占術講座 第9回プリント 第2頁（No.2）</figcaption></figure>
+<div class="print-text" data-print-page="2"><div class="cont-page">テキスト化 ― プリント第2頁（No.2）</div><p>常に、十二支も数も十字・十字と絡らんでいきます。子の①、卯の①、午の①、酉の①という様に、四相に展開するのが基本となりますから、横門数も総門数も、四つの条件を満たさないと、本当の数理体系にはならないのです。</p><p>本人の生年⑥からみますと、デビュー作「ああ野麦峠」の言葉の条件は、（6図）の様にX型の変化態の数で形成され、そこに⑨の敗象の条件が出て来ています。この様に両方を踏まえますと、一つ一つ浮かんできます。そして、同じ様な数にみえて、それが破壊数であっても、その破壊の中に、今までの平和な領域を打ち破って出て来る新しい芽というものがあります。それは、今まで説明した、命数、横門数の顕在、潜在をとると出て来ます。</p><p>「ああ野麦峠」<br>3　3　　　11　7　2<br>⑥　　　　27＝⑨　＝33＝⑥</p><p class="figcap">（6図）<br>⑥数展開〔図: 3 1 2／4 6 8／9 2 7 の盤に斜線〕<br>横門展開〔図: × 8 7／1 6 2／5 4 9 の盤に斜線〕</p><p>古手川祐子（1図参照）<br>本名、芸名同じ。人名数⑥は、自分の先天の中にありますから、中心の生命が出やすい条件になります。女生数③、名数③になりますから、1〜5、5〜1の回転の中心に③の変形が成り立ちます。裏に隠れた⑥の破壊力から起こって来る条件で、破壊性の中の眠った「カラ」を破って出て来た生命だといえます。横門展開では、③はJ場に出て来ています。デビュー年からみますと、③は破壊ですから、（4図）の横門展開の対応で、F場⑤と重なり、五三の変化が起こっています。数の集合の条件によっては、数の質変化があります。変化しやすい数は、⑤と③で、同じ場において対応した場合は③は⑤、⑤は⑩と⑥に二股に分れます。</p><h4 class="dec-h2">☆生年波動（6年周期）女性は逆流が表面に出ます。</h4><p class="figcap">（7図）〔図: 生年波動の年表。S34年6亥→S39年5戌→S45年1戌（？）→S50年4丑（？）等の周期表、「デビュー」の注記、寅・申・辰・亥の配置図〕<br>養子数〔図: （⑤中波）2 7 9／1 ③ ⑤／× 6 8 4、（⑨寅波）8 4 6／7 9 ×／3 ⑤ 1、（よう子年）⑥ 2 4／5 7 9×／1 3 8、（生年⑥）× 1 3／4 ⑥ 8／9 2 × の4盤〕</p><p>本人は⑥年生れですから、G場の③の意味合いが、52〜57の3波動期に出て来ます。十二支では、申・寅の中作用で、物事が変転しやすい、また、吉凶が動きやすい条件です。戌の場合は、十字に流れます。（7図参照）⑤は、十二支における破壊ですから、（亥に対して巳）辰の領域は破壊されていませんから、寅のエネルギーは辰の方向に流れ、辰は申と水局の条件が起こって来る方向に流れます。53年は、⑦午の年ですから、本人の④は、辰の方向に出て来ます。十二支では寅と午が呼び合って来ます。波動は順③、申、逆⑨寅ですから、エネルギーは、申と絡らんだ数理と、寅に絡らんだ数理体系の中において、回転していることを示しています。波動期間中（7図参照）生年⑥が相互に破壊されています。中心が破壊されるということは、新しい回転が起こって来ることで、中心の⑥が破壊されると、陰数理の⑤が、十字に、2・5・8の合意域に働き始めます。デビューは、⑦午の年ですから、順逆の波動展開では、午の場所は、⑦-④の対応になっています。物事のエネルギーが新しく変化して来る所は、対応の数が⑪になる所から、二股に分れて流れが変わって来ます。潜在と顕在の条件は、⑪になる所から変わります。これは、陰数理と陽数理、また、順逆の条件も同じです。E場の⑦-④の⑪養子数の所で、⑦の年の時間帯にデビューしたことがはっきり示されています。</p><p>中作用の場合は、エネルギーの方向性と時間と十二支の条件を掴まえることです。すべての数は、場（十二支）との兼ね合いにおいて読みます。数の理は、場との兼ね合いと、二つの数の対応においてしか理は出て来ないのです。</p><h4 class="dec-h2">☆命数波動</h4><p>顕在命数②ですから、6年周期でとります。（7図参照）「52〜57まで、順⑧申、逆⑤寅ですから、2・5・8の条件にエネルギーは集中しています。生年波動と命数波動を比較します。自動的に波動の同点が木局しますから、生年波③の力が強まっています。⑤-⑨も、G場⑥へは⑤に変化し、⑨-⑤の対応になります。また、呼び合う午の③中、⑤寅の三五変化〔末尾は次頁へ続く〕</p></div>
+<div class="fig-group" id="print-page-3"><h2>プリント第3頁（No.3）</h2><p>上の画像がプリント第3頁、下がそのテキスト化です。</p></div>
+<figure><img src="yokomon-assets/print9-3.jpg" alt="数霊占術講座 第9回プリント 第3頁（No.3）" loading="lazy"><figcaption>数霊占術講座 第9回プリント 第3頁（No.3）</figcaption></figure>
+<div class="print-text" data-print-page="3"><div class="cont-page">テキスト化 ― プリント第3頁（No.3）</div><p>〔前頁より続く〕が起こってきやすい条件になっています。本人は木局の十二支をもっていますから、3-8木局の条件は、三合寅に木化の生命エネルギーが発動する時間帯です。午は火の作用ですから、（53年⑦午）木性火として、木局の理が燃え上って外部に出て来るエネルギーに変質して来る年であるといえます。生年波動の③と⑨は、表面は破壊でなくても、潜在では破壊性を呼んでいるといえます。③は⑤に、⑨は②に変質した場合、⑧を中心にして盤を展開すると②になります。②を中心にすると⑧になります。波動を読む場合は、表面の数に捉らわれますが、条件によっては裏の数が表面に出ることがありますから、裏の理を知ることです。昔の中における隠れたマイナス性が、心を呼んで来ます。心はまた、心の中における声が、声を呼んで来ますから、此の理を、波動の一つの中心の数に置いてみます。数は必ず裏を返して読みます。</p><p>命数波動の⑤は⑥、⑧は③になりやすいとすると、本人は⑥年生れですから、生年波動の③と⑨で、3・6・9に統一されて来ますから、3・6・9の条件の路線があるといえます。そこから、再度回帰して読み起こしてきます。生命回帰の条件です。</p><h4 class="dec-h2">☆潜在命数波動（5図参照）</h4><p>顕在、潜在とも同じ条件ですから、裏に隠れた動力因は③となります。命数の顕在、潜在が同数の場合は、並列数としてみますから、③は、生年ではG場で、中の条件が強まっています。命数⑨は、波動上では、⑧申、⑤寅ですから、全て破壊され、命数環境ではなく、生年にエネルギーは回帰していることを示しています。②破壊期にあり、⑦の年には、2-7火局に吉化して、芸術面として働いていますが、裏では、基礎が出来ていないことを示している、という様に、表と裏を同時に読みます。命数②の逆数は⑨です。生年ではD場の条件で、変革における条件です。②は幼いけれど、魅力がある、また、未熟だけれども魅力があると読みます。</p><h4 class="dec-h2">☆横門数からみます。4年周期です。</h4><p>横門の数の理は、順④未、逆④卯と、木局しています。本人の生年月日は木局化の条件をもっていますから、同質となり、生命エネルギーは、移行しやすい環境を示しています。生年波③と、横門波③とは、角度は違いますが、木局化しやすい質をもっています。生年波⑨と、横門波⑨とは、同質でありながら、少しねじれた条件であるといえます。⑨未は、横門数④を刺激し、破壊性はあるけれども、4-9金局し、固まりやすいといえます。（8図）⑨波展開では、生年⑥はJ場に出ます。また、H場④ですが、十二支は木局し、生命エネルギーは東、H場にありますから、此の様な場合は、破壊の中に特殊な才能があり、異常な力を発揮しやすい。H場は、物が顕われるという意味があります。破壊数でも、その年、その月、その条件の十二支があるところで、破壊数になった場合は、その破壊数の中に、プラスの要因が隠されているという様に解釈します。⑤卯波展開では、十二支の条件は三合木局して、H場の③がまた強まって来ています。これまでの説明からみて、古手川さんの場合は、③の数が強力に働いている生命質であることが、はっきりと読みとれます。</p><p class="figcap">（8図）〔図: 4年周期の波動年表（月3〜6の数列）と、⑦未波横門展開（⑥ 2 1／4 9 5／8 7 3 の盤）、⑧卯波横門展開（5 1 9／3 8 4／2 6 2 の盤）〕</p><p>以上は、命数、横門数の顕在数理と潜在数理の噛み合わせを、生年から、三波動を出しながら展開し、その見方の基本を説明しました。実際には非常に複雑です。これを正しく学術的に、物理科学の領域に援用する場合には、⑥の年の場合、中心核の生命エネルギーは6個の霊の結晶構造をもっていますから、H場（東）の④は、霊結晶が4個重なっています。B場の⑦は、7個の霊結晶（ベンゼン）の構成をもっていますから、⑦破壊ということは、1個が別次元に転換しやすい意味をもつということをみます。そのことは、量子の世界において、或る一つの衝撃波において、原子が分離しやすい条件があるという様に、破壊数の場合は、養子そのものが破壊されて、外に出て来るという理が、数の中に示されていると解いて来ますと、物理科学の領域の中においても、数を即、結晶構造化して読むことが可能なのです。命はものの世界の中にあるのですから、物理科学の中にも、共有された共通な理でなければならないのです。現在は占術講義ですから、占術面と、主に精神世界に絞って説いていますが、物理、科学のものの世界の中においてみる場合は、霊結晶の構造態として読むという方法があることを示して置きます。</p></div>
+<p class="fig-return-end"><button type="button" class="returnbtn" data-return>読んでいた段落へ戻る</button></p>
+</section>
+</main>
+<script>
+var SEGS={'9A-A':{src:'yokomon-assets/audio-a.mp3',dur:3138,label:'前半 9A-A',sub:'数霊占術講座 第9回 前半 9A-A（0:00〜52:18）',meta:'0:00〜52:18・96段落',badge:'校正済み・固定',badgeClass:'badge badge-fixed',end:'前半（校正済み・固定）はここまでです。上の「後半 9A-B」を押すと、後半（校正済み）の音声と文字に切り替わります。'},'9A-B':{src:'yokomon-assets/audio-b.mp3',dur:3123,label:'後半 9A-B',sub:'数霊占術講座 第9回 後半 9A-B（0:00〜52:03）',meta:'0:00〜52:03・91段落',badge:'校正済み',badgeClass:'badge badge-fixed',end:'後半（校正済み）はここまでです。本編は以上です。この下に、追加した「続き（未校正）」があります。'}};
+var audio=document.getElementById('audio'),playBtn=document.getElementById('playBtn'),seek=document.getElementById('seek'),cur=document.getElementById('cur'),dur=document.getElementById('dur'),followBtn=document.getElementById('followBtn');
+var seg='9A-A',positions={'9A-A':0,'9A-B':0},follow=true,current=-1,seeking=false,pendingSeek=null,pendingPlay=false;
+function paras(){return Array.prototype.slice.call(document.querySelectorAll('#paras-'+seg+' .para'))}
+function fmt(s){s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2)}
+function refreshSegUI(){
+ document.getElementById('segA').setAttribute('aria-pressed',seg==='9A-A');
+ document.getElementById('segB').setAttribute('aria-pressed',seg==='9A-B');
+ document.getElementById('playerSub').textContent=SEGS[seg].sub;
+ document.getElementById('segTitle').textContent=SEGS[seg].label;
+ document.getElementById('segMeta').textContent=SEGS[seg].meta;
+ var sb=document.getElementById('segBadge');sb.textContent=SEGS[seg].badge;sb.className=SEGS[seg].badgeClass;
+ document.getElementById('segEnd').textContent=SEGS[seg].end;
+ document.getElementById('paras-9A-A').hidden=seg!=='9A-A';
+ document.getElementById('paras-9A-B').hidden=seg!=='9A-B';
+ document.getElementById('continuation').hidden=seg!=='9A-B';
+ seek.max=SEGS[seg].dur;dur.textContent=fmt(SEGS[seg].dur);
+}
+function switchSeg(next,seekTo,play){
+ if(next===seg){if(seekTo!=null)audio.currentTime=seekTo;if(play)audio.play();update(true);return}
+ positions[seg]=audio.currentTime;seg=next;current=-1;refreshSegUI();
+ pendingSeek=seekTo!=null?seekTo:(positions[seg]||0);pendingPlay=!!play;
+ audio.src=SEGS[seg].src;audio.load();
+ seek.value=Math.floor(pendingSeek);cur.textContent=fmt(pendingSeek);
+}
+audio.addEventListener('loadedmetadata',function(){
+ seek.max=Math.floor(audio.duration);dur.textContent=fmt(audio.duration);
+ audio.playbackRate=Number(document.getElementById('speed').value);
+ if(pendingSeek!=null){audio.currentTime=pendingSeek;pendingSeek=null}
+ if(pendingPlay){pendingPlay=false;audio.play()}
+ update(true);
+});
+playBtn.addEventListener('click',function(){if(audio.paused){audio.play()}else{audio.pause()}});
+audio.addEventListener('play',function(){playBtn.textContent='❚❚';playBtn.setAttribute('aria-label','一時停止')});
+audio.addEventListener('pause',function(){playBtn.textContent='▶';playBtn.setAttribute('aria-label','再生')});
+audio.addEventListener('ended',function(){playBtn.textContent='▶';positions[seg]=0;if(seg==='9A-A')switchSeg('9A-B',0,false)});
+document.getElementById('segA').addEventListener('click',function(){switchSeg('9A-A',null,false)});
+document.getElementById('segB').addEventListener('click',function(){switchSeg('9A-B',null,false)});
+seek.addEventListener('input',function(){seeking=true;cur.textContent=fmt(seek.value)});
+seek.addEventListener('change',function(){audio.currentTime=Number(seek.value);seeking=false;if(typeof curPanel!=='undefined'&&curPanel!=='panel-main')anchor={seg:seg,start:audio.currentTime};update(true)});
+document.getElementById('backBtn').addEventListener('click',function(){audio.currentTime=Math.max(0,audio.currentTime-15);update(true)});
+document.getElementById('fwdBtn').addEventListener('click',function(){audio.currentTime=Math.min(audio.duration||SEGS[seg].dur,audio.currentTime+15);update(true)});
+followBtn.addEventListener('click',function(){follow=!follow;followBtn.setAttribute('aria-pressed',follow);followBtn.textContent='文字を追う：'+(follow?'オン':'オフ');if(follow)update(true)});
+document.getElementById('speed').addEventListener('change',function(e){audio.playbackRate=Number(e.target.value)});
+var fs=18;
+function setFs(v){fs=Math.min(24,Math.max(15,v));document.documentElement.style.setProperty('--fs',fs+'px')}
+document.getElementById('fontUp').addEventListener('click',function(){setFs(fs+1)});
+document.getElementById('fontDown').addEventListener('click',function(){setFs(fs-1)});
+function jump(p){switchSeg(p.getAttribute('data-seg'),Number(p.getAttribute('data-start')),true);update(true)}
+document.querySelectorAll('.para').forEach(function(p){p.addEventListener('click',function(e){if(e.target.closest('button,textarea,.proof-editor'))return;jump(p)});p.addEventListener('keydown',function(e){if(e.target.closest('button,textarea,.proof-editor'))return;if(e.key==='Enter'||e.key===' '){e.preventDefault();jump(p)}})});
+window.hengSwitchSeg=switchSeg;
+function update(force){
+ var t=audio.currentTime,ps=paras();
+ if(!seeking){seek.value=Math.floor(t);cur.textContent=fmt(t)}
+ var idx=-1;
+ for(var i=0;i<ps.length;i++){if(t>=Number(ps[i].getAttribute('data-start')))idx=i}
+ if(idx!==current||force){
+  current=idx;
+  ps.forEach(function(p,i){p.classList.toggle('active',i===idx)});
+  if(follow&&idx>=0&&!audio.paused&&!document.querySelector('.para.editing,.cont-wrap.editing')&&document.getElementById('panel-main').classList.contains('active')){
+   var el=ps[idx],r=el.getBoundingClientRect(),bar=document.querySelector('.playerbar').offsetHeight;
+   if(r.top<bar+20||r.bottom>window.innerHeight-40){window.scrollTo({top:window.scrollY+r.top-bar-30,behavior:'smooth'})}
+  }
+ }
+}
+audio.addEventListener('timeupdate',function(){positions[seg]=audio.currentTime;update(false)});
+var tabs=document.querySelectorAll('.tab');
+var curPanel='panel-main',lastTextPanel='panel-main';
+var anchor={seg:seg,start:0};
+function barH(){return document.querySelector('.playerbar').offsetHeight}
+function scrollToEl(el){if(!el)return;window.scrollTo({top:el.getBoundingClientRect().top+window.scrollY-barH()-16,behavior:'instant'})}
+function panelParas(pid){return Array.prototype.slice.call(document.querySelectorAll('#'+pid+' [data-start]'))}
+function visibleAnchor(pid){
+ var ps=panelParas(pid).filter(function(p){return p.offsetParent!==null});
+ for(var i=0;i<ps.length;i++){if(ps[i].getBoundingClientRect().bottom>barH()+24)return{seg:ps[i].getAttribute('data-seg'),start:Number(ps[i].getAttribute('data-start'))}}
+ return ps.length?{seg:ps[ps.length-1].getAttribute('data-seg'),start:Number(ps[ps.length-1].getAttribute('data-start'))}:null;
+}
+function paraAt(pid,sg,t){
+ var ps=panelParas(pid).filter(function(p){return p.getAttribute('data-seg')===sg});
+ var best=ps[0]||null;
+ for(var i=0;i<ps.length;i++){if(Number(ps[i].getAttribute('data-start'))<=t)best=ps[i]}
+ return best;
+}
+function markActive(pid,el){
+ panelParas(pid).forEach(function(p){p.classList.toggle('active',p===el)});
+}
+function switchPanel(pid){
+ if(pid===curPanel){return}
+ // 読んでいた位置を記録（再生中は再生位置、停止中は画面に見えている段落）
+ if(!audio.paused){anchor={seg:seg,start:audio.currentTime}}
+ else if(curPanel==='panel-main'){
+   var va=visibleAnchor(curPanel);
+   if(va){
+     // 表示中の段落が前のアンカー時刻を含む場合は、より細かい元のアンカーを保つ
+     var next=Infinity;
+     panelParas(curPanel).forEach(function(p){var st=Number(p.getAttribute('data-start'));if(p.getAttribute('data-seg')===va.seg&&st>va.start&&st<next)next=st});
+     if(!(anchor.seg===va.seg&&anchor.start>=va.start&&anchor.start<next))anchor=va;
+   }
+ }
+ if(curPanel==='panel-main')lastTextPanel=curPanel;
+ tabs.forEach(function(x){x.setAttribute('aria-selected',x.getAttribute('data-panel')===pid?'true':'false')});
+ var mainTab=document.querySelector('[data-panel="panel-main"]');if(mainTab)mainTab.textContent=(pid==='panel-main'?'本編':'本文へ戻る');
+ document.querySelectorAll('.panel').forEach(function(p){p.classList.toggle('active',p.id===pid)});
+ curPanel=pid;
+ if(pid==='panel-main'){
+   lastTextPanel=pid;
+   if(audio.paused&&anchor.seg!==seg){switchSeg(anchor.seg,anchor.start,false)}
+   var t=audio.paused?anchor.start:audio.currentTime;
+   var el=paraAt(pid,anchor.seg,t);
+   if(el){var d=el.closest('details');if(d)d.open=true;markActive(pid,el);scrollToEl(el)}
+   if(pid==='panel-main')update(true);
+ }else{
+   var panel=document.getElementById(pid);
+   window.scrollTo({top:panel.getBoundingClientRect().top+window.scrollY-barH()-10,behavior:'instant'});
+ }
+}
+tabs.forEach(function(tab){tab.addEventListener('click',function(){switchPanel(tab.getAttribute('data-panel'))})});
+document.querySelectorAll('[data-return]').forEach(function(b){b.addEventListener('click',function(){switchPanel(lastTextPanel)})});
+var lb=document.createElement('div');lb.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:100;display:none;overflow:auto;padding:16px;cursor:zoom-out';
+var lbImg=document.createElement('img');lbImg.style.cssText='display:block;width:min(1500px,260vw);max-width:none;margin:0 auto;background:#fff;border-radius:8px';lb.appendChild(lbImg);document.body.appendChild(lb);
+lb.addEventListener('click',function(){lb.style.display='none'});
+document.querySelectorAll('figure img').forEach(function(img){img.style.cursor='zoom-in';img.addEventListener('click',function(){lbImg.src=img.src;lbImg.alt=img.alt;lb.style.display='block';lb.scrollTop=0;lb.scrollLeft=0})});
+document.querySelectorAll('[data-goto-cont]').forEach(function(b){b.addEventListener('click',function(){
+ switchSeg('9A-B',null,false);
+ setTimeout(function(){scrollToEl(document.getElementById('continuation'))},80);
+})});
+document.querySelectorAll('[data-goto-fig]').forEach(function(b){b.addEventListener('click',function(){
+ switchPanel('panel-fig');
+})});
+document.querySelectorAll('[data-goto-fig-page]').forEach(function(b){b.addEventListener('click',function(){
+ switchPanel('panel-fig');
+ var el=document.getElementById('print-page-'+b.getAttribute('data-goto-fig-page'));
+ if(el)setTimeout(function(){scrollToEl(el)},30);
+})});
+audio.addEventListener('pause',function(){if(curPanel!=='panel-main')anchor={seg:seg,start:audio.currentTime}});
+refreshSegUI();
+</script>
+<script>
+(function(){
+"use strict";
+var audio=document.getElementById("audio");
+
+function cleanText(el){
+  if(!el)return "";
+  var clone=el.cloneNode(true);
+  clone.querySelectorAll(".numcheck,.editbtn,.edited-badge,.proof-editor,button").forEach(function(n){n.remove();});
+  return clone.textContent.replace(/^\s+|\s+$/g,"");
+}
+function buildText(){
+  var lines=[];
+  lines.push("横門数マガジン");
+  lines.push("数霊占術講座 第9回 横門数 ― 田上先生の講義");
+  lines.push("");
+  lines.push("【本編】");
+  [["9A-A","前半 9A-A（0:00〜52:18）校正済み・固定"],["9A-B","後半 9A-B（0:00〜52:03）校正済み"]].forEach(function(pair){
+    lines.push("");lines.push("［"+pair[1]+"］");lines.push("");
+    document.querySelectorAll('#paras-'+pair[0]+' .para').forEach(function(el){
+      var t=el.querySelector(".ptime");
+      var stamp=t?cleanText(t):"";
+      lines.push(stamp+" "+cleanText(el.querySelector("p")));
+      lines.push("");
+    });
+  });
+  lines.push("");
+  lines.push("【続き（未校正・追加）― 古手川祐子さんの横門数の波動】");
+  lines.push("講義プリント第2頁「生年波動」から第3頁「横門数からみます」までの文字起こし。まだ校正していません。校正済みなのは音声の部分（前半・後半）だけです。");
+  lines.push("");
+  var cont=document.getElementById("continuation");
+  if(cont){
+    cont.querySelectorAll(".cont-page,.cont-h2,p").forEach(function(el){
+      if(el.closest(".cont-head")||el.closest(".cont-end"))return;
+      var s=cleanText(el);
+      if(s){lines.push(s);lines.push("");}
+    });
+  }
+  lines.push("横門数の波動の続き（未校正）はここまでです。");
+  lines.push("");
+  lines.push("【プリント第1〜3頁 テキスト化】");
+  lines.push("数霊占術講座 第9回プリント第1頁から第3頁までの文字起こしです。未校正です。");
+  lines.push("");
+  document.querySelectorAll("#panel-fig .print-text").forEach(function(sec){
+    sec.querySelectorAll(".cont-page,.dec-h2,p").forEach(function(el){
+      var t=cleanText(el);
+      if(t){lines.push(t);lines.push("");}
+    });
+  });
+  return lines.join("\n").replace(/\n{3,}/g,"\n\n").trim()+"\n";
+}
+
+/* ---------- 直し（聞きながら直す） ---------- */
+var originals={},edits={},drafts={},openItem=null;
+var STORAGE_KEY="heng-men-shu-magazinshi-zuo-edits-v1";
+var storageOK=true,lastSavedAt=null,restoredCount=0,restoredDraftCount=0;
+function persistEdits(){
+  try{
+    if(!editCount()&&!Object.keys(drafts).length){window.localStorage.removeItem(STORAGE_KEY);lastSavedAt=null;}
+    else{
+      lastSavedAt=new Date().toISOString();
+      window.localStorage.setItem(STORAGE_KEY,JSON.stringify({version:1,savedAt:lastSavedAt,edits:edits,drafts:drafts}));
+    }
+    storageOK=true;
+  }catch(e){storageOK=false;}
+  return storageOK;
+}
+function savedTimeLabel(){
+  if(!lastSavedAt)return "";
+  var d=new Date(lastSavedAt);
+  if(isNaN(d.getTime()))return "";
+  return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);
+}
+
+var toastEl=document.createElement("div");
+toastEl.className="proof-toast";toastEl.setAttribute("role","status");
+document.body.appendChild(toastEl);
+var toastTimer=null;
+function toast(msg){
+  toastEl.textContent=msg;toastEl.classList.add("show");
+  if(toastTimer)clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){toastEl.classList.remove("show");},3000);
+}
+
+var dock=document.createElement("div");
+dock.className="editdock";dock.hidden=true;
+dock.innerHTML='<span class="editdock-count"></span><button type="button" data-copy-edits>直した分をコピー</button><button type="button" data-download-edits>ダウンロード</button>';
+document.body.appendChild(dock);
+
+function editCount(){return Object.keys(edits).length;}
+function refreshStatus(){
+  var n=editCount();
+  var dn=Object.keys(drafts).length;
+  var when=savedTimeLabel();
+  var msg;
+  if(!storageOK){
+    msg=n?("直した段落："+n+"件。ただしこの端末内への自動保存ができませんでした。閉じる前に「直した分だけコピー」かダウンロードで渡してください。")
+         :"まだ直しはありません。この端末内への自動保存が使えないため、直したら閉じる前にコピーかダウンロードで渡してください。";
+  }else if(n){
+    msg="直した段落："+n+"件。この端末内に自動保存済み"+(when?"（"+when+"）":"")+"です。画面を閉じて開き直しても読み戻されます。"
+      +(restoredCount?"前回の直し"+restoredCount+"件を読み戻しました。":"")
+      +(dn?"書きかけの下書き"+dn+"件も保存済みです。":"")
+      +"渡すときは「直した分だけコピー」かダウンロードを使ってください。";
+  }else if(dn){
+    msg="書きかけの下書き"+dn+"件をこの端末内に自動保存済み"+(when?"（"+when+"）":"")+"です。同じ段落の「直す」を押すと続きから直せます。";
+  }else{
+    msg="まだ直しはありません。段落の時刻の下にある「直す」を押すと、音声が止まって文字を直せます。直しはこの端末内に自動保存され、閉じて開き直しても残ります。";
+  }
+  document.querySelectorAll(".proof-status").forEach(function(el){
+    el.textContent=msg;el.classList.toggle("saved",n>0);
+  });
+  document.querySelectorAll("[data-copy-edits],[data-download-edits]").forEach(function(b){b.disabled=!n;});
+  dock.hidden=!n;
+  dock.querySelector(".editdock-count").textContent=n+"件"+(storageOK?"・保存済み":"・未保存");
+  document.body.classList.toggle("has-edits",n>0);
+}
+
+function buildEditsText(){
+  var ids=Object.keys(edits).sort(function(a,b){return edits[a].order-edits[b].order;});
+  var lines=[];
+  lines.push("横門数マガジン 直した分（"+ids.length+"段落）");
+  lines.push("数霊占術講座 第9回 横門数 ― 田上先生の講義");
+  lines.push("元の文と、直した文を並べています。");
+  lines.push("");
+  ids.forEach(function(id){
+    var e=edits[id];
+    lines.push(e.label);
+    lines.push("直す前："+e.before);
+    lines.push("直した後："+e.after);
+    lines.push("");
+  });
+  return lines.join("\n").trim()+"\n";
+}
+
+function copyString(text,doneMsg){
+  function done(){toast(doneMsg);}
+  function fallback(){
+    var ta=document.createElement("textarea");
+    ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+    document.body.appendChild(ta);ta.focus();ta.select();
+    var ok=false;
+    try{ok=document.execCommand("copy");}catch(e){}
+    document.body.removeChild(ta);
+    if(ok)done();else toast("コピーできませんでした。ダウンロードを使ってください");
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done,fallback);
+  }else fallback();
+}
+function downloadString(text,name){
+  var blob=new Blob([text],{type:"text/plain;charset=utf-8"});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement("a");
+  a.href=url;a.download=name;
+  document.body.appendChild(a);a.click();
+  setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(url);},800);
+  toast("ダウンロードしました（"+name+"）");
+}
+function copyText(){
+  var n=editCount();
+  copyString(buildText(),n?("全文をコピーしました（直した分"+n+"件を反映済み）"):"全文をコピーしました（音声の前半・後半は校正済み、続き・プリントは未校正）");
+}
+function downloadText(){
+  var n=editCount();
+  downloadString(buildText(),n?"横門数_全文_直し反映.txt":"横門数_全文.txt");
+}
+function copyEdits(){
+  if(!editCount()){toast("まだ直しがありません");return;}
+  copyString(buildEditsText(),"直した分"+editCount()+"件をコピーしました。チャットに貼って渡してください");
+}
+function downloadEdits(){
+  if(!editCount()){toast("まだ直しがありません");return;}
+  downloadString(buildEditsText(),"横門数_直した分.txt");
+}
+document.querySelectorAll("[data-copy]").forEach(function(b){b.addEventListener("click",copyText);});
+document.querySelectorAll("[data-download]").forEach(function(b){b.addEventListener("click",downloadText);});
+document.addEventListener("click",function(e){
+  if(e.target.closest("[data-copy-edits]"))copyEdits();
+  else if(e.target.closest("[data-download-edits]"))downloadEdits();
+  else if(e.target.closest("[data-clear-edits]"))askClearEdits();
+});
+
+/* 直しを全部消す確認（画面の中の確認） */
+var modal=document.createElement("div");
+modal.className="proof-modal";modal.setAttribute("role","dialog");modal.setAttribute("aria-modal","true");
+modal.innerHTML='<div class="proof-dialog"><p></p><div class="row"><button type="button" class="yes">直しを全部消す</button><button type="button" class="no">やめる</button></div></div>';
+document.body.appendChild(modal);
+modal.querySelector(".no").addEventListener("click",function(){modal.classList.remove("open");});
+modal.addEventListener("click",function(e){if(e.target===modal)modal.classList.remove("open");});
+modal.querySelector(".yes").addEventListener("click",function(){
+  modal.classList.remove("open");
+  if(openItem)closeEditor(openItem,false);
+  Object.keys(edits).forEach(function(id){
+    var it=items[id];
+    if(it){it.textEl.textContent=originals[id].before;markItem(it);}
+  });
+  edits={};drafts={};restoredCount=0;restoredDraftCount=0;persistEdits();refreshStatus();
+  toast(storageOK?"直しを全部消して、元の文に戻しました（保存分も消しました）":"直しを全部消して、元の文に戻しました");
+});
+function askClearEdits(){
+  if(!editCount()){toast("まだ直しがありません");return;}
+  modal.querySelector("p").textContent="直した分"+editCount()+"件を全部消して、元の文に戻しますか？この端末内に自動保存された分も消え、消すと戻りません。";
+  modal.classList.add("open");
+  modal.querySelector(".no").focus();
+}
+
+var items={};
+function markItem(item){
+  var done=!!edits[item.id];
+  item.host.classList.toggle("edited",done);
+  item.badge.hidden=!done;
+  item.btn.textContent=done?"直し直す":"直す";
+}
+function closeEditor(item,save){
+  if(!item||!item.editor)return true;
+  if(save){
+    var val=item.textarea.value.replace(/^\s+|\s+$/g,"");
+    if(!val){toast("文字が空です。直した文を入れてください");item.textarea.focus();return false;}
+    if(val===originals[item.id].before){
+      delete edits[item.id];
+      item.textEl.textContent=originals[item.id].before;
+    }else{
+      edits[item.id]={label:item.label,before:originals[item.id].before,after:val,order:item.order};
+      item.textEl.textContent=val;
+    }
+    delete drafts[item.id];
+    persistEdits();
+    markItem(item);refreshStatus();
+  }
+  var resume=item.resume;
+  item.editor.remove();item.editor=null;item.textarea=null;
+  item.textEl.style.display="";
+  item.host.classList.remove("editing");
+  if(openItem===item)openItem=null;
+  if(resume&&audio.paused)audio.play();
+  return true;
+}
+function openEditor(item){
+  if(openItem===item)return;
+  if(openItem&&!closeEditor(openItem,true))return;
+  item.resume=!audio.paused;
+  audio.pause();
+  var editor=document.createElement("div");
+  editor.className="proof-editor";
+  var note=document.createElement("p");
+  note.className="ed-note";
+  note.textContent=item.seg
+    ?"音声は止まっています。文字を直して「直しを入れる」を押してください。書きかけもこの端末内に自動保存されます。聞き直すときは「ここから聞く」を押すと、この段落の頭から再生します。直しても元の文は消えず、元の文と並べて渡せます。"
+    :"文字を直して「直しを入れる」を押してください。書きかけもこの端末内に自動保存されます。直しても元の文は消えず、元の文と並べて渡せます。";
+  var ta=document.createElement("textarea");
+  ta.value=(drafts[item.id]!=null?drafts[item.id]:cleanText(item.textEl));
+  ta.rows=Math.min(14,Math.max(4,Math.ceil(ta.value.length/26)));
+  ta.setAttribute("aria-label",item.label+" の文字を直す");
+  var draftTimer=null;
+  ta.addEventListener("input",function(){
+    drafts[item.id]=ta.value;
+    if(draftTimer)clearTimeout(draftTimer);
+    draftTimer=setTimeout(function(){persistEdits();refreshStatus();},300);
+  });
+  var actions=document.createElement("div");
+  actions.className="ed-actions";
+  var saveBtn=document.createElement("button");
+  saveBtn.type="button";saveBtn.className="ed-save";saveBtn.textContent="直しを入れる";
+  saveBtn.addEventListener("click",function(){
+    var wasEdited=!!edits[item.id];
+    if(closeEditor(item,true)){
+      toast(edits[item.id]?("直しを入れて、この端末内に保存しました（直した分 "+editCount()+"件）"):(wasEdited?"元の文に戻しました":"変わっていません"));
+    }
+  });
+  actions.appendChild(saveBtn);
+  if(item.seg){
+    var playBtn=document.createElement("button");
+    playBtn.type="button";playBtn.className="ed-play";playBtn.textContent="ここから聞く";
+    playBtn.addEventListener("click",function(){
+      item.resume=false;
+      if(window.hengSwitchSeg)window.hengSwitchSeg(item.seg,item.start,true);
+      else{audio.currentTime=item.start;audio.play();}
+      toast(item.label+" から再生しています。聞きながら直せます");
+    });
+    actions.appendChild(playBtn);
+  }
+  var cancelBtn=document.createElement("button");
+  cancelBtn.type="button";cancelBtn.className="ed-cancel";cancelBtn.textContent="やめる";
+  cancelBtn.addEventListener("click",function(){delete drafts[item.id];persistEdits();closeEditor(item,false);refreshStatus();});
+  actions.appendChild(cancelBtn);
+  if(edits[item.id]){
+    var resetBtn=document.createElement("button");
+    resetBtn.type="button";resetBtn.className="ed-reset";resetBtn.textContent="元の文に戻す";
+    resetBtn.addEventListener("click",function(){
+      item.textarea.value=originals[item.id].before;
+      if(closeEditor(item,true))toast("元の文に戻しました");
+    });
+    actions.appendChild(resetBtn);
+  }
+  editor.appendChild(ta);editor.appendChild(note);editor.appendChild(actions);
+  item.editor=editor;item.textarea=ta;
+  item.textEl.style.display="none";
+  item.host.classList.add("editing");
+  item.textEl.parentNode.insertBefore(editor,item.textEl.nextSibling);
+  openItem=item;
+  ta.focus();
+  var bar=document.querySelector(".playerbar");
+  var r=editor.getBoundingClientRect(),barH=bar?bar.offsetHeight:0;
+  if(r.top<barH+16)window.scrollTo({top:window.scrollY+r.top-barH-24,behavior:"smooth"});
+}
+
+var orderSeq=0;
+function makeEditable(id,label,host,textEl,btnParent,seg,start){
+  var item={id:id,label:label,host:host,textEl:textEl,seg:seg||null,start:start||0,order:orderSeq++,editor:null,textarea:null,resume:false};
+  originals[id]={before:cleanText(textEl)};
+  var btn=document.createElement("button");
+  btn.type="button";btn.className="editbtn";btn.textContent="直す";
+  btn.setAttribute("aria-label",label+" の文字を直す");
+  btn.addEventListener("click",function(e){e.stopPropagation();openEditor(item);});
+  var badge=document.createElement("span");
+  badge.className="edited-badge";badge.textContent="直し済み";badge.hidden=true;
+  btnParent.appendChild(btn);btnParent.appendChild(badge);
+  item.btn=btn;item.badge=badge;
+  items[id]=item;
+  return item;
+}
+
+/* 本編（前半・後半）の段落 */
+document.querySelectorAll(".para").forEach(function(el){
+  var seg=el.getAttribute("data-seg"),start=Number(el.getAttribute("data-start"));
+  var stamp=cleanText(el.querySelector(".ptime"));
+  makeEditable(seg+"-"+start,stamp,el,el.querySelector("p"),el.querySelector(".ptime"),seg,start);
+});
+/* 続き（未校正）の段落 */
+var contEl=document.getElementById("continuation");
+if(contEl){
+  var contIndex=0;
+  contEl.querySelectorAll(".cont-h2,p").forEach(function(el){
+    if(el.closest(".cont-head")||el.closest(".cont-end"))return;
+    contIndex++;
+    var wrap=document.createElement("div");
+    wrap.className="cont-wrap";
+    el.parentNode.insertBefore(wrap,el);
+    wrap.appendChild(el);
+    var tools=document.createElement("div");
+    tools.className="cont-tools";
+    wrap.appendChild(tools);
+    makeEditable("cont-"+contIndex,"【続き（未校正）】",wrap,el,tools,null,0);
+  });
+}
+
+/* 端末内に保存された直し・下書きを読み戻す */
+(function restoreEdits(){
+  var raw=null;
+  try{raw=window.localStorage.getItem(STORAGE_KEY);}catch(e){storageOK=false;}
+  if(!raw)return;
+  var data=null;
+  try{data=JSON.parse(raw);}catch(e){return;}
+  if(!data||typeof data!=="object")return;
+  lastSavedAt=data.savedAt||null;
+  var savedEdits=(data.edits&&typeof data.edits==="object")?data.edits:{};
+  Object.keys(savedEdits).forEach(function(id){
+    var e=savedEdits[id],it=items[id];
+    if(!it||!e||typeof e.after!=="string"||!e.after)return;
+    if(e.before!==originals[id].before)return;
+    edits[id]={label:it.label,before:originals[id].before,after:e.after,order:it.order};
+    it.textEl.textContent=e.after;
+    markItem(it);
+    restoredCount++;
+  });
+  var savedDrafts=(data.drafts&&typeof data.drafts==="object")?data.drafts:{};
+  Object.keys(savedDrafts).forEach(function(id){
+    if(items[id]&&typeof savedDrafts[id]==="string"){drafts[id]=savedDrafts[id];restoredDraftCount++;}
+  });
+})();
+window.addEventListener("beforeunload",function(e){
+  if(!storageOK&&(editCount()||Object.keys(drafts).length)){e.preventDefault();e.returnValue="";}
+});
+refreshStatus();
+/* 読み戻した直しの件数は、末尾の折りたたみ内の表示で知らせる */
+})();
+</script>
+</body></html>
