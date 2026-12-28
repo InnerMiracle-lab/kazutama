@@ -1606,6 +1606,7 @@ function renderTainai(birthYN, birthYZ, birthSy, currentSy, sex, birthTaio, birt
     `破壊数（月）(✕): <span style="color:var(--hakai)">${hakaiArrMonth||'なし'}</span>　` +
     `準破壊数(▲▲): <span style="color:var(--taio);font-weight:700">${junHakaiArr||'なし'}</span>　` +
     `対応破壊(▲): <span style="color:var(--taio)">${taioArr||'なし'}</span>　` +
+    `C波動の破壊年(▼): 毎年波動の数が破壊数に当たる年　` +
     ((birthCover && birthCover.size) ? `合局カバー(◎・吉数): <span style="color:#b8860b;font-weight:700">${[...birthCover].map(v=>NUMS[v]||v).join('・')}</span>　` : '') +
     `性別: ${sex==='M'?'男性':'女性'}`;
   function markStr(n, z, hakai, taio, delta, cover) {
@@ -1684,7 +1685,8 @@ function renderTainai(birthYN, birthYZ, birthSy, currentSy, sex, birthTaio, birt
     const tdM = tr.insertCell();
     const mainCover = !r.mainHakai && birthCover && birthCover.has(r.main.n);
     const mainDelta = !r.mainHakai && !taio && !mainCover && getBirthHakai(r.main.n, r.main.z).has(birthYN);
-    tdM.textContent = markStr(r.main.n, r.main.z, r.mainHakai, taio, mainDelta, mainCover);
+    tdM.textContent = r.mainHakai ? '▼' + (NUMS[r.main.n]||r.main.n) + '×' + r.main.z : markStr(r.main.n, r.main.z, r.mainHakai, taio, mainDelta, mainCover);
+    if (r.mainHakai) tdM.title = 'C波動の破壊年';
     if (auxCyc) {
       const tdA = tr.insertCell();
       if (r.auxStart) { tdA.textContent = auxLabel(r); tdA.style.cssText = 'font-size:12px;color:#555;white-space:nowrap'; }
@@ -1918,7 +1920,7 @@ function renderTainai(birthYN, birthYZ, birthSy, currentSy, sex, birthTaio, birt
         row.className = 'tainai-year-memo';
         const lbl = document.createElement('span');
         lbl.className = 'tainai-year-label';
-        const mark = rr.mainHakai ? '✕' : '▲';
+        const mark = rr.mainHakai ? '▼×' : '▲';
         lbl.textContent = `${rr.calYear} ${mark}${NUMS[rr.main.n]}${rr.main.z}`;
         if (rr.mainHakai) lbl.style.color = 'var(--hakai)';
         else lbl.style.color = 'var(--taio)';
