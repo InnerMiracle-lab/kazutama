@@ -963,6 +963,7 @@ function renderTainai(birthYN, birthYZ, birthSy, currentSy, sex, birthTaio, birt
     `破壊数（月）(✕): <span style="color:var(--hakai)">${hakaiArrMonth||'なし'}</span>　` +
     `準破壊数(▲▲): <span style="color:var(--taio);font-weight:700">${junHakaiArr||'なし'}</span>　` +
     `対応破壊(▲): <span style="color:var(--taio)">${taioArr||'なし'}</span>　` +
+    `C波動の破壊年(▼は西暦年に付く)　` +
     `性別: ${sex==='M'?'男性':'女性'}`;
   function markStr(n, z, hakai, taio, delta) {
     const m = hakai ? '✕' : taio ? '▲' : delta ? '△' : '';
@@ -1032,7 +1033,8 @@ function renderTainai(birthYN, birthYZ, birthSy, currentSy, sex, birthTaio, birt
     if (r.blkStart) tr.style.borderTop = '2px solid var(--blue)';
 
     const tdY = tr.insertCell();
-    tdY.textContent = '　' + r.calYear + (r.isNow ? '★' : '');
+    tdY.textContent = (r.mainHakai ? '▼' : '　') + r.calYear + (r.isNow ? '★' : '');
+    if (r.mainHakai) tdY.title = 'C波動の破壊年';
 
     const tdM = tr.insertCell();
     const mainDelta = !r.mainHakai && !taio && getBirthHakai(r.main.n, r.main.z).has(birthYN);
