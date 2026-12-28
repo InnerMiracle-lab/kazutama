@@ -613,7 +613,7 @@ const FIELD=['J','E','G','H','A','C','D','F','B'];
 const state={adjY:0,adjM:0,adjD:0,sex:'M'};
 
 // 破壊数・対応破壊数を保持するグローバル
-let g_hakai=new Set(), g_taio=new Set(), g_junHakai=new Set();
+let g_hakai=new Set(), g_hakaiYear=new Set(), g_hakaiMonth=new Set(), g_taio=new Set(), g_junHakai=new Set();
 
 // ════════════════════════════════
 // 画数オーバーライド（手動調整 + 漢字追加）
@@ -657,7 +657,8 @@ function chipClass(val){
   return 'red';
 }
 function chipMark(val){
-  if(g_hakai.has(val)) return '✕';
+  if(g_hakaiYear.has(val)) return '✕';
+  if(g_hakaiMonth.has(val)) return '(✕)';
   if(g_taio.has(val)) return '▲';
   return '';
 }
@@ -743,17 +744,17 @@ function analyze(){
   const setT=(id,val)=>{const el=document.getElementById(id);el.innerHTML='';if(val!==null){el.appendChild(makeTotalChip(String(val)));}};
   setT('surnameTotal', cleanName(surname)?s.total:null);
   const sr=document.getElementById('surnameReduced');sr.innerHTML='';
-  if(cleanName(surname)){const c=document.createElement('div');c.className='chip reduced-big'+(g_hakai.has(s.reducedTotal)?' hakai':g_taio.has(s.reducedTotal)?' taio':'');if(g_hakai.has(s.reducedTotal)){const m=document.createElement('span');m.className='mark';m.textContent='✕';c.appendChild(m);}else if(g_taio.has(s.reducedTotal)){const m=document.createElement('span');m.className='mark';m.textContent='▲';c.appendChild(m);}c.appendChild(document.createTextNode(s.reducedTotal));sr.appendChild(c);}
+  if(cleanName(surname)){const c=document.createElement('div');c.className='chip reduced-big'+(g_hakai.has(s.reducedTotal)?' hakai':g_taio.has(s.reducedTotal)?' taio':'');if(g_hakai.has(s.reducedTotal)){const m=document.createElement('span');m.className='mark';m.textContent=g_hakaiYear.has(s.reducedTotal)?'✕':'(✕)';c.appendChild(m);}else if(g_taio.has(s.reducedTotal)){const m=document.createElement('span');m.className='mark';m.textContent='▲';c.appendChild(m);}c.appendChild(document.createTextNode(s.reducedTotal));sr.appendChild(c);}
 
   // 名合計・単数化
   setT('givenTotal', cleanName(given)?g.total:null);
   const gr=document.getElementById('givenReduced');gr.innerHTML='';
-  if(cleanName(given)){const c=document.createElement('div');c.className='chip reduced-big'+(g_hakai.has(g.reducedTotal)?' hakai':g_taio.has(g.reducedTotal)?' taio':'');if(g_hakai.has(g.reducedTotal)){const m=document.createElement('span');m.className='mark';m.textContent='✕';c.appendChild(m);}else if(g_taio.has(g.reducedTotal)){const m=document.createElement('span');m.className='mark';m.textContent='▲';c.appendChild(m);}c.appendChild(document.createTextNode(g.reducedTotal));gr.appendChild(c);}
+  if(cleanName(given)){const c=document.createElement('div');c.className='chip reduced-big'+(g_hakai.has(g.reducedTotal)?' hakai':g_taio.has(g.reducedTotal)?' taio':'');if(g_hakai.has(g.reducedTotal)){const m=document.createElement('span');m.className='mark';m.textContent=g_hakaiYear.has(g.reducedTotal)?'✕':'(✕)';c.appendChild(m);}else if(g_taio.has(g.reducedTotal)){const m=document.createElement('span');m.className='mark';m.textContent='▲';c.appendChild(m);}c.appendChild(document.createTextNode(g.reducedTotal));gr.appendChild(c);}
 
   // 人名数・単数化
   setT('fullTotal', cleanName(surname+given)?total:null);
   const fr=document.getElementById('fullReduced');fr.innerHTML='';
-  if(cleanName(surname+given)){const rv=r9name(total);const c=document.createElement('div');c.className='chip reduced-big'+(g_hakai.has(rv)?' hakai':g_taio.has(rv)?' taio':'');if(g_hakai.has(rv)){const m=document.createElement('span');m.className='mark';m.textContent='✕';c.appendChild(m);}else if(g_taio.has(rv)){const m=document.createElement('span');m.className='mark';m.textContent='▲';c.appendChild(m);}c.appendChild(document.createTextNode(rv));fr.appendChild(c);}
+  if(cleanName(surname+given)){const rv=r9name(total);const c=document.createElement('div');c.className='chip reduced-big'+(g_hakai.has(rv)?' hakai':g_taio.has(rv)?' taio':'');if(g_hakai.has(rv)){const m=document.createElement('span');m.className='mark';m.textContent=g_hakaiYear.has(rv)?'✕':'(✕)';c.appendChild(m);}else if(g_taio.has(rv)){const m=document.createElement('span');m.className='mark';m.textContent='▲';c.appendChild(m);}c.appendChild(document.createTextNode(rv));fr.appendChild(c);}
 
   // 各字単数化（内部用）
   const rd=document.getElementById('reducedDigits');rd.innerHTML='';
@@ -1645,7 +1646,7 @@ function render(){
   const junHakai=new Set([...taioFromYear].filter(v=>taioFromMonth.has(v)));
 
   // グローバルに保存して姓名判断に反映
-  g_hakai=hakai;
+  g_hakai=hakai; g_hakaiYear=hakaiYear; g_hakaiMonth=hakaiMonth;
   g_taio=taio;
   g_junHakai=junHakai;
 
@@ -1654,24 +1655,24 @@ function render(){
   base.surface.forEach(v=>{
     const el=document.createElement('div');
     el.className='chip surface-chip'+(hakai.has(v)?' hakai':taio.has(v)?' taio':'');
-    if(hakai.has(v)){const m=document.createElement('span');m.className='mark';m.textContent='✕';el.appendChild(m);}
+    if(hakai.has(v)){const m=document.createElement('span');m.className='mark';m.textContent=g_hakaiYear.has(v)?'✕':'(✕)';el.appendChild(m);}
     else if(taio.has(v)){const m=document.createElement('span');m.className='mark';m.textContent='▲';el.appendChild(m);}
     el.appendChild(document.createTextNode(v));
     surfaceEl.appendChild(el);
   });
   const lifeEl=document.getElementById('lifeCode');lifeEl.innerHTML='';
-  {const c=document.createElement('div');c.className='chip surface-chip'+(hakai.has(base.life)?' hakai':taio.has(base.life)?' taio':'');if(hakai.has(base.life)){const m=document.createElement('span');m.className='mark';m.textContent='✕';c.appendChild(m);}else if(taio.has(base.life)){const m=document.createElement('span');m.className='mark';m.textContent='▲';c.appendChild(m);}c.appendChild(document.createTextNode(base.life));lifeEl.appendChild(c);}
+  {const c=document.createElement('div');c.className='chip surface-chip'+(hakai.has(base.life)?' hakai':taio.has(base.life)?' taio':'');if(hakai.has(base.life)){const m=document.createElement('span');m.className='mark';m.textContent=g_hakaiYear.has(base.life)?'✕':'(✕)';c.appendChild(m);}else if(taio.has(base.life)){const m=document.createElement('span');m.className='mark';m.textContent='▲';c.appendChild(m);}c.appendChild(document.createTextNode(base.life));lifeEl.appendChild(c);}
   const chokEl=document.getElementById('chokureiSeq');chokEl.innerHTML='';
   base.chok.forEach(v=>{
     const el=document.createElement('div');
     el.className='chip surface-chip'+(hakai.has(v)?' hakai':taio.has(v)?' taio':'');
-    if(hakai.has(v)){const m=document.createElement('span');m.className='mark';m.textContent='✕';el.appendChild(m);}
+    if(hakai.has(v)){const m=document.createElement('span');m.className='mark';m.textContent=g_hakaiYear.has(v)?'✕':'(✕)';el.appendChild(m);}
     else if(taio.has(v)){const m=document.createElement('span');m.className='mark';m.textContent='▲';el.appendChild(m);}
     el.appendChild(document.createTextNode(v));
     chokEl.appendChild(el);
   });
   const latentEl=document.getElementById('latentCode');latentEl.innerHTML='';
-  {const c=document.createElement('div');c.className='chip surface-chip'+(hakai.has(base.latent)?' hakai':taio.has(base.latent)?' taio':'');if(hakai.has(base.latent)){const m=document.createElement('span');m.className='mark';m.textContent='✕';c.appendChild(m);}else if(taio.has(base.latent)){const m=document.createElement('span');m.className='mark';m.textContent='▲';c.appendChild(m);}c.appendChild(document.createTextNode(base.latent));latentEl.appendChild(c);}
+  {const c=document.createElement('div');c.className='chip surface-chip'+(hakai.has(base.latent)?' hakai':taio.has(base.latent)?' taio':'');if(hakai.has(base.latent)){const m=document.createElement('span');m.className='mark';m.textContent=g_hakaiYear.has(base.latent)?'✕':'(✕)';c.appendChild(m);}else if(taio.has(base.latent)){const m=document.createElement('span');m.className='mark';m.textContent='▲';c.appendChild(m);}c.appendChild(document.createTextNode(base.latent));latentEl.appendChild(c);}
   const yearLayerEl=document.getElementById('yearLayerSeq');yearLayerEl.innerHTML='';
   const yearLayerNote=document.getElementById('yearLayerNote');
   if(isPreSetsubun){yearLayerEl.appendChild(makeBadge(2));yearLayerEl.appendChild(makeBadge(8));yearLayerEl.appendChild(makeBadge(5));yearLayerNote.innerHTML='節分以前は13月=4として、天=②・地=⑧・人=⑤。';}
