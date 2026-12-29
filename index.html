@@ -337,6 +337,16 @@ hr{border:none;border-top:1px solid var(--line);margin:20px 0}
       </div>
     </div>
     <div style="margin-top:28px">
+      <div style="font-size:15px;font-weight:700;margin-bottom:6px">イベント起点の波動</div>
+      <div style="font-size:13px;color:#444;margin-bottom:8px">転勤・退職・結婚・改名など、人生の節目の時点から波動を取り直します。年だけでも入れられます（月が空の場合は、その年の節入り後の年盤を起点にします）。月を入れて日が空の場合は、その月の節入り後として扱います。破壊数（✕）は生まれの盤の破壊数で付けます。</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <label style="font-size:13px">イベントの年 <input type="number" id="evYear" placeholder="例：1993" min="1907" max="2060" style="width:100px;padding:6px"></label>
+        <label style="font-size:13px">月（任意） <input type="number" id="evMonth" placeholder="空でも可" min="1" max="12" style="width:80px;padding:6px"></label>
+        <label style="font-size:13px">日（任意） <input type="number" id="evDay" placeholder="空でも可" min="1" max="31" style="width:80px;padding:6px"></label>
+      </div>
+      <div id="evWaveOut" style="margin-top:10px"></div>
+    </div>
+    <div style="margin-top:28px">
       <div style="font-size:15px;font-weight:700;margin-bottom:6px">相性の数理盤</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px">
         <span style="font-size:13px">一人目</span>
@@ -1257,9 +1267,9 @@ function cleanNameGroup(label, part, hSet, tSet, cSet) {
 function cleanPanelHTML(surname, given, bdStr, base, hSet, tSet, cSet) {
   const s = calcPart(surname), g = calcPart(given);
   const total = s.total + g.total;
-  const circ = (arr) => arr.map(v => `<span style="position:relative;display:inline-block;width:34px;height:34px;line-height:34px;border:1.6px solid #111;border-radius:50%;text-align:center;font-size:19px">${v}<span style="position:absolute;left:-7px;top:-9px;line-height:1">${cvMark(v, hSet, tSet, cSet)}</span></span>`).join(' ');
+  const circ = (arr) => arr.map(v => `<span style="position:relative;display:inline-block;width:34px;height:34px;line-height:34px;border:1.6px solid #111;border-radius:50%;text-align:center;font-size:19px">${v}<span style="position:absolute;right:-7px;top:-9px;line-height:1">${cvMark(v, hSet, tSet, cSet)}</span></span>`).join(' ');
   const seqRow = (arr, code, label, noMark) =>
-    `<div style="display:flex;align-items:center;gap:12px;margin-top:8px">${circ(arr)}<span style="font-size:22px">→</span><span style="position:relative;display:inline-block;width:38px;height:38px;line-height:38px;border:1.8px solid #111;border-radius:50%;text-align:center;font-size:21px">${code}<span style="position:absolute;left:-7px;top:-9px;line-height:1">${noMark ? '' : cvMark(code, hSet, tSet, cSet)}</span></span><span style="font-size:16px">${label}</span></div>`;
+    `<div style="display:flex;align-items:center;gap:12px;margin-top:8px">${circ(arr)}<span style="font-size:22px">→</span><span style="position:relative;display:inline-block;width:38px;height:38px;line-height:38px;border:1.8px solid #111;border-radius:50%;text-align:center;font-size:21px">${code}<span style="position:absolute;right:-7px;top:-9px;line-height:1">${noMark ? '' : cvMark(code, hSet, tSet, cSet)}</span></span><span style="font-size:16px">${label}</span></div>`;
   const seqHtml = base.noDay
     ? `<div style="margin-top:8px;font-size:16px">表面数理：${base.surface[0]}・${base.surface[1]}・？</div><div style="font-size:13px;color:#a33;margin-top:2px">日が分からないため、命数・潜在命数は出せません。</div>`
     : seqRow(base.surface, base.life, '命数') + seqRow(base.chok, base.latent, '潜在命数');
@@ -1552,6 +1562,69 @@ function computeCoverSet(yearB, monthB) {
   }
   return cover;
 }
+
+// ════════════════════════════════
+// イベント起点の波動（年だけでも可。2026-12-29インナーの決定）
+// 月が空なら、その年の節入り後の年盤を起点にする。
+// 破壊数（✕）は生まれの盤（年盤＋月盤）の破壊数で付ける。
+// ════════════════════════════════
+let __evCtx = null; // {hakai:Set, sex:'M'|'F'} render()から渡される
+function renderEventWave() {
+  const out = document.getElementById('evWaveOut');
+  if (!out) return;
+  const yv = document.getElementById('evYear').value.trim();
+  const mv = document.getElementById('evMonth').value.trim();
+  const dv = document.getElementById('evDay').value.trim();
+  if (!yv) { out.innerHTML = '<div class="small">イベントの年を入れると、その時点を起点にした波動周期表が出ます。</div>'; return; }
+  if (!__evCtx) { out.innerHTML = '<div class="small">先に生年月日を表示してください。</div>'; return; }
+  const ey = Number(yv);
+  if (!Number.isInteger(ey) || ey < 1907 || ey > 2060) { out.innerHTML = '<div class="small">年は1907年〜2060年の範囲で入れてください。</div>'; return; }
+  let ymEv, startLabel;
+  if (!mv) {
+    // 年起点：その年の節入り後（6月15日で年盤を取る）
+    ymEv = calcYM(ey, 6, 15, '', 0, 0);
+    startLabel = ey + '年（節入り後・年起点）';
+  } else {
+    const em = Number(mv);
+    const ed = dv ? Number(dv) : 15; // 日が空なら節入り後として扱う
+    if (!Number.isInteger(em) || em < 1 || em > 12 || !Number.isInteger(ed) || ed < 1 || ed > 31) {
+      out.innerHTML = '<div class="small">月は1〜12、日は1〜31で入れてください。</div>'; return;
+    }
+    ymEv = calcYM(ey, em, ed, '', 0, 0);
+    startLabel = ey + '年' + em + '月' + (dv ? ed + '日' : '（節入り後）');
+  }
+  if (!ymEv) { out.innerHTML = '<div class="small">その年月の盤が取れませんでした。</div>'; return; }
+  const n = ymEv.yN, z = ymEv.yZ;
+  const cycle = TAINAI_CYCLE[n] || 3;
+  const mainDir = tainaiMainDir(n, z, __evCtx.sex);
+  const hakai = __evCtx.hakai;
+  const fmt = (o) => (hakai.has(o.n) ? '✕' : '') + NUMS[o.n] + o.z;
+  const nowY = new Date().getFullYear();
+  let blk = { n, z }, blkSub = { n, z };
+  let rows = '';
+  for (let i = 0; i < 10; i++) {
+    const y0 = ey + i * cycle, y1 = y0 + cycle - 1;
+    const isNow = (nowY >= y0 && nowY <= y1);
+    rows += '<tr' + (isNow ? ' style="background:#fff4e8;font-weight:bold"' : '') + '>'
+      + '<td style="border:1px solid #ccc;padding:4px 10px;text-align:center">' + y0 + '〜' + y1 + '年' + (isNow ? '（現在）' : '') + '</td>'
+      + '<td style="border:1px solid #ccc;padding:4px 10px;text-align:center' + (hakai.has(blk.n) ? ';color:#c0392b;font-weight:bold' : '') + '">' + fmt(blk) + '</td>'
+      + '<td style="border:1px solid #ccc;padding:4px 10px;text-align:center' + (hakai.has(blkSub.n) ? ';color:#c0392b;font-weight:bold' : '') + '">' + fmt(blkSub) + '</td></tr>';
+    blk = tainaiStep(blk, mainDir);
+    blkSub = tainaiStep(blkSub, -mainDir);
+  }
+  out.innerHTML =
+    '<div class="small" style="margin-bottom:8px">起点：' + startLabel + '　起点の年盤：<b>' + NUMS[n] + z + '</b>　周期：<b>' + cycle + '年</b>　表（主）は' + (mainDir > 0 ? '順流' : '逆流') + '、裏（従）は' + (mainDir > 0 ? '逆流' : '順流') + '　破壊数（✕）：' + ([...hakai].sort((a,b)=>a-b).map(v=>NUMS[v]).join('・') || 'なし') + '</div>'
+    + '<div style="overflow-x:auto"><table style="border-collapse:collapse;font-size:14px;white-space:nowrap">'
+    + '<thead><tr><th style="border:1px solid #ccc;padding:4px 10px;background:#f0f0f0">年度</th>'
+    + '<th style="border:1px solid #ccc;padding:4px 10px;background:#f0f0f0">表（主・' + (mainDir > 0 ? '順流' : '逆流') + '）</th>'
+    + '<th style="border:1px solid #ccc;padding:4px 10px;background:#f0f0f0">裏（従・' + (mainDir > 0 ? '逆流' : '順流') + '）</th></tr></thead>'
+    + '<tbody>' + rows + '</tbody></table></div>';
+}
+['evYear','evMonth','evDay'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener('input', renderEventWave);
+});
+
 
 function renderTainai(birthYN, birthYZ, birthSy, currentSy, sex, birthTaio, birthMonthBoard, birthCover) {
   const band = document.getElementById('tainaiBand');
@@ -2877,6 +2950,8 @@ function render(){
   bmFields.forEach(f=>{const yv=birthYearBoard.nums[f];if(!birthHakai.has(yv))birthTaioYear.add(yv);});
   g_cover = computeCoverSet(birthYearBoard, birthMonthBoard);
   renderTainai(ymBirth.yN, ymBirth.yZ, ymBirth.sy, currentSy, sex, birthTaioYear, birthMonthBoard, g_cover);
+  __evCtx = { hakai: birthHakai, sex };
+  renderEventWave();
   const isPreSetsubun=(ym.sy<y)||(ym.sy===y&&ym.sm<m);
   const dp=noDay?null:chooseDay(sy,sm,sd);const day=dp?dp.chosen:{n:null,z:null};
   const base={yN:ym.yN,yZ:ym.yZ,mN:ym.mN,mZ:ym.mZ,dN:day.n,dZ:day.z,surface:[ym.yN,r9n(sm),noDay?null:r9n(sd)],noDay};
