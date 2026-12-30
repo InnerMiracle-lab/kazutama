@@ -173,6 +173,11 @@ button{border:none;background:var(--blue);color:#fff;border-radius:12px;padding:
 .chip.cover{background:#fdf6e0;border-color:#d4a017;color:#8a6d00}
 .chip.cover .num{color:#8a6d00}
 .chip.cover .mark{color:#d4a017}
+.chip.mhakai{background:#f3e5f5;border-color:#7b1fa2;color:#7b1fa2}
+.chip.mhakai .num{color:#7b1fa2}
+.chip.mhakai .mark{color:#7b1fa2;font-size:11px;right:-11px}
+.surface-chip.mhakai{background:#f3e5f5;border-color:#7b1fa2;color:#7b1fa2}
+.chip.reduced-big.mhakai{background:#f3e5f5;border-color:#7b1fa2;color:#7b1fa2}
 .surface-chip.cover{background:#fdf6e0;border-color:#d4a017;color:#8a6d00}
 .chip.reduced-big.cover{background:#fdf6e0;border-color:#d4a017;color:#8a6d00}
 .tc-table .tc-cover{color:#b8860b;font-weight:700}
@@ -348,6 +353,16 @@ hr{border:none;border-top:1px solid var(--line);margin:20px 0}
       <div style="font-size:15px;font-weight:700;margin-bottom:6px">波動図</div>
       <div style="font-size:13px;color:#444;margin-bottom:4px">生年波動</div>
       <div id="cleanWaveFigBox" style="overflow-x:auto"></div>
+    <div style="margin-top:16px">
+      <div style="font-size:15px;font-weight:700;margin-bottom:6px">イベント起点の波動</div>
+      <div style="font-size:13px;color:#444;margin-bottom:8px">転勤・退職・結婚・改名など、人生の節目の時点から波動を取り直します。年だけでも入れられます（月が空の場合は、その年の節入り後の年盤を起点にします）。月を入れて日が空の場合は、その月の節入り後として扱います。破壊数（✕）は生まれの盤の破壊数で付けます。</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <label style="font-size:13px">イベントの年 <input id="cvEvYear" type="number" placeholder="例：1993" min="1907" max="2060" style="width:100px;padding:6px"></label>
+        <label style="font-size:13px">月（任意） <input id="cvEvMonth" type="number" placeholder="空でも可" min="1" max="12" style="width:80px;padding:6px"></label>
+        <label style="font-size:13px">日（任意） <input id="cvEvDay" type="number" placeholder="空でも可" min="1" max="31" style="width:80px;padding:6px"></label>
+      </div>
+      <div id="cvEvWaveOut" style="margin-top:10px"></div>
+    </div>
       <div style="margin-top:12px">
         <button id="cleanMeisuBtn" type="button" style="background:#888">命数波動を表示</button>
         <div id="cleanMeisuWrap" style="display:none">
@@ -372,7 +387,7 @@ hr{border:none;border-top:1px solid var(--line);margin:20px 0}
       </div>
     </div>
     <div style="margin-top:28px">
-      <div style="font-size:15px;font-weight:700;margin-bottom:6px">改名の並列波動</div>
+      <div style="font-size:15px;font-weight:700;margin-bottom:6px">改名（イベント）の並列波動</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
         <input id="cvPSurname" type="text" placeholder="改名後の姓" style="width:110px;padding:6px">
         <input id="cvPGiven" type="text" placeholder="改名後の名" style="width:110px;padding:6px">
@@ -388,16 +403,6 @@ hr{border:none;border-top:1px solid var(--line);margin:20px 0}
         <div style="font-size:13px;color:#444;margin:12px 0 4px">改称時の人名数波動</div>
         <div id="cleanPJinmeiFigBox" style="overflow-x:auto"></div>
       </div>
-    </div>
-    <div style="margin-top:28px">
-      <div style="font-size:15px;font-weight:700;margin-bottom:6px">イベント起点の波動</div>
-      <div style="font-size:13px;color:#444;margin-bottom:8px">転勤・退職・結婚・改名など、人生の節目の時点から波動を取り直します。年だけでも入れられます（月が空の場合は、その年の節入り後の年盤を起点にします）。月を入れて日が空の場合は、その月の節入り後として扱います。破壊数（✕）は生まれの盤の破壊数で付けます。</div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-        <label style="font-size:13px">イベントの年 <input id="cvEvYear" type="number" placeholder="例：1993" min="1907" max="2060" style="width:100px;padding:6px"></label>
-        <label style="font-size:13px">月（任意） <input id="cvEvMonth" type="number" placeholder="空でも可" min="1" max="12" style="width:80px;padding:6px"></label>
-        <label style="font-size:13px">日（任意） <input id="cvEvDay" type="number" placeholder="空でも可" min="1" max="31" style="width:80px;padding:6px"></label>
-      </div>
-      <div id="cvEvWaveOut" style="margin-top:10px"></div>
     </div>
     <div style="margin-top:28px">
       <div style="font-size:15px;font-weight:700;margin-bottom:6px">相性の数理盤</div>
@@ -535,8 +540,8 @@ hr{border:none;border-top:1px solid var(--line);margin:20px 0}
     <div class="boardwrap"><div class="btitle">【日盤】</div><div id="dayBoard" class="board"></div><div id="dayBoardLabel" class="board-label"></div></div>
   </div>
 
-  <!-- 波動図（試作） -->
-  <h2>波動図（試作）</h2>
+  <!-- 波動図 -->
+  <h2>波動図</h2>
   <div class="card" id="waveFigBand" style="display:none">
     <div class="small" style="margin-bottom:8px">生年波動を、数字の流れで表した図です。数字は一年ごとの波動（C波動）で、括りは周期、下に表－裏の数理を書きます。×は破壊の年です。大クロスは、表裏とも生年数に戻る周期を、前後の周期まで含めた3周期で見ます。小クロスは、隣り合う二つの周期で表裏の数が入れ替わる所です。破壊期は、表の波動が破壊の周期です。</div>
     <div id="waveFigScroll" style="overflow-x:auto"></div>
@@ -727,10 +732,11 @@ hr{border:none;border-top:1px solid var(--line);margin:20px 0}
     </div>
   </div>
 
-  <!-- 特殊波動（試作） -->
-  <h2>特殊波動（試作）</h2>
+
+  <!-- 特殊波動 -->
+  <h2>特殊波動</h2>
   <div class="card" id="sanpaBand" style="display:none">
-    <div class="small" style="margin-bottom:8px;color:#a33"><b>試作版</b>：原典の表と規則（『数霊運命学入門』『数霊占術講義（２）（３）』）で計算しています。公開版にはまだ入っていません。命数波動・人名数波動は、波動周期の「並列表示」ボタンで生年波動と並べて見られます。</div>
+    <div class="small" style="margin-bottom:8px;color:#a33">原典の表と規則（『数霊運命学入門』『数霊占術講義（２）（３）』）で計算しています。命数波動・人名数波動は、波動周期の「並列表示」ボタンで生年波動と並べて見られます。</div>
     <h3 style="margin:10px 0 4px">特殊波動</h3>
     <div class="small" style="margin-bottom:6px">
       基数 <select id="spBaseN"></select>
@@ -743,7 +749,6 @@ hr{border:none;border-top:1px solid var(--line);margin:20px 0}
     <div class="small" id="tokushuDesc" style="margin-bottom:6px"></div>
     <div style="overflow-x:auto"><table id="tokushuTable" style="border-collapse:collapse;font-size:14px;white-space:nowrap"></table></div>
   </div>
-
   <!-- 命数波動・人名数波動の年表：この節には表示せず、波動周期の並列表示（#side3）の複写元として描画するための非表示コンテナ -->
   <div id="sanpaHiddenSrc" style="display:none" aria-hidden="true">
     <div class="small" id="meisuuDesc"></div>
@@ -967,8 +972,7 @@ function timeToKoku(t){
 function isInYoyoSpace(birthTime, boundaryTime){
   if(!birthTime||!boundaryTime)return false;
   if(birthTime>=boundaryTime)return false; // 節入り後は通常判定なので不要
-  return timeToKoku(birthTime)===timeToKoku(boundaryTime);
-}
+  return timeToKoku(birthTime)===timeToKoku(boundaryTime);}
 
 // ════════════════════════════════
 // 共通ユーティリティ
@@ -988,7 +992,7 @@ const FIELD=['J','E','G','H','A','C','D','F','B'];
 const state={adjY:0,adjM:0,adjD:0,sex:'M'};
 
 // 破壊数・対応破壊数を保持するグローバル
-let g_hakai=new Set(), g_taio=new Set(), g_junHakai=new Set(), g_cover=new Set();
+let g_hakai=new Set(), g_hakaiYear=new Set(), g_hakaiMonth=new Set(), g_taio=new Set(), g_junHakai=new Set(), g_cover=new Set();
 
 // ════════════════════════════════
 // 画数オーバーライド（手動調整 + 漢字追加）
@@ -1046,13 +1050,15 @@ function calcPart(name){
 }
 
 function chipClass(val){
-  if(g_hakai.has(val)) return 'hakai';
+  if(g_hakaiYear.has(val)) return 'hakai';
+  if(g_hakaiMonth.has(val)) return 'mhakai';
   if(g_cover.has(val)) return 'cover';
   if(g_taio.has(val)) return 'taio';
   return 'red';
 }
 function chipMark(val){
-  if(g_hakai.has(val)) return '✕';
+  if(g_hakaiYear.has(val)) return '✕';
+  if(g_hakaiMonth.has(val)) return '(✕)';
   if(g_cover.has(val)) return '◎';
   if(g_taio.has(val)) return '▲';
   return '';
@@ -1139,17 +1145,17 @@ function analyze(){
   const setT=(id,val)=>{const el=document.getElementById(id);el.innerHTML='';if(val!==null){el.appendChild(makeTotalChip(String(val)));}};
   setT('surnameTotal', cleanName(surname)?s.total:null);
   const sr=document.getElementById('surnameReduced');sr.innerHTML='';
-  if(cleanName(surname)){const c=document.createElement('div');c.className='chip reduced-big'+(g_hakai.has(s.reducedTotal)?' hakai':g_cover.has(s.reducedTotal)?' cover':g_taio.has(s.reducedTotal)?' taio':'');if(g_hakai.has(s.reducedTotal)){const m=document.createElement('span');m.className='mark';m.textContent='✕';c.appendChild(m);}else if(g_cover.has(s.reducedTotal)){const m=document.createElement('span');m.className='mark';m.textContent='◎';c.appendChild(m);}else if(g_taio.has(s.reducedTotal)){const m=document.createElement('span');m.className='mark';m.textContent='▲';c.appendChild(m);}c.appendChild(document.createTextNode(s.reducedTotal));sr.appendChild(c);}
+  if(cleanName(surname)){const c=document.createElement('div');c.className='chip reduced-big'+(g_hakaiYear.has(s.reducedTotal)?' hakai':g_hakaiMonth.has(s.reducedTotal)?' mhakai':g_cover.has(s.reducedTotal)?' cover':g_taio.has(s.reducedTotal)?' taio':'');if(g_hakai.has(s.reducedTotal)){const m=document.createElement('span');m.className='mark';m.textContent=g_hakaiYear.has(s.reducedTotal)?'✕':'(✕)';c.appendChild(m);}else if(g_cover.has(s.reducedTotal)){const m=document.createElement('span');m.className='mark';m.textContent='◎';c.appendChild(m);}else if(g_taio.has(s.reducedTotal)){const m=document.createElement('span');m.className='mark';m.textContent='▲';c.appendChild(m);}c.appendChild(document.createTextNode(s.reducedTotal));sr.appendChild(c);}
 
   // 名合計・単数化
   setT('givenTotal', cleanName(given)?g.total:null);
   const gr=document.getElementById('givenReduced');gr.innerHTML='';
-  if(cleanName(given)){const c=document.createElement('div');c.className='chip reduced-big'+(g_hakai.has(g.reducedTotal)?' hakai':g_cover.has(g.reducedTotal)?' cover':g_taio.has(g.reducedTotal)?' taio':'');if(g_hakai.has(g.reducedTotal)){const m=document.createElement('span');m.className='mark';m.textContent='✕';c.appendChild(m);}else if(g_cover.has(g.reducedTotal)){const m=document.createElement('span');m.className='mark';m.textContent='◎';c.appendChild(m);}else if(g_taio.has(g.reducedTotal)){const m=document.createElement('span');m.className='mark';m.textContent='▲';c.appendChild(m);}c.appendChild(document.createTextNode(g.reducedTotal));gr.appendChild(c);}
+  if(cleanName(given)){const c=document.createElement('div');c.className='chip reduced-big'+(g_hakaiYear.has(g.reducedTotal)?' hakai':g_hakaiMonth.has(g.reducedTotal)?' mhakai':g_cover.has(g.reducedTotal)?' cover':g_taio.has(g.reducedTotal)?' taio':'');if(g_hakai.has(g.reducedTotal)){const m=document.createElement('span');m.className='mark';m.textContent=g_hakaiYear.has(g.reducedTotal)?'✕':'(✕)';c.appendChild(m);}else if(g_cover.has(g.reducedTotal)){const m=document.createElement('span');m.className='mark';m.textContent='◎';c.appendChild(m);}else if(g_taio.has(g.reducedTotal)){const m=document.createElement('span');m.className='mark';m.textContent='▲';c.appendChild(m);}c.appendChild(document.createTextNode(g.reducedTotal));gr.appendChild(c);}
 
   // 人名数・単数化
   setT('fullTotal', cleanName(surname+given)?total:null);
   const fr=document.getElementById('fullReduced');fr.innerHTML='';
-  if(cleanName(surname+given)){const rv=r9name(total);const c=document.createElement('div');c.className='chip reduced-big'+(g_hakai.has(rv)?' hakai':g_cover.has(rv)?' cover':g_taio.has(rv)?' taio':'');if(g_hakai.has(rv)){const m=document.createElement('span');m.className='mark';m.textContent='✕';c.appendChild(m);}else if(g_cover.has(rv)){const m=document.createElement('span');m.className='mark';m.textContent='◎';c.appendChild(m);}else if(g_taio.has(rv)){const m=document.createElement('span');m.className='mark';m.textContent='▲';c.appendChild(m);}c.appendChild(document.createTextNode(rv));fr.appendChild(c);}
+  if(cleanName(surname+given)){const rv=r9name(total);const c=document.createElement('div');c.className='chip reduced-big'+(g_hakaiYear.has(rv)?' hakai':g_hakaiMonth.has(rv)?' mhakai':g_cover.has(rv)?' cover':g_taio.has(rv)?' taio':'');if(g_hakai.has(rv)){const m=document.createElement('span');m.className='mark';m.textContent=g_hakaiYear.has(rv)?'✕':'(✕)';c.appendChild(m);}else if(g_cover.has(rv)){const m=document.createElement('span');m.className='mark';m.textContent='◎';c.appendChild(m);}else if(g_taio.has(rv)){const m=document.createElement('span');m.className='mark';m.textContent='▲';c.appendChild(m);}c.appendChild(document.createTextNode(rv));fr.appendChild(c);}
 
   // 各字単数化（内部用）
   const rd=document.getElementById('reducedDigits');rd.innerHTML='';
@@ -1384,8 +1390,9 @@ function cleanMeisuuBoardHTML(srcBoard, label) {
 }
 
 // 破壊数なら✕、対応破壊なら▲を付ける（鑑定アプリ本体の印と同じ）
-function cvMark(v, hSet, tSet, cSet) {
-  if (hSet && hSet.has(v)) return '<span style="color:#d32f2f;font-weight:700;font-size:15px">✕</span>';
+function cvMark(v, hSet, tSet, cSet, hSetYear) {
+  if (hSetYear && hSetYear.has(v)) return '<span style="color:#d32f2f;font-weight:700;font-size:15px">✕</span>';
+  if (hSet && hSet.has(v)) return '<span style="color:#7b1fa2;font-weight:700;font-size:12px">(✕)</span>';
   if (cSet && cSet.has(v)) return '<span style="color:#d4a017;font-weight:700;font-size:15px">◎</span>';
   if (tSet && tSet.has(v)) return '<span style="color:#e67e22;font-weight:700;font-size:13px">▲</span>';
   return '';
@@ -1398,39 +1405,39 @@ function cvMarkCode(v, hSetYear, hSet, tSet, cSet) {
   if (tSet && tSet.has(v)) return '<span style="color:#e67e22;font-weight:700;font-size:13px">▲</span>';
   return '';
 }
-function cleanNameGroup(label, part, hSet, tSet, cSet) {
+function cleanNameGroup(label, part, hSet, tSet, cSet, hSetYear) {
   if (!part || !part.detail.length) return '';
   const chars = part.detail.map(x => `<span class="cv-char" style="font-size:22px">${x.ch}</span>`).join('');
   const strokes = part.detail.map(x => `<span class="cv-char" style="font-size:16px">${x.n}</span>`).join('');
   const reduced = part.detail.map(x => {
     const rv = r9name(x.n);
-    return `<span class="cv-char" style="font-size:12px;color:#666">${cvMark(rv, hSet, tSet, cSet)}${rv}</span>`;
+    return `<span class="cv-char" style="font-size:12px;color:#666">${cvMark(rv, hSet, tSet, cSet, hSetYear)}${rv}</span>`;
   }).join('');
   return `<div style="display:inline-block;vertical-align:top">
     <div style="font-size:12px;color:#666">${label}</div>
     <div>${chars}</div><div>${strokes}</div><div>${reduced}</div>
     <div style="text-align:center;font-size:18px;margin-top:2px">${part.total}</div>
-    <div style="text-align:center;font-size:25px">${cvMark(part.reducedTotal, hSet, tSet, cSet)}${NUMS[part.reducedTotal]}</div>
+    <div style="text-align:center;font-size:25px">${cvMark(part.reducedTotal, hSet, tSet, cSet, hSetYear)}${NUMS[part.reducedTotal]}</div>
   </div>`;
 }
 // すっきり表示のパネル本体（姓名・生年月日・表面数理・命数・潜在命数・三つの盤）
 function cleanPanelHTML(surname, given, bdStr, base, hSet, tSet, cSet, hSetYear, opts) {
   const s = calcPart(surname), g = calcPart(given);
   const total = s.total + g.total;
-  const circ = (arr) => arr.map(v => `<span style="position:relative;display:inline-block;width:34px;height:34px;line-height:34px;border:1.6px solid #111;border-radius:50%;text-align:center;font-size:19px">${v}<span style="position:absolute;right:-7px;top:-9px;line-height:1">${cvMark(v, hSet, tSet, cSet)}</span></span>`).join(' ');
+  const circ = (arr) => arr.map(v => `<span style="position:relative;display:inline-block;width:34px;height:34px;line-height:34px;border:1.6px solid #111;border-radius:50%;text-align:center;font-size:19px">${v}<span style="position:absolute;right:-7px;top:-9px;line-height:1">${cvMark(v, hSet, tSet, cSet, hSetYear)}</span></span>`).join(' ');
   const seqRow = (arr, code, label, codeHSet) =>
     `<div style="display:flex;align-items:center;gap:12px;margin-top:8px">${circ(arr)}<span style="font-size:22px">→</span><span style="position:relative;display:inline-block;width:38px;height:38px;line-height:38px;border:1.8px solid #111;border-radius:50%;text-align:center;font-size:21px">${code}<span style="position:absolute;right:-7px;top:-9px;line-height:1">${cvMarkCode(code, codeHSet, hSet, tSet, cSet)}</span></span><span style="font-size:16px">${label}</span></div>`;
   const seqHtml = base.noDay
     ? `<div style="margin-top:8px;font-size:16px">表面数理：${base.surface[0]}・${base.surface[1]}・？</div><div style="font-size:13px;color:#a33;margin-top:2px">日が分からないため、命数・潜在命数は出せません。</div>`
     : seqRow(base.surface, base.life, '命数', hSetYear) + seqRow(base.chok, base.latent, '潜在命数', hSetYear);
   return `<div style="display:flex;gap:44px;flex-wrap:wrap;align-items:flex-start">
-      <div>${cleanNameGroup('姓 名', s, hSet, tSet, cSet)}
-        <div style="display:inline-block;vertical-align:top;margin-left:26px">${cleanNameGroup('　', g, hSet, tSet, cSet)}</div>
+      <div>${cleanNameGroup('姓 名', s, hSet, tSet, cSet, hSetYear)}
+        <div style="display:inline-block;vertical-align:top;margin-left:26px">${cleanNameGroup('　', g, hSet, tSet, cSet, hSetYear)}</div>
         <div style="display:inline-block;vertical-align:top;margin-left:26px">
           <div style="font-size:12px;color:#666">人名数</div>
           <div style="height:22px"></div>
           <div style="text-align:center;font-size:18px;margin-top:26px">${(surname || given) ? total : ''}</div>
-          <div style="text-align:center;font-size:25px">${(surname || given) ? cvMark(r9name(total), hSet, tSet, cSet) + NUMS[r9name(total)] : ''}</div>
+          <div style="text-align:center;font-size:25px">${(surname || given) ? cvMark(r9name(total), hSet, tSet, cSet, hSetYear) + NUMS[r9name(total)] : ''}</div>
         </div>
       </div>
       <div>
@@ -1627,8 +1634,8 @@ function senmeiFigSVG(rows, periods, baseN, startYear, mSet) {
     else if (r.mainMHakai) s += `<text x="${cx(i)}" y="42" font-size="11" font-weight="700" fill="#8e24aa" text-anchor="middle">(×)</text>`;
     const col = r.mainHakai ? '#d32f2f' : r.mainMHakai ? '#8e24aa' : '#222';
     s += `<g class="wave-board-svg-link" data-wave-n="${r.main.n}" data-wave-z="${r.main.z}"><title>${NUMS[r.main.n]}${r.main.z}の数理盤を表示</title>`;
-    s += `<circle cx="${cx(i)}" cy="${DIGY}" r="12" fill="white" stroke="${r.isNow ? '#c2185b' : '#555'}" stroke-width="${r.isNow ? 2.4 : 1.2}"/>`;
-    s += `<text x="${cx(i)}" y="${DIGY + 5}" font-size="14" font-weight="${r.mainHakai || r.mainMHakai || r.isNow ? 700 : 400}" fill="${col}" text-anchor="middle">${r.main.n}</text></g>`;
+    s += `<rect x="${cx(i) - 14}" y="${DIGY - 12}" width="28" height="24" rx="12" fill="white" stroke="${r.isNow ? '#c2185b' : '#555'}" stroke-width="${r.isNow ? 2.4 : 1.2}"/>`;
+    s += `<text x="${cx(i)}" y="${DIGY + 4.5}" font-size="12.5" font-weight="${r.mainHakai || r.mainMHakai || r.isNow ? 700 : 400}" fill="${col}" text-anchor="middle">${NUMS[r.main.n]}${r.main.z}</text></g>`;
   });
   spans.forEach((p) => {
     const [x1, x2] = pSpan(p);
@@ -1797,7 +1804,7 @@ function autoClean(panelId) {
   if (st && !st.touched && !st.on) { st.on = true; st.apply(); }
 }
 
-// 波動図（試作）：生年波動を数字の流れ＋周期の括り＋クロスで描く（中尾の手書き式）
+// 波動図：生年波動を数字の流れ＋周期の括り＋クロスで描く（中尾の手書き式）
 function waveFigSVG(rows, baseN, baseStartYear, taioSet, showSmallX, coverSet, noBracket, mSet, junSet) {
   const W = 30, X0 = 16, DIGY = 66, H = 216;
   const totalW = X0 * 2 + rows.length * W;
@@ -1855,8 +1862,8 @@ function waveFigSVG(rows, baseN, baseStartYear, taioSet, showSmallX, coverSet, n
     else if (delta) s += `<text x="${cx(i)}" y="42" font-size="12" fill="#f0a35e" text-anchor="middle">△</text>`;
     const col = r.mainHakai ? '#d32f2f' : r.mainMHakai ? '#8e24aa' : '#222';
     s += `<g class="wave-board-svg-link" data-wave-n="${r.main.n}" data-wave-z="${r.main.z}"><title>${NUMS[r.main.n]}${r.main.z}の数理盤を表示</title>`;
-    s += `<circle cx="${cx(i)}" cy="${DIGY}" r="12" fill="white" stroke="${r.isNow ? '#c2185b' : '#555'}" stroke-width="${r.isNow ? 2.4 : 1.2}"/>`;
-    s += `<text x="${cx(i)}" y="${DIGY + 5}" font-size="14" font-weight="${r.mainHakai || r.mainMHakai || r.isNow ? 700 : 400}" fill="${col}" text-anchor="middle">${r.main.n}</text></g>`;
+    s += `<rect x="${cx(i) - 14}" y="${DIGY - 12}" width="28" height="24" rx="12" fill="white" stroke="${r.isNow ? '#c2185b' : '#555'}" stroke-width="${r.isNow ? 2.4 : 1.2}"/>`;
+    s += `<text x="${cx(i)}" y="${DIGY + 4.5}" font-size="12.5" font-weight="${r.mainHakai || r.mainMHakai || r.isNow ? 700 : 400}" fill="${col}" text-anchor="middle">${NUMS[r.main.n]}${r.main.z}</text></g>`;
   });
   // 周期の括りと表－裏
   periods.forEach((p) => {
@@ -2002,13 +2009,19 @@ function renderEventWave() {
     blk = tainaiStep(blk, mainDir);
     blkSub = tainaiStep(blkSub, -mainDir);
   }
+  const evRows = calcTainai(n, z, ey, nowY, 90, __evCtx.sex).rows;
+  evRows.forEach(r => { r.mainHakai = hakai.has(r.main.n); r.blkHakai = hakai.has(r.blk.n); r.blkSubHakai = hakai.has(r.blkSub.n); r.mainMHakai = false; r.blkMHakai = false; r.blkSubMHakai = false; });
+  const evFig = waveFigSVG(evRows, n, ey, new Set(), true, new Set(), false, new Set(), new Set());
   out.innerHTML =
     '<div class="small" style="margin-bottom:8px">起点：' + startLabel + '　起点の年盤：<b>' + NUMS[n] + z + '</b>　周期：<b>' + cycle + '年</b>　表（主）は' + (mainDir > 0 ? '順流' : '逆流') + '、裏（従）は' + (mainDir > 0 ? '逆流' : '順流') + '　破壊数（✕）：' + ([...hakai].sort((a,b)=>a-b).map(v=>NUMS[v]).join('・') || 'なし') + '</div>'
+    + '<div style="font-size:13px;color:#444;margin-bottom:4px">イベント波動（生年波動と同じ形。上の数理に十二支付き）</div><div id="evFigBox" style="overflow-x:auto;margin-bottom:12px">' + evFig + '</div>'
     + '<div style="overflow-x:auto"><table style="border-collapse:collapse;font-size:14px;white-space:nowrap">'
     + '<thead><tr><th style="border:1px solid #ccc;padding:4px 10px;background:#f0f0f0">年度</th>'
     + '<th style="border:1px solid #ccc;padding:4px 10px;background:#f0f0f0">表（主・' + (mainDir > 0 ? '順流' : '逆流') + '）</th>'
     + '<th style="border:1px solid #ccc;padding:4px 10px;background:#f0f0f0">裏（従・' + (mainDir > 0 ? '逆流' : '順流') + '）</th></tr></thead>'
     + '<tbody>' + rows + '</tbody></table></div>';
+  const evBox = document.getElementById('evFigBox');
+  if (evBox) { const ni = evRows.findIndex(r => r.isNow); if (ni >= 0) evBox.scrollLeft = Math.max(0, 16 + ni * 30 + 15 - 120); }
 }
 ['cvEvYear','cvEvMonth','cvEvDay'].forEach(id => {
   const el = document.getElementById(id);
@@ -2168,7 +2181,7 @@ function renderTainai(birthYN, birthYZ, birthSy, currentSy, sex, birthTaio, birt
     else if (mainDelta)  tdM.className = 'tc-taio';
   });
 
-  // 波動図（試作）を描く
+  // 波動図を描く
   renderWaveFig(rows, birthYN, birthSy, birthTaioLocal, birthCover, mHakaiSet, junHakaiLocal);
 
   // サイドメモ欄を生成（波動テーブルの横）
@@ -3104,7 +3117,7 @@ function renderSenzaiBoards(container, periods) {
 }
 
 // ════════════════════════════════
-// 命数波動・人名数波動・特殊波動（試作）
+// 命数波動・人名数波動
 // 原典：命数波動＝『数霊運命学入門』本p.126-131（生年波動と共通の見方）・
 //       『数霊占術講義（２）』本p.32-34（流れは性別と地数年生まれかで決まる）
 //       人名数波動＝『数霊占術講義（３）』本p.52-58（主周期・補助周期の表、
@@ -3536,6 +3549,7 @@ function renderSanpa(ymBirth, base, sex, currentSy) {
     window._spBound = true;
     document.getElementById('spBtn').addEventListener('click', drawTokushu);
   }
+
 }
 
 // ════════════════════════════════
@@ -3628,7 +3642,7 @@ function waveDirLabel(dir) {
   return dir > 0 ? '表の波動（順流）－裏の波動（逆流）' : '表の波動（逆流）－裏の波動（順流）';
 }
 
-// 人名数波動のパラメータ（試作 renderSanpa と同じ規則：同数並列・合局構成の特例を含む）
+// 人名数波動のパラメータ（renderSanpa と同じ規則：同数並列・合局構成の特例を含む）
 function jinmeiParams(surname, given) {
   if (!cleanName(surname) || !cleanName(given)) return null;
   const s = calcPart(surname), g = calcPart(given);
@@ -4142,7 +4156,7 @@ function render(){
   const cover=computeCoverSet(year, month);
 
   // グローバルに保存して姓名判断に反映
-  g_hakai=hakai;
+  g_hakai=hakai; g_hakaiYear=hakaiYear; g_hakaiMonth=hakaiMonth;
   g_taio=taio;
   g_junHakai=junHakai;
   g_cover=cover;
@@ -4151,7 +4165,7 @@ function render(){
   const surfaceEl=document.getElementById('surfaceSeq');surfaceEl.innerHTML='';
   base.surface.forEach(v=>{
     const el=document.createElement('div');
-    el.className='chip surface-chip'+(hakai.has(v)?' hakai':cover.has(v)?' cover':taio.has(v)?' taio':'');
+    el.className='chip surface-chip'+(hakaiYear.has(v)?' hakai':hakaiMonth.has(v)?' mhakai':cover.has(v)?' cover':taio.has(v)?' taio':'');
     if(hakai.has(v)){const m=document.createElement('span');m.className='mark';m.textContent='✕';el.appendChild(m);}
     else if(cover.has(v)){const m=document.createElement('span');m.className='mark';m.textContent='◎';el.appendChild(m);}
     else if(taio.has(v)){const m=document.createElement('span');m.className='mark';m.textContent='▲';el.appendChild(m);}
@@ -4159,11 +4173,11 @@ function render(){
     surfaceEl.appendChild(el);
   });
   const lifeEl=document.getElementById('lifeCode');lifeEl.innerHTML='';
-  {const c=document.createElement('div');c.className='chip surface-chip'+(hakai.has(base.life)?' hakai':cover.has(base.life)?' cover':taio.has(base.life)?' taio':'');if(hakai.has(base.life)){const m=document.createElement('span');m.className='mark';m.textContent=hakaiYear.has(base.life)?'✕':'(✕)';c.appendChild(m);}else if(cover.has(base.life)){const m=document.createElement('span');m.className='mark';m.textContent='◎';c.appendChild(m);}else if(taio.has(base.life)){const m=document.createElement('span');m.className='mark';m.textContent='▲';c.appendChild(m);}c.appendChild(document.createTextNode(base.life==null?'未定':base.life));lifeEl.appendChild(c);}
+  {const c=document.createElement('div');c.className='chip surface-chip'+(hakaiYear.has(base.life)?' hakai':hakaiMonth.has(base.life)?' mhakai':cover.has(base.life)?' cover':taio.has(base.life)?' taio':'');if(hakai.has(base.life)){const m=document.createElement('span');m.className='mark';m.textContent=hakaiYear.has(base.life)?'✕':'(✕)';c.appendChild(m);}else if(cover.has(base.life)){const m=document.createElement('span');m.className='mark';m.textContent='◎';c.appendChild(m);}else if(taio.has(base.life)){const m=document.createElement('span');m.className='mark';m.textContent='▲';c.appendChild(m);}c.appendChild(document.createTextNode(base.life==null?'未定':base.life));lifeEl.appendChild(c);}
   const chokEl=document.getElementById('chokureiSeq');chokEl.innerHTML='';
   base.chok.forEach(v=>{
     const el=document.createElement('div');
-    el.className='chip surface-chip'+(hakai.has(v)?' hakai':cover.has(v)?' cover':taio.has(v)?' taio':'');
+    el.className='chip surface-chip'+(hakaiYear.has(v)?' hakai':hakaiMonth.has(v)?' mhakai':cover.has(v)?' cover':taio.has(v)?' taio':'');
     if(hakai.has(v)){const m=document.createElement('span');m.className='mark';m.textContent='✕';el.appendChild(m);}
     else if(cover.has(v)){const m=document.createElement('span');m.className='mark';m.textContent='◎';el.appendChild(m);}
     else if(taio.has(v)){const m=document.createElement('span');m.className='mark';m.textContent='▲';el.appendChild(m);}
@@ -4171,7 +4185,7 @@ function render(){
     chokEl.appendChild(el);
   });
   const latentEl=document.getElementById('latentCode');latentEl.innerHTML='';
-  {const c=document.createElement('div');c.className='chip surface-chip'+(hakai.has(base.latent)?' hakai':cover.has(base.latent)?' cover':taio.has(base.latent)?' taio':'');if(hakai.has(base.latent)){const m=document.createElement('span');m.className='mark';m.textContent=hakaiYear.has(base.latent)?'✕':'(✕)';c.appendChild(m);}else if(cover.has(base.latent)){const m=document.createElement('span');m.className='mark';m.textContent='◎';c.appendChild(m);}else if(taio.has(base.latent)){const m=document.createElement('span');m.className='mark';m.textContent='▲';c.appendChild(m);}c.appendChild(document.createTextNode(base.latent==null?'未定':base.latent));latentEl.appendChild(c);}
+  {const c=document.createElement('div');c.className='chip surface-chip'+(hakaiYear.has(base.latent)?' hakai':hakaiMonth.has(base.latent)?' mhakai':cover.has(base.latent)?' cover':taio.has(base.latent)?' taio':'');if(hakai.has(base.latent)){const m=document.createElement('span');m.className='mark';m.textContent=hakaiYear.has(base.latent)?'✕':'(✕)';c.appendChild(m);}else if(cover.has(base.latent)){const m=document.createElement('span');m.className='mark';m.textContent='◎';c.appendChild(m);}else if(taio.has(base.latent)){const m=document.createElement('span');m.className='mark';m.textContent='▲';c.appendChild(m);}c.appendChild(document.createTextNode(base.latent==null?'未定':base.latent));latentEl.appendChild(c);}
   const yearLayerEl=document.getElementById('yearLayerSeq');yearLayerEl.innerHTML='';
   const yearLayerNote=document.getElementById('yearLayerNote');
   if(isPreSetsubun){yearLayerEl.appendChild(makeBadge(2));yearLayerEl.appendChild(makeBadge(8));yearLayerEl.appendChild(makeBadge(5));yearLayerNote.innerHTML='節分以前は13月=4として、天=②・地=⑧・人=⑤。';}
@@ -4212,8 +4226,8 @@ function render(){
   if(noDay){const el=document.getElementById('dayBoardLabel');if(el)el.textContent='日未定';}else setLabel('dayBoardLabel', base.dN, base.dZ, '日');
 
   document.getElementById('summaryText').innerHTML=
-    `表面数理: ${base.surface.map(v=>v==null?'？':NUMS[v]).join(' ')} → 命数: ${base.life==null?'未定（日が分からないため）':NUMS[base.life]}<br>`+
-    `直霊の並び: ${base.chok.map(v=>v==null?'？':NUMS[v]).join(' ')} → 潜在命数: ${base.latent==null?'未定（日が分からないため）':NUMS[base.latent]}<br>`+
+    `表面数理: ${base.surface.map(v=>v==null?'？':NUMS[v]).join(' ')} → 命数: ${base.life==null?'未定（日が分からないため）':cvMarkCode(base.life, hakaiYear, hakai, taio, cover)+NUMS[base.life]}<br>`+
+    `直霊の並び: ${base.chok.map(v=>v==null?'？':NUMS[v]).join(' ')} → 潜在命数: ${base.latent==null?'未定（日が分からないため）':cvMarkCode(base.latent, hakaiYear, hakai, taio, cover)+NUMS[base.latent]}<br>`+
     `破壊数（年）: ${Array.from(hakaiYear).sort((a,b)=>a-b).join('・')||'なし'} ／ 破壊数（月）: ${Array.from(hakaiMonth).sort((a,b)=>a-b).join('・')||'なし'} ／ 準破壊数: ${Array.from(junHakai).sort((a,b)=>a-b).join('・')||'なし'} ／ 対応破壊数: ${Array.from(taio).sort((a,b)=>a-b).join('・')||'なし'}` +
     (ym.setsu>0 ? ` ／ 節入り日: ${ym.setsu}日${ym.isOnBoundary?'（当日）':''}${ym.boundary?' '+ym.boundary:''}` : '');   
 
@@ -4859,7 +4873,7 @@ window.addEventListener('DOMContentLoaded',()=>{
       'tainaiTable','tainaiMemoArea','tainaiSideMemo','waveFigScroll',
       'meisuuTable','jinmeiTable','senmeiTable','senmeiBoards','senmeiKuui',
       'side3SeinenTable','side3MeisuuTable','side3JinmeiTable','side3SenmeiTable','side3SenmeiBoards','side3SenmeiKuui',
-      'hoiTable','hoiNote','kaiunText','tokushuTable',
+      'hoiTable','hoiNote','kaiunText',
       'cleanMain','cleanWaveFigBox','cleanMeisuFigBox','cleanJinmeiFigBox','cleanSenmeiFigBox']);
     clearText(['yearLayerNote','yearBoardLabel','monthBoardLabel','dayBoardLabel',
       'surnameTotal','givenTotal','fullTotal','nameStatus',
@@ -4867,7 +4881,7 @@ window.addEventListener('DOMContentLoaded',()=>{
       'side3MeisuuDesc','side3JinmeiDesc','side3SenmeiDesc','side3MeisuuAux','side3JinmeiAux','side3SenmeiAux','side3SenmeiSub',
       'hoiHead','hoiJosetsu','hoiKouza','hoiOkugi',
       'kasoHead','kasoJo','kasoKG','kasoKY','kasoKYM','kasoNote','kasoOkugi','kaiunHead',
-      'setsuPanelTitle','setsuPanelDesc','setsuPanelNote','cleanSenmeiKuui','tokushuDesc',
+      'setsuPanelTitle','setsuPanelDesc','setsuPanelNote','cleanSenmeiKuui',
       'nbCopyStatus','cleanNbCopyStatus']);
     hideEls(['nmSurfaceBlock','tainaiBand','waveFigBand','side3Area','setsuPanel','missingPanel',
       'nbOutput','cleanNbOutput','nbCopyBtn','cleanNbCopyBtn']);
