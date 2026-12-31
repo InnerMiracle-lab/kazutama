@@ -2556,7 +2556,7 @@ function renderSanpa(ymBirth, base, sex, currentSy) {
 }
 
 // ════════════════════════════════
-// テスト版3機能（2026-11-28追加）
+// 追加機能（2026-11-28追加）
 // 1. ブログ用クイック表示／2. 相性表示
 // 計算は既存の calcYM・chooseDay・numsArr・meta・drawBoard・calcPart・
 // getBirthHakai・tainaiMainDir・calcWavePeriods・renderWavePeriods・auxSummary を再利用する
@@ -3610,14 +3610,19 @@ window.addEventListener('DOMContentLoaded',()=>{
 <footer style="margin-top:48px;padding:24px 20px;background:#f8f9fa;border-top:2px solid #e0e0e0;text-align:center;font-size:13px;color:#666;line-height:2">
   <div style="margin-bottom:8px;font-weight:700;color:#2E75B6;font-size:15px">📚 カズタマ数霊学をさらに深く学ぶ</div>
   <div>
-    <a href="https://note.com/inner7/n/n8abc371d98a5" target="_blank" style="color:#2E75B6;text-decoration:none;margin:0 12px">▶ Inner Miracle｜note（数の手帳）</a>
+    <a href="https://note.com/inner7/n/n8abc371d98a5" target="_blank" style="color:#2E75B6;text-decoration:underline;margin:0 12px">▶ Inner Miracle｜note（数の手帳）</a>
+    <a href="https://akatsuki.hp.peraichi.com/school1" target="_blank" style="color:#2E75B6;text-decoration:underline;margin:0 12px">▶ アマテラスアカデミー（数霊講座）</a>
+    <a href="mailto:akatsukireika3@gmail.com" style="color:#2E75B6;text-decoration:underline;margin:0 12px">アマテラスアカデミー お問い合わせ：akatsukireika3@gmail.com</a>
   </div>
   <div style="margin-top:8px">
     お問い合わせ：
-    <a href="mailto:innermiracle.healing@gmail.com" style="color:#2E75B6;text-decoration:none">innermiracle.healing@gmail.com</a>
+    <a href="mailto:innermiracle.healing@gmail.com" style="color:#2E75B6;text-decoration:underline">innermiracle.healing@gmail.com</a>
+  </div>
+</footer>
 <style>
 #waveFigBand,#hoiSection,#kasoSection,#kaiunSection,#parallelBand,#sanpaBand,#compatBand,#nbSection,#kanteiSection{display:none !important}
 #side3Btn,#side3Btn+span,#side3Area,#tainaiSideMemo{display:none !important}
+#tainaiBand{display:none !important}
 </style>
 <script>
 // 無料版（数霊鑑定書）：すっきり表示を基本にする（ボタンで詳細表示にも切替可）。
@@ -3650,7 +3655,7 @@ window.addEventListener('DOMContentLoaded',()=>{
   var th=tb?tb.previousElementSibling:null;
   if(typeof setClean==='function'){
     var _setClean=setClean;
-    setClean=function(on){ _setClean(on); if(tb) tb.style.display=on?'none':'block'; if(th&&th.tagName==='H2') th.style.display=on?'none':''; };
+    setClean=function(on){ _setClean(on); if(tb) tb.style.display='none'; if(th&&th.tagName==='H2') th.style.display='none'; };
   }
   if(typeof setClean==='function') setClean(true);
 })();
