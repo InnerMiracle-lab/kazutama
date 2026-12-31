@@ -329,22 +329,16 @@ hr{border:none;border-top:1px solid var(--line);margin:20px 0}
     </div>
     </div>
     <div style="margin-top:28px;border-top:1px solid #ddd;padding-top:16px">
-      <div style="font-size:15px;font-weight:700;margin-bottom:6px">波動の読み解き（個人鑑定）</div>
-      <p style="font-size:14px;line-height:1.8;margin:0 0 8px">この波動図では、今が周期の何年目にあたり、破壊の年がいつ来るかが見られます。その波動を自分の人生にどう読むかは、一人ひとり違います。ご自身の波動の読み解きを希望される方は、個人鑑定でお受けしています。</p>
-      <p style="font-size:14px;line-height:1.8;margin:0">鑑定料　20,000円<br>お申し込み・お問い合わせ　<a href="mailto:innermiracle.healing@gmail.com">innermiracle.healing@gmail.com</a></p>
+      <div style="margin-bottom:8px;font-weight:700;color:#2E75B6;font-size:15px">📚 個人鑑定</div>
+      <div style="font-size:14px;line-height:2;margin-bottom:20px">
+        鑑定料 20,000円　お申し込み・お問い合わせ <a href="mailto:innermiracle.healing@gmail.com" style="color:#2E75B6;text-decoration:underline">innermiracle.healing@gmail.com</a>
+      </div>
+      <div style="margin-bottom:8px;font-weight:700;color:#2E75B6;font-size:15px">📚 カズタマ数霊学をさらに深く学ぶ</div>
+      <div style="font-size:14px;line-height:2">
+        <a href="https://note.com/inner7/n/n8abc371d98a5" target="_blank" rel="noopener" style="color:#2E75B6;text-decoration:underline">▶ noteで読む「数の手帳」</a><br>
+        <a href="https://akatsuki.hp.peraichi.com/school1" target="_blank" rel="noopener" style="color:#2E75B6;text-decoration:underline">▶ アマテラスアカデミー（数霊講座）</a>　お問い合わせ <a href="mailto:akatsukireika3@gmail.com" style="color:#2E75B6;text-decoration:underline">akatsukireika3@gmail.com</a>
+      </div>
     </div>
-    <div style="margin-top:28px;border-top:1px solid #ddd;padding:24px 20px;background:#f8f9fa;border-top:2px solid #e0e0e0;text-align:center;font-size:13px;color:#666;line-height:2">
-  <div style="margin-bottom:8px;font-weight:700;color:#2E75B6;font-size:15px">📚 カズタマ数霊学をさらに深く学ぶ</div>
-  <div>
-    <a href="https://note.com/inner7/n/n8abc371d98a5" target="_blank" style="color:#2E75B6;text-decoration:underline;margin:0 12px">▶ Inner Miracle｜note（数の手帳）</a>
-    <a href="https://akatsuki.hp.peraichi.com/school1" target="_blank" style="color:#2E75B6;text-decoration:underline;margin:0 12px">▶ アマテラスアカデミー（数霊講座）</a>
-    <a href="mailto:akatsukireika3@gmail.com" style="color:#2E75B6;text-decoration:underline;margin:0 12px">アマテラスアカデミー お問い合わせ：akatsukireika3@gmail.com</a>
-  </div>
-  <div style="margin-top:8px">
-    お問い合わせ：
-    <a href="mailto:innermiracle.healing@gmail.com" style="color:#2E75B6;text-decoration:underline">innermiracle.healing@gmail.com</a>
-  </div>
-</div>
     <div style="margin-top:28px">
       <div style="font-size:15px;font-weight:700;margin-bottom:6px">改名（イベント）の並列波動</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
@@ -1639,14 +1633,21 @@ function renderEventWave() {
   const evRows = calcTainai(n, z, ey, nowY, 90, __evCtx.sex).rows;
   evRows.forEach(r => { r.mainHakai = hakai.has(r.main.n); r.blkHakai = hakai.has(r.blk.n); r.blkSubHakai = hakai.has(r.blkSub.n); r.mainMHakai = false; r.blkMHakai = false; r.blkSubMHakai = false; });
   const evFig = waveFigSVG(evRows, n, ey, new Set(), true, new Set(), false, new Set(), new Set());
+  const evBase = !mv ? buildBaseYM(ey, 6) : (!dv ? buildBaseYM(ey, Number(mv)) : buildBase(ey, Number(mv), Number(dv)));
+  let evBoards = '';
+  if (evBase) {
+    applyBoardTriangles(evBase);
+    evBoards = '<div style="font-size:13px;color:#444;margin-bottom:4px">イベント時の数理盤</div>'
+      + '<div style="display:flex;gap:30px;flex-wrap:wrap;margin-bottom:16px">'
+      + cleanBoardHTML(evBase.boards[0], evBase.yN, '年')
+      + (mv ? cleanBoardHTML(evBase.boards[1], evBase.mN, '月') : '')
+      + (dv && evBase.boards[2] ? cleanBoardHTML(evBase.boards[2], evBase.dN, '日') : '')
+      + '</div>';
+  }
   out.innerHTML =
     '<div class="small" style="margin-bottom:8px">起点：' + startLabel + '　起点の年盤：<b>' + NUMS[n] + z + '</b>　周期：<b>' + cycle + '年</b>　表（主）は' + (mainDir > 0 ? '順流' : '逆流') + '、裏（従）は' + (mainDir > 0 ? '逆流' : '順流') + '　破壊数（✕）：' + ([...hakai].sort((a,b)=>a-b).map(v=>NUMS[v]).join('・') || 'なし') + '</div>'
-    + '<div style="font-size:13px;color:#444;margin-bottom:4px">イベント波動（生年波動と同じ形。上の数理に十二支付き）</div><div id="evFigBox" style="overflow-x:auto;margin-bottom:12px">' + evFig + '</div>'
-    + '<div style="overflow-x:auto"><table style="border-collapse:collapse;font-size:14px;white-space:nowrap">'
-    + '<thead><tr><th style="border:1px solid #ccc;padding:4px 10px;background:#f0f0f0">年度</th>'
-    + '<th style="border:1px solid #ccc;padding:4px 10px;background:#f0f0f0">表（主・' + (mainDir > 0 ? '順流' : '逆流') + '）</th>'
-    + '<th style="border:1px solid #ccc;padding:4px 10px;background:#f0f0f0">裏（従・' + (mainDir > 0 ? '逆流' : '順流') + '）</th></tr></thead>'
-    + '<tbody>' + rows + '</tbody></table></div>';
+    + evBoards
+    + '<div style="font-size:13px;color:#444;margin-bottom:4px">イベント波動（生年波動と同じ形。上の数理に十二支付き）</div><div id="evFigBox" style="overflow-x:auto;margin-bottom:12px">' + evFig + '</div>';
   const evBox = document.getElementById('evFigBox');
   if (evBox) { const ni = evRows.findIndex(r => r.isNow); if (ni >= 0) evBox.scrollLeft = Math.max(0, 16 + ni * 30 + 15 - 120); }
 }
