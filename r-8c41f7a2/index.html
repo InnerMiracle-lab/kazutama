@@ -3950,7 +3950,7 @@ function pNum(n,o){
  if(n%2&&n>1&&n<=209)g.push(relH('原典の説明',`並列数　${n} → ${N((n+1)/2)}・${(n+1)/2}`,'','数霊運命学原論 201頁「並列数一覧表」、数霊から見た仏法の真理 本7頁「並列数一覧」','','表にある数の対応です。言葉どうしの意味まで言うものではありません'));
  if(n>1&&n<=105)g.push(relH('原典の説明',`並列数　${N(2*n-1)} → ${n}・${n}`,'','数霊運命学原論 201頁「並列数一覧表」','','表にある数の対応です'));
  const eq=D.eq.filter(q=>q.r==n||(n>9&&q.a.includes(n))).sort((a,b)=>(b.r==n)-(a.r==n));
- const eh=q=>relH('原典の説明',link(q.e.replace(/\*/g,'×').replace(/\//g,'÷').replace('=','＝').replace(/\+/g,'＋')),q.q,`${F.get(q.i[0]).s} ${F.get(q.i[0]).pg}　${q.l}${F.get(q.i[0]).w!='田上晃彩'?'　書き手：'+F.get(q.i[0]).w:''}`,q.i[0],q.ok===false?'この式だけを取り出すと計算が合いません。原典の表記・読み取りのままです':'');
+ const eh=q=>{let id=q.i[0];if(!F.get(id)&&id.startsWith('JO-'))id='JS-'+id.slice(3);const f=F.get(id);if(!f)return relH('原典の説明',link(q.e),q.q,'',id,'');return relH('原典の説明',link(q.e.replace(/\*/g,'×').replace(/\//g,'÷').replace('=','＝').replace(/\+/g,'＋')),q.q,`${f.s} ${f.pg}　${q.l}${f.w!='田上晃彩'?'　書き手：'+f.w:''}`,id,q.ok===false?'この式だけを取り出すと計算が合いません。原典の表記・読み取りのままです':'')};
  h+=`<h3>${tag('原典の説明')} ${g.length+eq.length}件</h3>`+(g.length||eq.length?g.join('')+(eq.length?`<details ${g.length>2?'':'open'}><summary>原文の中の式 ${eq.length}件</summary>${more(eq,eh,8)}</details>`:''):'<p class="muted">読み込んだ範囲の原文には見つかっていません。</p>');
  // インナー
  const ir=D.rel.filter(r=>(r.a==n||r.b==n)&&r.s=='インナーの見立て').map(r=>relH(r.s,`${r.t}　${N(r.a)} → ${N(r.b)}`,r.q,r.w,r.i,r.st));
